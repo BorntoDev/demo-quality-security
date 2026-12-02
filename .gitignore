@@ -1,0 +1,49 @@
+# Dependencies
+node_modules/
+
+# Environment files (copy from .env.example)
+.env
+.env.*
+!.env.example
+
+# Build output
+dist/
+.next/
+out/
+build/
+*.tsbuildinfo
+next-env.d.ts
+
+# Generated code
+apps/api/src/generated/
+
+# Test & coverage reports
+coverage/
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+reports/
+
+# Flutter / Dart
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+.pub-cache/
+.pub/
+*.iml
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS / IDE
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+
+# SonarQube
+.scannerwork/
