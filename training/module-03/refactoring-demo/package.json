@@ -1,0 +1,29 @@
+{
+  "name": "@rms/training-module-03-refactoring-demo",
+  "version": "1.0.0",
+  "description": "Module 3: test behaviour, not implementation — same tests for the Before and After versions of the Create Request form",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest"
+  },
+  "dependencies": {
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1"
+  },
+  "devDependencies": {
+    "@testing-library/dom": "^10.4.2",
+    "@testing-library/jest-dom": "^6.9.1",
+    "@testing-library/react": "^16.3.3",
+    "@testing-library/user-event": "^14.6.14",
+    "@types/node": "^24.19.4",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "jsdom": "^29.1.1",
+    "typescript": "~6.0",
+    "vite": "^8.4.1",
+    "vitest": "^4.1.12"
+  }
+}
