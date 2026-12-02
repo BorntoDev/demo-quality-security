@@ -1,0 +1,102 @@
+@import 'tailwindcss';
+
+/* =============================================================================
+   Design tokens — keep in sync with apps/mobile/lib/core/theme/app_tokens.dart
+   and docs/design-system.md
+   ============================================================================= */
+@theme {
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  /* Brand palette (from the brief) */
+  --color-brand-soft-pink: #ffdbe8; /* subtle background / selected state */
+  --color-brand-pink: #ff94b2; /* secondary accent (decorative only) */
+  --color-brand-coral: #f24455; /* accent / interactive (large text, icons) */
+  --color-brand-crimson: #e5203a; /* primary brand colour — 4.6:1 on white (AA) */
+  --color-brand-burgundy: #660f24; /* sidebar / headings / dark accent */
+  --color-brand-deep-burgundy: #2b0013; /* dark surface / primary text */
+
+  /* Semantic colours */
+  --color-primary: #e5203a;
+  --color-primary-hover: #c81a31;
+  --color-primary-soft: #fff0f4;
+  --color-ink: #2b0013; /* body text — 18.9:1 on white */
+  --color-ink-muted: #6b5260; /* secondary text — 7.0:1 on white */
+  --color-ink-subtle: #7d6772; /* captions, placeholders — 5.2:1 on white */
+  --color-canvas: #fcf8fa; /* page background (off-white) */
+  --color-surface: #ffffff; /* cards */
+  --color-line: #f0e3e9; /* borders */
+  --color-line-strong: #e2cfd8; /* input borders */
+  --color-selected: #ffdbe8; /* selected nav item / row */
+
+  /* Status (semantic, intentionally not brand colours) — always paired with an icon + label */
+  --color-pending-bg: #fff7e6;
+  --color-pending-fg: #8a4b00;
+  --color-pending-border: #fbd38d;
+  --color-pending-icon: #d97706;
+  --color-approved-bg: #ecfdf3;
+  --color-approved-fg: #106b3a;
+  --color-approved-border: #a6e9c1;
+  --color-approved-icon: #16a34a;
+  --color-rejected-bg: #fef1f2;
+  --color-rejected-fg: #b4162c;
+  --color-rejected-border: #fbc4cb;
+  --color-rejected-icon: #dc2626;
+
+  /* Review actions */
+  --color-approve: #15803d; /* white text 5.0:1 */
+  --color-approve-hover: #166534;
+  --color-reject: #b4162c; /* white text 6.8:1 */
+  --color-reject-hover: #9a1226;
+
+  /* Radius scale */
+  --radius-sm: 0.5rem; /* 8px  — inputs, small buttons */
+  --radius-md: 0.75rem; /* 12px — buttons, badges */
+  --radius-lg: 1rem; /* 16px — cards */
+  --radius-xl: 1.5rem; /* 24px — hero panels */
+
+  /* Elevation (minimal) */
+  --shadow-card: 0 1px 2px rgb(43 0 19 / 0.04), 0 8px 24px -12px rgb(43 0 19 / 0.08);
+  --shadow-raised: 0 12px 32px -12px rgb(102 15 36 / 0.25);
+}
+
+/* Gradient system (use sparingly) */
+@utility bg-brand-gradient-1 {
+  background-image: linear-gradient(135deg, #ffdbe8 0%, #ff94b2 100%);
+}
+@utility bg-brand-gradient-2 {
+  background-image: linear-gradient(135deg, #ffdbe8 0%, #ff94b2 35%, #f24455 70%, #e5203a 100%);
+}
+@utility bg-brand-gradient-3 {
+  background-image: linear-gradient(135deg, #ff94b2 0%, #f24455 35%, #e5203a 65%, #660f24 100%);
+}
+@utility bg-brand-gradient-4 {
+  background-image: linear-gradient(160deg, #660f24 0%, #2b0013 100%);
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+  }
+
+  /* Visible keyboard focus everywhere (not shown for mouse clicks) */
+  :focus-visible {
+    outline: 2px solid var(--color-brand-crimson);
+    outline-offset: 2px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
