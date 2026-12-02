@@ -1,0 +1,41 @@
+name: rms_mobile
+description: "Request Management System - mobile app (training demo)"
+publish_to: 'none'
+version: 1.0.0+1
+
+environment:
+  sdk: ^3.14.0
+
+dependencies:
+  flutter:
+    sdk: flutter
+  material_ui: ^1.12.0
+  # HTTP client (package:http/testing.dart provides MockClient for tests)
+  http: ^1.6.0
+  # Dependency injection + ChangeNotifier state
+  provider: ^6.1.5+1
+  # Keychain (iOS) / Keystore-backed storage (Android) for the JWT
+  flutter_secure_storage: ^11.2.0
+  intl: ^0.20.3
+
+dev_dependencies:
+  flutter_test:
+    sdk: flutter
+  integration_test:
+    sdk: flutter
+  flutter_lints: ^6.0.0
+
+flutter:
+  uses-material-design: true
+  fonts:
+    # Inter (SIL Open Font License 1.1, see assets/fonts/OFL.txt) — same typeface as the web app
+    - family: Inter
+      fonts:
+        - asset: assets/fonts/Inter-400.ttf
+          weight: 400
+        - asset: assets/fonts/Inter-500.ttf
+          weight: 500
+        - asset: assets/fonts/Inter-600.ttf
+          weight: 600
+        - asset: assets/fonts/Inter-700.ttf
+          weight: 700
