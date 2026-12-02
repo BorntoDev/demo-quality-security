@@ -1,0 +1,114 @@
+# Request Management System — local training environment
+#
+#   cp .env.example .env
+#   docker compose up -d --build                      # postgres + api + web
+#   docker compose run --rm api-tools npm run db:seed  # demo accounts & sample data
+#
+# Only PostgreSQL (for running api/web with `npm run dev` on your machine):
+#   docker compose up -d postgres
+
+name: rms
+
+x-database-url: &database-url postgresql://${POSTGRES_USER:?Set POSTGRES_USER in .env (cp .env.example .env)}:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env (cp .env.example .env)}@postgres:5432/${POSTGRES_DB:-request_management}?schema=public
+
+x-api-environment: &api-environment
+  DATABASE_URL: *database-url
+  JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (cp .env.example .env)}
+  JWT_EXPIRES_IN_SECONDS: ${JWT_EXPIRES_IN_SECONDS:-3600}
+  CORS_ORIGINS: ${CORS_ORIGINS:-}
+  SWAGGER_ENABLED: ${SWAGGER_ENABLED:-true}
+  LOGIN_RATE_LIMIT_PER_MINUTE: ${LOGIN_RATE_LIMIT_PER_MINUTE:-20}
+  REVIEW_WEBHOOK_URL: ${REVIEW_WEBHOOK_URL:-}
+  LOG_LEVEL: ${LOG_LEVEL:-error,warn,log}
+
+services:
+  postgres:
+    image: postgres:18-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-request_management}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    deploy:
+      resources:
+        limits:
+          cpus: "${DB_CPUS:-2.0}"
+          memory: ${DB_MEMORY:-1G}
+    restart: unless-stopped
+
+  api:
+    build:
+      context: ./apps/api
+      target: runtime
+    image: rms-api:local
+    environment:
+      <<: *api-environment
+      NODE_ENV: production
+      PORT: 4000
+    ports:
+      - "${API_PORT:-4000}:4000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:4000/api/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    deploy:
+      resources:
+        limits:
+          cpus: "${API_CPUS:-1.0}"
+          memory: ${API_MEMORY:-512M}
+    restart: unless-stopped
+
+  web:
+    build:
+      context: ./apps/web
+    image: rms-web:local
+    environment:
+      NODE_ENV: production
+      API_URL: http://api:4000/api
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+    ports:
+      - "${WEB_PORT:-3000}:3000"
+    depends_on:
+      api:
+        condition: service_healthy
+    deploy:
+      resources:
+        limits:
+          cpus: "${WEB_CPUS:-1.0}"
+          memory: ${WEB_MEMORY:-512M}
+    restart: unless-stopped
+
+  # One-off database tasks (seed / reset / perf data). Not started by `up`.
+  #   docker compose run --rm api-tools npm run db:seed
+  #   docker compose run --rm api-tools npm run db:reset
+  #   docker compose run --rm api-tools npm run db:seed:perf -- --requests 20000
+  api-tools:
+    build:
+      context: ./apps/api
+      target: build
+    image: rms-api-tools:local
+    profiles: ["tools"]
+    environment:
+      <<: *api-environment
+      NODE_ENV: development
+      SEED_DEMO_PASSWORD: ${SEED_DEMO_PASSWORD:?Set SEED_DEMO_PASSWORD in .env (cp .env.example .env)}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    command: ["npm", "run", "db:seed"]
+
+volumes:
+  postgres-data:

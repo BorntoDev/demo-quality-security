@@ -1,0 +1,21 @@
+{
+  "name": "request-management-system",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Request Management System — training demo monorepo (API, Web, Mobile). Each app has its own package.json; these scripts are shortcuts.",
+  "scripts": {
+    "setup": "npm --prefix apps/api install && npm --prefix apps/web install",
+    "docker:up": "docker compose up -d --build",
+    "docker:down": "docker compose down",
+    "docker:seed": "docker compose run --rm api-tools npm run db:seed",
+    "docker:reset": "docker compose run --rm api-tools npm run db:reset",
+    "docker:logs": "docker compose logs -f api web",
+    "db:up": "docker compose up -d postgres",
+    "dev:api": "npm --prefix apps/api run start:dev",
+    "dev:web": "npm --prefix apps/web run dev",
+    "lint": "npm --prefix apps/api run lint && npm --prefix apps/web run lint",
+    "typecheck": "npm --prefix apps/api run typecheck && npm --prefix apps/web run typecheck",
+    "test": "npm --prefix apps/api test && npm --prefix apps/web test",
+    "build": "npm --prefix apps/api run build && npm --prefix apps/web run build"
+  }
+}
