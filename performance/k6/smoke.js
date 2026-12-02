@@ -1,0 +1,59 @@
+// k6 SMOKE test (1 virtual user, 1 iteration): checks that the four endpoints used in
+// Module 8 work before you write real load tests. It is NOT a load test.
+//
+//   k6 run performance/k6/smoke.js
+//   docker run --rm -i -e API_URL=http://host.docker.internal:4000/api grafana/k6 run - < performance/k6/smoke.js
+//
+// Env: API_URL (default http://localhost:4000/api), USER_EMAIL, USER_PASSWORD
+import http from 'k6/http';
+import { check, group } from 'k6';
+
+export const options = {
+  vus: 1,
+  iterations: 1,
+  thresholds: {
+    checks: ['rate==1.0'],
+    http_req_failed: ['rate==0'],
+  },
+};
+
+const API = __ENV.API_URL || 'http://localhost:4000/api';
+const EMAIL = __ENV.USER_EMAIL || 'user@example.com';
+const PASSWORD = __ENV.USER_PASSWORD || 'Password123!';
+
+// Log in once and share the token (logging in per iteration would hit the login rate limit
+// and measure bcrypt instead of the endpoints under test).
+export function setup() {
+  const response = http.post(`${API}/auth/login`, JSON.stringify({ email: EMAIL, password: PASSWORD }), {
+    headers: { 'Content-Type': 'application/json' },
+  });
+  check(response, { 'login 200': (r) => r.status === 200 });
+  return { token: response.json('accessToken') };
+}
+
+export default function ({ token }) {
+  const params = { headers: { Authorization: `Bearer ${token}`, 'Content-Type': 'application/json' } };
+  let firstId;
+
+  group('GET /requests', () => {
+    const response = http.get(`${API}/requests?page=1&pageSize=20`, params);
+    check(response, { 'list 200': (r) => r.status === 200 });
+    firstId = response.json('data.0.id');
+  });
+
+  group('GET /requests/:id', () => {
+    const response = http.get(`${API}/requests/${firstId}`, params);
+    check(response, { 'detail 200': (r) => r.status === 200 });
+  });
+
+  group('POST /requests', () => {
+    const body = JSON.stringify({ title: `k6 smoke ${Date.now()}`, description: 'Created by the k6 smoke test' });
+    const response = http.post(`${API}/requests`, body, params);
+    check(response, { 'create 201': (r) => r.status === 201 });
+  });
+
+  group('GET /dashboard/summary', () => {
+    const response = http.get(`${API}/dashboard/summary`, params);
+    check(response, { 'summary 200': (r) => r.status === 200 });
+  });
+}

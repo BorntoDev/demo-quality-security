@@ -1,0 +1,30 @@
+# Performance-testing overlay (Module 8): several API instances behind an nginx load balancer.
+#
+#   docker compose -f docker-compose.yml -f performance/docker-compose.perf.yml up -d --build --scale api=3
+#
+# - The API containers no longer publish a port; nginx (api-lb) listens on API_PORT (default 4000)
+#   and round-robins requests across every `api` replica.
+# - CPU / memory per container come from .env (API_CPUS, API_MEMORY, DB_CPUS, ...).
+# Paths below are relative to the project root (the first -f file).
+
+services:
+  api:
+    ports: !reset []
+
+  api-lb:
+    image: nginx:1.29-alpine
+    volumes:
+      - ./performance/nginx/nginx.conf:/etc/nginx/nginx.conf:ro
+    ports:
+      - "${API_PORT:-4000}:80"
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+
+  web:
+    environment:
+      API_URL: http://api-lb/api
+    depends_on:
+      api-lb:
+        condition: service_started
