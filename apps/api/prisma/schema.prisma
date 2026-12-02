@@ -1,0 +1,64 @@
+// Request Management System — database schema
+// After editing: npm run db:migrate -- --name <change>   (creates a migration + regenerates the client)
+
+generator client {
+  provider            = "prisma-client"
+  output              = "../src/generated/prisma"
+  // Explicit, so the result does not depend on tsconfig.json being present (e.g. in Docker)
+  moduleFormat        = "esm"
+  importFileExtension = "js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  USER
+  ADMIN
+}
+
+enum RequestStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique
+  name         String   @db.VarChar(100)
+  passwordHash String   @map("password_hash")
+  role         Role     @default(USER)
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  requests Request[] @relation("RequestCreatedBy")
+  reviews  Request[] @relation("RequestReviewedBy")
+
+  @@map("users")
+}
+
+model Request {
+  id              Int           @id @default(autoincrement())
+  title           String        @db.VarChar(150)
+  description     String        @db.VarChar(2000)
+  status          RequestStatus @default(PENDING)
+  createdById     Int           @map("created_by_id")
+  reviewedById    Int?          @map("reviewed_by_id")
+  rejectionReason String?       @map("rejection_reason") @db.VarChar(500)
+  createdAt       DateTime      @default(now()) @map("created_at")
+  updatedAt       DateTime      @updatedAt @map("updated_at")
+  reviewedAt      DateTime?     @map("reviewed_at")
+
+  createdBy  User  @relation("RequestCreatedBy", fields: [createdById], references: [id])
+  reviewedBy User? @relation("RequestReviewedBy", fields: [reviewedById], references: [id])
+
+  // "My requests" list (filtered by owner, newest first)
+  @@index([createdById, createdAt])
+  // Status filter + dashboard counts
+  @@index([status, createdAt])
+  // Admin list (all requests, newest first)
+  @@index([createdAt])
+  @@map("requests")
+}
