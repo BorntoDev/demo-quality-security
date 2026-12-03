@@ -40,12 +40,13 @@ TESTS=test/security training/module-07/scripts/run-security-regression.sh  # เ
          Tests  1 failed | 32 passed (33)
    ```
 
-   Unit Test (`npm test`) ไม่จับกรณีนี้ — Unit Test ของ `canViewRequest()` ยังผ่าน เพราะฟังก์ชันไม่ได้เปลี่ยน แค่ไม่ถูกเรียก
+   บน `training/m07` Unit Test (`npm test`, 7 Tests) ไม่จับกรณีนี้ — Unit Test ของ `canViewRequest()` ยังผ่าน เพราะฟังก์ชันไม่ได้เปลี่ยน แค่ไม่ถูกเรียก
+   (บน branch รวม `training/modules-4-7-8` Module 4 เพิ่ม `requests.service.visibility.spec.ts` ซึ่งจับได้ด้วย: Unit `1 failed | 9 passed`)
 4. คืนค่า (`git checkout -- apps/api/src/requests/requests.service.ts`) → รันใหม่ → **Pass**
 5. ลองสมมติ Status ผิด: ใน `access-control.e2e-spec.ts` เปลี่ยน `.expect(404)` ตาม `👉` เป็น `.expect(403)` → รัน → **Fail**:
    `Error: expected 403 "Forbidden", got 404 "Not Found"` — RMS ตั้งใจตอบ 404 เพื่อไม่บอกว่า ID นั้นมีอยู่จริง → คืนค่า
 6. (ลองต่อ) Patch แบบ MR จริง: `git apply training/module-07/workshop/patches/mr-a-request-detail-shortcut.patch`
-   (`getById()` ข้าม `findVisibleRequest()` — Lint, Typecheck, Unit Test ยังผ่าน) → `SEC-AUTHZ-02` Fail แบบเดียวกัน → `git apply -R …`
+   (`getById()` ข้าม `findVisibleRequest()` — บน `training/m07` Lint, Typecheck, Unit Test ยังผ่าน) → `SEC-AUTHZ-02` Fail แบบเดียวกัน → `git apply -R …`
 
 ## ผลที่ควรเห็น
 
