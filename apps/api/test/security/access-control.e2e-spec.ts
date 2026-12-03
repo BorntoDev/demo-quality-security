@@ -73,6 +73,7 @@ describe('Security regression: access control', () => {
     });
   });
 
+  // CASE 4 — Security regression (training/module-07/4_case_security_regression_test.md)
   describe("[SEC-AUTHZ-02] a user cannot read another user's request (IDOR -> 404, not 403)", () => {
     it('answers exactly like a request that does not exist', async () => {
       const victims = await createRequestAs(t.server, user, 'SEC-AUTHZ-02 private request');
@@ -80,6 +81,7 @@ describe('Security regression: access control', () => {
       const hidden = await request(t.server)
         .get(`/api/requests/${victims.id}`)
         .set(bearer(otherUser))
+        // 👉 ลองทำ (Case 4): เปลี่ยนเป็น .expect(403) แล้วรัน → Fail: API ตอบ 404 (ตรวจจาก source ก่อนเขียน test)
         .expect(404);
       const missing = await request(t.server)
         .get('/api/requests/2147483647')

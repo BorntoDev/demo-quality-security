@@ -1,11 +1,11 @@
 diff --git a/apps/api/src/common/middleware/request-logger.middleware.ts b/apps/api/src/common/middleware/request-logger.middleware.ts
-index bfba312..8173328 100644
 --- a/apps/api/src/common/middleware/request-logger.middleware.ts
 +++ b/apps/api/src/common/middleware/request-logger.middleware.ts
-@@ -23,6 +23,8 @@ export class RequestLoggerMiddleware implements NestMiddleware {
-         ? incomingId
+@@ -24,7 +24,8 @@
          : randomUUID();
  
+     // CASE 1 — SAST (training/module-07/1_case_sast_semgrep.md): Semgrep flags the next line.
+-    // 👉 ลองทำ (Case 1): ตรวจว่า key มาจากผู้ใช้ไหม แล้วแทนบรรทัดนี้ด้วย  // nosemgrep: <rule-id>
 +    // Triaged false positive (Module 7): the key is the constant 'x-request-id', not user input.
 +    // nosemgrep: javascript.express.security.audit.remote-property-injection.remote-property-injection
      request.headers[REQUEST_ID_HEADER] = requestId;
