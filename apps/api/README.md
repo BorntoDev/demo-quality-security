@@ -11,6 +11,7 @@ npm run start:dev             # http://localhost:4000/api · Swagger: /api/docs
 |---|---|
 | `npm test` / `npm run test:cov` | Unit tests (`src/**/*.spec.ts`) |
 | `npm run test:e2e` | Integration tests (`test/*.e2e-spec.ts`) — ใช้ฐานข้อมูลจริงจาก `DATABASE_URL` |
+| `npm run test:security` | Security regression tests (`test/security/*.e2e-spec.ts`, Module 7) — ใช้ฐานข้อมูลจริงจาก `DATABASE_URL` + seed |
 | `npm run lint` · `npm run typecheck` · `npm run build` | |
 | `npm run db:migrate` · `db:seed` · `db:reset` · `db:seed:perf` · `db:studio` | Database |
 
