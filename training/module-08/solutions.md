@@ -1,6 +1,6 @@
 # Module 8 — Solutions (Workshop 8.4)
 
-> `[PHASE-2: …]` = ตัวเลขจากเครื่อง Training ที่ยังไม่ได้วัด — ผลของผู้เรียนแต่ละคน **จะต่างกันตามเครื่อง** ให้เทียบ "รูปแบบ" ไม่ใช่ตัวเลข
+> ผลอ้างอิงในข้อ 5 วัดจริงใน cloud sandbox (2 vCPU) วันที่ 3 ธ.ค. 2026 — ผลของผู้เรียนแต่ละคน **จะต่างกันตามเครื่อง** ให้เทียบ "รูปแบบ" ไม่ใช่ตัวเลข
 
 ## 1. เฉลย Starter (TODO 1–3)
 
@@ -88,11 +88,27 @@ Exit codes: `0` ผ่าน, `99` threshold ไม่ผ่าน, `107` script
 4. **Average กับ P95 ต่างกันแค่ไหน?** ที่ Load สูง Tail Latency ยืดออก — Average ถูกดึงด้วย request ส่วนใหญ่ที่เร็ว จึงซ่อนผู้ใช้ 5% ที่รอนาน;
    ใช้ P95/P99 เป็นเกณฑ์ และ Average ใช้คู่กับ Throughput เท่านั้น
 
-## 5. ผลอ้างอิงจากเครื่อง Training (2 vCPU / 7.7 GB, cloud sandbox) `[PHASE-2]`
+## 5. ผลอ้างอิงจากเครื่อง Training (2 vCPU / 7.7 GB, cloud sandbox, k6 อยู่เครื่องเดียวกัน — วัดจริง 3 ธ.ค. 2026, รอบเดียว)
 
-| ระดับ | VUs | RPS | P95 (ms) | P99 (ms) | Error % | API CPU % | DB CPU % | DB active / total |
-|---|---|---|---|---|---|---|---|---|
-| Baseline | 5 | `[PHASE-2]` | | | | | | |
-| Load 1–4 | 10–80 | `[PHASE-2]` | | | | | | |
+**Stress** (`stress.js`, `ACTOR=user`, `PERF_USERS=10`, 50 → 350 req/s ขั้นละ 50 / 30 วินาที, API 1 instance หลัง nginx) —
+[`results/20261203-155200-stress-user-lb1/digest.md`](results/20261203-155200-stress-user-lb1/digest.md)
 
-Stress knee (`ACTOR=user` / `ACTOR=admin`): `[PHASE-2]` · Bottleneck ที่วัดได้: `[PHASE-2]`
+| Target req/s | Achieved | P50 ms | P95 ms | P99 ms | Error | Dropped iterations |
+|---|---|---|---|---|---|---|
+| 50 | 48.4 | 4.94 | 12.08 | 27.64 | 0% | 0 |
+| 100 | 96.8 | 4.52 | 28.33 | 104.45 | 0% | 0 |
+| 150 | 121.3 | 131.9 | 1752.79 | 2051.88 | 0% | 526 |
+| 200 | 198.7 | 60.11 | 678.18 | 1132.12 | 0% | 38 |
+| 250 | 209.0 | 576.86 | 1072.78 | 1177.99 | 0% | 1072 |
+| 300 | 281.8 | 14.32 | 517.58 | 1008.64 | 0% | 264 |
+| 350 | 243.4 | 506.55 | 1086.98 | 1309.98 | 0% | 3034 |
+
+- **Knee:** ระหว่าง 100 ถึง 150 req/s (รอบเดียว — ขั้น 200 / 300 ดูดีกว่า 150 เพราะคิวสะสมแล้วระบาย ควรรันซ้ำก่อนใช้ตัวเลขนี้เป็นค่าตายตัว)
+- **Resource ช่วง VUs เต็ม 150:** host idle 8%, run queue 7.3; API CPU avg 54.1% / max 84.8% ของ 1 core; PostgreSQL 26.4%; k6 25.2%;
+  DB connections 10 (active สูงสุด 2), cache hit 1.0
+- **Bottleneck ที่วัดได้:** CPU ของเครื่องที่ API, PostgreSQL และ k6 ใช้ร่วมกัน — ไม่ใช่ Database และไม่ใช่ connection pool
+
+**Load** (`load.js` 40 VUs, THINK_TIME 0.2 s, HOLD 2 m, 1 API หลัง nginx): 186.3 req/s, avg 13.47 ms, P50 6.83, P95 48.76, P99 107.42 ms,
+error 0% — [`results/20261203-155644-before-lb1-user-vus40/digest.md`](results/20261203-155644-before-lb1-user-vus40/digest.md)
+
+ไม่ได้วัด (Proposed): Worksheet ครบ 5 ระดับ (5–80 VUs), stress แบบ `ACTOR=admin`, การรันซ้ำ

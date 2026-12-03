@@ -110,7 +110,7 @@ k6 run -e PERF_USERS=5 -e START_RATE=25 -e STEP_RATE=25 -e STEPS=6 -e STEP_DURAT
 - ที่จุดนั้นควรเห็นทรัพยากรหนึ่งเต็ม เช่น `rms-api-1` CPU ~100% (Node.js ใช้ได้ราว 1 core) หรือ `postgres` CPU สูง
   หรือ CPU รวมของเครื่องใกล้ 100% × จำนวน core
 - Error Rate มักยังต่ำใน closed model (k6 รอ response ก่อนส่งต่อ) — ความช้าแสดงที่ Latency ไม่ใช่ Error
-- ผลอ้างอิงจากเครื่อง Training (2 vCPU): `[PHASE-2: ตาราง Worksheet ที่วัดจริง]`
+- ผลอ้างอิงจากเครื่อง Training (2 vCPU, วัดจริง): ที่ 40 VUs / Think 0.2 s ได้ 186.3 req/s, P95 48.76 ms; Stress เริ่มเสื่อมระหว่าง 100–150 req/s (P95 1.75 s, dropped 526 ที่ target 150) — ดู [`solutions.md`](solutions.md) ข้อ 5 · Worksheet ครบ 5 ระดับ **ไม่ได้วัด**
 
 ## 7. Verification Steps
 

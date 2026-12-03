@@ -1,6 +1,6 @@
 # Module 8 — Instructor Guide (Performance Testing, 75 นาที)
 
-> `[PHASE-2: …]` = ตัวเลขที่ยังไม่ได้วัดจริง — เติมหลังรัน Benchmark บนเครื่องที่ไม่มีงานอื่นรันพร้อมกัน ห้ามประมาณเอง
+> ตัวเลขทั้งหมดมาจาก [`results/`](results) (วัดจริง 3 ธ.ค. 2026, cloud sandbox 2 vCPU, รอบเดียวต่อแบบ) — **ไม่ได้วัด (Proposed)** = ยังไม่มีผล ห้ามประมาณเอง
 
 ## 1. หลักความปลอดภัย (บอกผู้เรียนตั้งแต่ต้นคาบ)
 
@@ -17,7 +17,7 @@
 |---|---|---|
 | 1 | Build image ของ stack ปกติ | `docker compose up -d --build` และ `docker compose run --rm api-tools npm run db:seed` |
 | 2 | Pull image ที่ใช้ (กัน Wi-Fi ห้องเรียนช้า) | `docker pull grafana/k6:2.4.0 nginx:1.29-alpine` |
-| 3 | Seed ข้อมูล Performance | `docker compose run --rm api-tools npm run db:seed:perf -- --users 200 --requests 100000` (ใช้เวลา `[PHASE-2: วินาที]`) |
+| 3 | Seed ข้อมูล Performance | `docker compose run --rm api-tools npm run db:seed:perf -- --users 200 --requests 100000` (ในเครื่องเตรียมเอกสาร: 22.9 วินาที สำหรับ perf seed, ทั้ง `stack.sh seed` 29 วินาที) |
 | 4 | Smoke test | `k6 run performance/k6/smoke.js` → ทุก check ผ่าน, exit code 0 |
 | 5 | วัดผลสำหรับ 8.5 ล่วงหน้า (ห้ามรันระหว่างคาบ — ใช้เวลา ~30–40 นาที) | `performance/bench/compare.sh` บนเครื่องที่ว่าง → `training/module-08/results/` |
 | 6 | เปิดไฟล์ผล + Diagram ไว้ในแท็บ | `results/*-comparison-*.md`, Doc หัวข้อ 8.5 |
@@ -85,18 +85,18 @@ cat training/module-08/results/*-comparison-user-lb1-vs-lb3eq.md
 - `ACTOR=admin` ทำงานหนักที่ PostgreSQL ต่อ request → เพิ่ม API replica ไม่ช่วย (อาจแย่ลงเพราะ query พร้อมกันมากขึ้น) — เป็นกรณีศึกษา "Scaling ไม่ช่วยเมื่อ DB เป็นคอขวด"
 - RAM 7.7 GB ไม่ใช่ข้อจำกัด (API 512M/instance, DB 1G; ข้อมูล 100k แถวอยู่ใน `shared_buffers` → Disk I/O ต่ำ)
 
-**ระดับ Load (ค่าตั้งต้น — Phase 2 จะ calibrate จากผล stress จริง)**
+**ระดับ Load (ค่าตั้งต้น — ปรับตาม knee ที่วัดได้บนเครื่องที่ใช้จริง; ผลวัดของเครื่องเตรียมเอกสารอยู่ในข้อ 9)**
 
 | ใช้กับ | ระดับ | เหตุผล |
 |---|---|---|
 | Workshop (closed model, `THINK_TIME=0.5`) | `VUS` = 5 → 10 → 20 → 40 → 80 | เพิ่มเป็นเท่าตัว; ถ้า Response Time เล็กมาก RPS ≈ VUs / 0.5 s = 10 → 160 req/s ครอบช่วงที่เครื่องทั่วไปเริ่มอิ่มตัว |
-| Stress (open model) | `ACTOR=user`: 50 → 400 req/s (step 50); `ACTOR=admin`: 10 → 80 req/s (step 10) — `[PHASE-2: ปรับตาม knee จริง]` | ให้ช่วงครอบทั้งก่อนและหลังจุดที่ P95 เกิน criteria |
+| Stress (open model) | `ACTOR=user`: 50 → 400 req/s (step 50); `ACTOR=admin`: 10 → 80 req/s (step 10) — วัดจริงแล้วเฉพาะ `ACTOR=user` 50 → 350 req/s: knee ระหว่าง 100–150 req/s | ให้ช่วงครอบทั้งก่อนและหลังจุดที่ P95 เกิน criteria |
 | Before / After (8.5) | VUs ที่ทำให้ baseline (1 instance) **เลยจุด knee เล็กน้อย** (~1.2–1.5× ของ RPS สูงสุดที่ baseline ทำได้), `THINK_TIME=0.2`, HOLD 2 นาที × 2 รอบ | ถ้า Load ต่ำกว่าความสามารถของ baseline ทั้งสองแบบจะได้ RPS เท่ากัน — เปรียบเทียบไม่ได้ |
 
 สูตรช่วยเลือก VUs (Interactive Response Time Law): **RPS ≈ VUs / (Response Time + Think Time)**
 → ต้องการ ~150 req/s ที่ Response Time ~20 ms และ Think 0.2 s ต้องใช้ ~33 VUs
 
-### วิธี Calibrate (Phase 2)
+### วิธี Calibrate
 
 1. `ACTOR=user` และ `ACTOR=admin`: รัน `stress.js` บน baseline (`lb1`) → ดูตาราง per-level ใน `digest.md`
    หา **knee** = ระดับแรกที่ Achieved RPS < Target หรือ P95 > 500 ms หรือมี `dropped_iterations`
@@ -167,10 +167,14 @@ performance/bench/stack.sh reset               # seed ใหม่ (ลบคำ
 performance/bench/stack.sh down                # ลบ container + volume ทั้งหมด
 ```
 
-## 9. ผล Benchmark ที่ใช้สอน `[PHASE-2]`
+## 9. ผล Benchmark ที่ใช้สอน (วัดจริง 3 ธ.ค. 2026, cloud sandbox 2 vCPU / 7.7 GB, k6 อยู่เครื่องเดียวกัน, รอบเดียวต่อแบบ)
 
-| ผล | ไฟล์ | สถานะ |
+| ผล | ไฟล์ | สรุป |
 |---|---|---|
-| Stress knee (`ACTOR=user`, `ACTOR=admin`) | `results/<ts>-stress-*/digest.md` | `[PHASE-2]` |
-| Before / After 1 vs 3 instances (+ control) | `results/<ts>-comparison-*.md` | `[PHASE-2]` |
-| Optimization experiments | [`experiments/README.md`](experiments/README.md) | `[PHASE-2]` |
+| Stress `ACTOR=user`, 1 API หลัง nginx | [`results/20261203-155200-stress-user-lb1/digest.md`](results/20261203-155200-stress-user-lb1/digest.md) | knee ระหว่าง 100–150 req/s (ที่ 150: achieved 121.3, P95 1752.79 ms, dropped 526); host idle 8%, run queue 7.3; PostgreSQL 26.4%, active connections ≤ 2 → bottleneck = CPU ของเครื่อง |
+| Before: 1 API, `load.js` 40 VUs, THINK 0.2 s, HOLD 2 m | [`results/20261203-155644-before-lb1-user-vus40/`](results/20261203-155644-before-lb1-user-vus40/digest.md) | 186.3 req/s, avg 13.47, P95 48.76, P99 107.42 ms, error 0%; load average ก่อนรัน 4.72 (ค้างจาก stress) |
+| After: 3 API (`lb-check` 4/4/4), workload เดิม | [`results/20261203-160008-after-lb3-user-vus40/`](results/20261203-160008-after-lb3-user-vus40/digest.md) | 184.0 req/s, avg 15.86, P95 49.57, P99 122.35 ms, error 0%; load average ก่อนรัน 2.53 |
+| Before / After table | [`results/20261203-comparison-user-lb1-vs-lb3-vus40.md`](results/20261203-comparison-user-lb1-vs-lb3-vus40.md) | Throughput −1.2%, P95 +1.7%, P99 +13.9%, API CPU +40.9%, API memory +171.5% (114.5 → 310.9 MiB), DB connections 10 → 30 → **Scaling ไม่ช่วยที่ workload นี้** (case study) |
+| Control 3 × 0.33 CPU, repeats, `ACTOR=admin`, experiments | — | **ไม่ได้วัด (Proposed)** |
+
+สอนผลนี้เป็นกรณีศึกษา: baseline ยังไม่อิ่มตัวที่ 40 VUs (closed model, host ยังว่าง 48%) และเครื่องมีแค่ 2 vCPU → เพิ่ม instance ได้แค่ต้นทุน

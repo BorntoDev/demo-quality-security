@@ -1,0 +1,128 @@
+{
+  "label": "before-lb1-user-vus40",
+  "script": "load.js",
+  "args": "-e VUS=40 -e THINK_TIME=0.2 -e RAMP_UP=15s -e HOLD=2m -e RAMP_DOWN=5s",
+  "k6Exit": 0,
+  "stack": {
+    "apiContainers": 1,
+    "loadBalancer": true,
+    "apiCpus": "1.0",
+    "apiMemory": "512M",
+    "dbCpus": "2.0",
+    "dbMemory": "1G",
+    "logLevel": "error,warn",
+    "dataset": "203 users, 100010 requests",
+    "hostCpus": "2"
+  },
+  "window": {
+    "start": 1796288225,
+    "end": 1796288342,
+    "kind": "steady state (40 VUs)",
+    "seconds": 118
+  },
+  "reads": {
+    "count": 21988,
+    "avg": 13.47,
+    "p50": 6.83,
+    "p90": 29.58,
+    "p95": 48.76,
+    "p99": 107.42,
+    "max": 248.58,
+    "rps": 186.3,
+    "errorRate": 0
+  },
+  "endpoints": {
+    "GET /dashboard/summary": {
+      "count": 4514,
+      "avg": 7.87,
+      "p50": 3.88,
+      "p90": 15.9,
+      "p95": 26.38,
+      "p99": 67.24,
+      "max": 219.53,
+      "rps": 38.3,
+      "errorRate": 0
+    },
+    "GET /requests": {
+      "count": 10793,
+      "avg": 17.42,
+      "p50": 9.78,
+      "p90": 37.39,
+      "p95": 61.8,
+      "p99": 114.05,
+      "max": 243.89,
+      "rps": 91.5,
+      "errorRate": 0
+    },
+    "GET /requests/:id": {
+      "count": 6681,
+      "avg": 10.9,
+      "p50": 5.02,
+      "p90": 23.6,
+      "p95": 39.79,
+      "p99": 104.35,
+      "max": 248.58,
+      "rps": 56.6,
+      "errorRate": 0
+    }
+  },
+  "levels": {},
+  "phases": {},
+  "resources": {
+    "containers": {
+      "rms-perf-api-1": {
+        "cpuAvg": 39.9,
+        "cpuMax": 47.8,
+        "memAvgMiB": 114.5,
+        "memMaxMiB": 116.7
+      },
+      "rms-perf-api-lb-1": {
+        "cpuAvg": 3.8,
+        "cpuMax": 4.6,
+        "memAvgMiB": 8.1,
+        "memMaxMiB": 8.3
+      },
+      "rms-perf-k6-20261203-155644": {
+        "cpuAvg": 17.3,
+        "cpuMax": 21.3,
+        "memAvgMiB": 41.8,
+        "memMaxMiB": 45.1
+      },
+      "rms-perf-postgres-1": {
+        "cpuAvg": 21.1,
+        "cpuMax": 25.6,
+        "memAvgMiB": 105,
+        "memMaxMiB": 105.4
+      }
+    },
+    "apiTotal": {
+      "cpuAvg": 39.9,
+      "cpuMax": 47.8,
+      "memAvgMiB": 114.5
+    }
+  },
+  "host": {
+    "runQueueAvg": 2.2,
+    "userAvg": 37.5,
+    "systemAvg": 10.9,
+    "idleAvg": 48.4,
+    "ioWaitAvg": 0
+  },
+  "postgres": {
+    "connections": {
+      "totalAvg": 10,
+      "totalMax": 10,
+      "activeAvg": 0.1,
+      "activeMax": 1,
+      "lockWaitMax": 0
+    },
+    "database": {
+      "transactionsPerSecond": 262.5,
+      "cacheHitRatio": 1,
+      "blocksReadFromDisk": 0,
+      "rowsReturnedPerSecond": 107457.3,
+      "tempBytes": 0,
+      "deadlocks": 0
+    }
+  }
+}

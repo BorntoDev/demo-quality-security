@@ -1,0 +1,113 @@
+time="2026-12-03T08:53:41Z" level=warning msg="Insufficient VUs, reached 150 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=stress_mixed_reads
+time="2026-12-03T08:56:14Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{load_level:150}, http_req_duration{load_level:200}, http_req_duration{load_level:250}, http_req_duration{load_level:300}, http_req_duration{load_level:350}, http_req_duration{workload:read}' have been crossed"
+
+
+  █ THRESHOLDS 
+
+    dropped_iterations
+    ✗ 'count==0' count=5400
+
+    http_req_duration{load_level:100}
+    ✓ 'p(95)<500' p(95)=28.33ms
+
+    http_req_duration{load_level:150}
+    ✗ 'p(95)<500' p(95)=1.75s
+
+    http_req_duration{load_level:200}
+    ✗ 'p(95)<500' p(95)=678.18ms
+
+    http_req_duration{load_level:250}
+    ✗ 'p(95)<500' p(95)=1.07s
+
+    http_req_duration{load_level:300}
+    ✗ 'p(95)<500' p(95)=517.57ms
+
+    http_req_duration{load_level:350}
+    ✗ 'p(95)<500' p(95)=1.08s
+
+    http_req_duration{load_level:50}
+    ✓ 'p(95)<500' p(95)=12.07ms
+
+    http_req_duration{workload:read}
+    ✗ 'p(95)<500' p(95)=1.05s
+    ✓ 'p(95)<5000' p(95)=1.05s
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+    ✓ 'rate<0.20' rate=0.00%
+
+      {load_level:100}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {load_level:150}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {load_level:200}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {load_level:250}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {load_level:300}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {load_level:350}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {load_level:50}
+      ✓ 'rate<0.01' rate=0.00%
+
+    http_reqs{workload:read}
+    ✓ 'count>0' count=43600
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 87211   346.615663/s
+    checks_succeeded...: 100.00% 87211 out of 87211
+    checks_failed......: 0.00%   0 out of 87211
+
+    ✓ login 200
+    ✓ list: status 200
+    ✓ list: data[] + meta.page
+    ✓ detail: status 200
+    ✓ detail: same id
+    ✓ summary: status 200
+    ✓ summary: total = pending + approved + rejected
+    ✓ recovered: health 200 after the test
+
+    HTTP
+    http_req_duration..............: avg=341.33ms min=1.59ms   med=210.6ms  p(90)=906.42ms p(95)=1.05s    p(99)=1.56s    max=2.27s   
+      { expected_response:true }...: avg=341.33ms min=1.59ms   med=210.6ms  p(90)=906.42ms p(95)=1.05s    p(99)=1.56s    max=2.27s   
+      { load_level:100 }...........: avg=8.95ms   min=1.97ms   med=4.51ms   p(90)=15.87ms  p(95)=28.33ms  p(99)=104.44ms max=210.6ms 
+      { load_level:150 }...........: avg=487.64ms min=1.99ms   med=131.89ms p(90)=1.36s    p(95)=1.75s    p(99)=2.05s    max=2.27s   
+      { load_level:200 }...........: avg=185.97ms min=1.8ms    med=60.11ms  p(90)=580.15ms p(95)=678.18ms p(99)=1.13s    max=1.21s   
+      { load_level:250 }...........: avg=656.9ms  min=290.62ms med=576.85ms p(90)=999.11ms p(95)=1.07s    p(99)=1.17s    max=1.3s    
+      { load_level:300 }...........: avg=92.6ms   min=1.59ms   med=14.32ms  p(90)=273.05ms p(95)=517.57ms p(99)=1s       max=1.33s   
+      { load_level:350 }...........: avg=554.87ms min=23.65ms  med=506.55ms p(90)=948.75ms p(95)=1.08s    p(99)=1.3s     max=1.44s   
+      { load_level:50 }............: avg=6.1ms    min=2.22ms   med=4.93ms   p(90)=9.5ms    p(95)=12.07ms  p(99)=27.64ms  max=158.38ms
+      { workload:read }............: avg=341.46ms min=1.59ms   med=211.34ms p(90)=906.56ms p(95)=1.05s    p(99)=1.56s    max=2.27s   
+    http_req_failed................: 0.00%  0 out of 43621
+      { load_level:100 }...........: 0.00%  0 out of 3000
+      { load_level:150 }...........: 0.00%  0 out of 4002
+      { load_level:200 }...........: 0.00%  0 out of 5961
+      { load_level:250 }...........: 0.00%  0 out of 6479
+      { load_level:300 }...........: 0.00%  0 out of 8736
+      { load_level:350 }...........: 0.00%  0 out of 7544
+      { load_level:50 }............: 0.00%  0 out of 1500
+    http_reqs......................: 43621  173.369436/s
+      { workload:read }............: 43600  173.285972/s
+
+    EXECUTION
+    dropped_iterations.............: 5400   21.462024/s
+    iteration_duration.............: avg=342.48ms min=1.93ms   med=212.38ms p(90)=907.71ms p(95)=1.05s    p(99)=1.56s    max=2.27s   
+    iterations.....................: 43600  173.285972/s
+    vus............................: 1      min=0          max=150
+    vus_max........................: 150    min=20         max=150
+
+    NETWORK
+    data_received..................: 227 MB 903 kB/s
+    data_sent......................: 19 MB  76 kB/s
+
+
+

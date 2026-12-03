@@ -1,17 +1,17 @@
 # Module 8 — Optimization Experiments (Before / After)
 
 > เตรียมเป็น **patch + แผนการวัด** เท่านั้น — ไม่ได้ commit เข้า `apps/` ใช้บน perf stack (`performance/bench/`) หรือ branch ทดลองของตัวเอง
-> ผลทุกข้อ: `[PHASE-2]` (ยังไม่ได้วัด) · เลือกสอนเฉพาะข้อที่ตรงกับ Bottleneck ที่วัดได้จริงใน 8.4 / 8.5
+> ผลทุกข้อ: **ไม่ได้วัด (Proposed)** — ตัดออกเพราะเวลา · Bottleneck ที่วัดได้ (8.4) คือ CPU ของทั้งเครื่อง ไม่ใช่ Database → ข้อ 01–03 ไม่ใช่สิ่งแรกที่ควรสอนสำหรับ Workload `ACTOR=user`
 
 หลักการเดียวกันทุกข้อ: **เปลี่ยนทีละอย่าง**, Workload / Dataset / Duration เดิม, warm-up, รัน 2 รอบ, เทียบด้วย
 `node performance/bench/summarize.mjs compare <out.md> <before> <after>` แล้วตรวจว่าผลไม่ได้แย่ลงที่ endpoint อื่น
 
 | # | Experiment | เปลี่ยนอะไร | ต้อง rebuild image? | สถานะ |
 |---|---|---|---|---|
-| 01 | Trigram index สำหรับ `search` | Migration + schema ([`01-search-trigram-index.patch`](01-search-trigram-index.patch)) | ไม่ต้องสำหรับการวัด (รัน SQL ใน perf DB ได้เลย) | Patch: `git apply --check` ผ่าน, `prisma validate` ผ่าน · ผล `[PHASE-2]` |
-| 02 | Connection pool size | `DATABASE_POOL_MAX` → `PrismaPg({ max })` ([`02-db-pool-size.patch`](02-db-pool-size.patch)) | ต้อง (`apps/api` เปลี่ยน) | Patch: `git apply --check` ผ่าน, `tsc --noEmit` ผ่าน · ผล `[PHASE-2]` |
-| 03 | Deep pagination (OFFSET) | ไม่เปลี่ยน code — เปลี่ยน `MAX_PAGE` ของ k6 | ไม่ต้อง | ผล `[PHASE-2]` |
-| 04 | Logging overhead | `LOG_LEVEL=error,warn,log` vs `error,warn` | ไม่ต้อง (env) | ผล `[PHASE-2]` |
+| 01 | Trigram index สำหรับ `search` | Migration + schema ([`01-search-trigram-index.patch`](01-search-trigram-index.patch)) | ไม่ต้องสำหรับการวัด (รัน SQL ใน perf DB ได้เลย) | Patch: `git apply --check` ผ่าน, `prisma validate` ผ่าน · ผล: ไม่ได้วัด |
+| 02 | Connection pool size | `DATABASE_POOL_MAX` → `PrismaPg({ max })` ([`02-db-pool-size.patch`](02-db-pool-size.patch)) | ต้อง (`apps/api` เปลี่ยน) | Patch: `git apply --check` ผ่าน, `tsc --noEmit` ผ่าน · ผล: ไม่ได้วัด |
+| 03 | Deep pagination (OFFSET) | ไม่เปลี่ยน code — เปลี่ยน `MAX_PAGE` ของ k6 | ไม่ต้อง | ผล: ไม่ได้วัด |
+| 04 | Logging overhead | `LOG_LEVEL=error,warn,log` vs `error,warn` | ไม่ต้อง (env) | ผล: ไม่ได้วัด |
 
 ---
 

@@ -1,7 +1,7 @@
 # Module 8 — Performance Testing (1 ชม. 15 นาที)
 
 > Training branch `training/m08` — ไม่ใช่ `main`. ทุกอย่างในโมดูลนี้รันกับ **Local Training Environment** เท่านั้น
-> ตัวเลขที่ระบุ `[PHASE-2: …]` คือช่องที่ **ยังไม่ได้วัดจริง** (จะเติมจาก Benchmark ในเครื่องที่ไม่มีงานอื่นรันพร้อมกัน) — ห้ามนำไปสอนเป็นผลจริงก่อนเติม
+> ผล Benchmark ทั้งหมดมาจาก [`results/`](results) (วัดจริง 3 ธ.ค. 2026 ใน cloud sandbox 2 vCPU) — สิ่งที่ระบุ **ไม่ได้วัด (Proposed)** ยังไม่มีผล ห้ามนำไปสอนเป็นผลจริง
 
 ## Learning Objectives
 
@@ -48,11 +48,12 @@ k6 run -e VUS=10 -e PERF_USERS=5 performance/k6/load.js
 ไม่มี k6 บนเครื่อง: `docker run --rm --network host -v "$PWD/performance/k6:/scripts:ro" grafana/k6:2.4.0 run /scripts/smoke.js`
 (Docker Desktop: ไม่ใช้ `--network host` แต่ส่ง `-e API_URL=http://host.docker.internal:4000/api`)
 
-## สถานะ (Phase 1)
+## สถานะ
 
 | รายการ | สถานะ | หลักฐาน |
 |---|---|---|
 | `smoke.js`, `load.js`, `stress.js`, `soak.js`, starter / solution | **Verified** — sanity run ≤ 2 VUs, ~10 วินาที กับ stack ในเครื่อง (k6 v2.4.0) | `REPORT.md` |
-| Create Request write scenario | **Proposed** — ตรวจ config ด้วย `k6 inspect` แล้ว ยังไม่ได้ส่ง POST จริง (จะรันบน perf stack) | |
+| Create Request write scenario | **Proposed** — ตรวจ config ด้วย `k6 inspect` แล้ว ยังไม่ได้ส่ง POST จริง | |
 | Benchmark harness (`performance/bench/`) | `run.sh` + `summarize.mjs` **Verified** (sanity run); `stack.sh` / `compare.sh` **Proposed** | |
-| ผล Load / Stress / Before–After / Optimization | `[PHASE-2]` ยังไม่ได้รัน | |
+| Perf stack (`stack.sh up/seed/lb-check/down`), Stress (`ACTOR=user`), Before/After 1 vs 3 API (`run.sh` + `summarize.mjs compare`) | **Verified** — รันจริง รอบเดียวต่อแบบ | [`results/`](results) |
+| `compare.sh` ทั้งชุด, control 3 × 0.33 CPU, การรันซ้ำ, `ACTOR=admin`, Optimization experiments, Write scenario ภายใต้ Load | **ไม่ได้วัด (Proposed)** — ตัดออกเพราะเวลา | |

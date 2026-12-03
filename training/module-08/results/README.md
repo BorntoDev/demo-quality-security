@@ -17,7 +17,16 @@
 
 `<timestamp>-comparison-*.md` = ตาราง Before / After (คอลัมน์แรก = baseline)
 
-**สถานะ:** `[PHASE-2]` — ยังไม่มีผล (Phase 1 เตรียม harness และ sanity-check เท่านั้น; Benchmark จะรันเมื่อเครื่องไม่มีงานอื่น)
+**สถานะ (3 ธ.ค. 2026):** วัดจริงแล้ว 3 รอบ (รอบเดียวต่อแบบ, ทุกรอบบันทึก load average ก่อนรันไว้ใน instructor-guide ข้อ 9)
+
+| Directory | Run |
+|---|---|
+| `20261203-155200-stress-user-lb1/` | `stress.js` ACTOR=user, 50 → 350 req/s, 1 API หลัง nginx |
+| `20261203-155644-before-lb1-user-vus40/` | Before: `load.js` 40 VUs, THINK_TIME 0.2, HOLD 2m, 1 API หลัง nginx |
+| `20261203-160008-after-lb3-user-vus40/` | After: workload เดิม, 3 API หลัง nginx (`20261203-lb3-lb-check.txt` = การกระจาย 4/4/4) |
+| `20261203-comparison-user-lb1-vs-lb3-vus40.md` | ตาราง Before / After |
+
+ไม่ได้วัด (Proposed): `compare.sh` แบบเต็ม (control 3 × 0.33 CPU, REPEAT=2), `ACTOR=admin`, experiments
 
 ## `phase1-sanity/` — Phase 1 sanity runs (ไม่ใช่ Benchmark)
 
