@@ -1,3 +1,5 @@
+// CASE 1 — Refactoring with Confidence (training/module-04/1_case_refactoring_with_tests.md)
+// 👉 ลองทำ (Case 1): ไม่ต้องแก้ไฟล์นี้ — test ชุดเดียวกันต้อง Pass ทั้ง before และ after
 // Behaviour tests: they only call the public function buildSlaReport() and check its result.
 // The same tests run against BOTH versions — that is what makes the refactoring safe.
 import { describe, expect, it } from 'vitest';

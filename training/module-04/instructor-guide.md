@@ -6,17 +6,17 @@
 
 | เวลา | หัวข้อ | สิ่งที่ทำ | ใช้ |
 |---|---|---|---|
-| 0:00–0:15 | 4.1 Code Quality Fundamentals | Why → Clean Code → Smells → Tech Debt → Refactor ด้วย Test · **Demo** `examples/` | `examples/README.md` |
-| 0:15–0:30 | 4.2 SonarQube | Static analysis → อ่าน Summary / Issue / Measures → Profile vs Gate → **Demo Clean as You Code** | SonarQube ของผู้สอน |
-| 0:30–0:45 | 4.3 Code Review | Why → Checklist → Auto vs Human → Comment labels → MR template | `code-review-checklist.md`, `review-comments.md` |
-| 0:45–1:15 | 4.4 Workshop | RMS-142 review เป็นคู่ → เฉลย → แก้ → ตรวจซ้ำ → Merge readiness | `workshop.md`, `solutions.md` |
+| 0:00–0:15 | 4.1 Code Quality Fundamentals | Why → Clean Code → Smells → Tech Debt → Refactor ด้วย Test · **Demo** `examples/` | `1_case_refactoring_with_tests.md` |
+| 0:15–0:30 | 4.2 SonarQube | Static analysis → อ่าน Summary / Issue / Measures → Profile vs Gate → **Demo Clean as You Code** | SonarQube ของผู้สอน, `2_case_sonarqube_read_issues.md` |
+| 0:30–0:45 | 4.3 Code Review | Why → Checklist → Auto vs Human → Comment labels → MR template | `3_case_code_review_small_diff.md`, `code-review-checklist.md`, `review-comments.md` |
+| 0:45–1:15 | 4.4 Workshop | RMS-142 review เป็นคู่ → เฉลย → แก้ → ตรวจซ้ำ → Merge readiness | `4_case_mr_automated_checks.md`, `5_case_mr_human_review.md`, `6_case_mr_fix_and_verify.md` |
 
 ## เตรียมก่อนวันสอน
 
 - [ ] Branch ที่มี `training/module-04/` (training branch ไม่ใช่ `main`) อยู่ใน repo ที่ผู้เรียน clone
 - [ ] ผู้เรียน: `apps/api` → `npm install`; PostgreSQL + `npm run db:seed` (สำหรับ e2e) — ส่งให้ทำก่อนวันเรียน
 - [ ] `examples/`: `npm install && npm test` → 40 passed (ไม่ต้องใช้ database)
-- [ ] SonarQube ตาม [README](README.md#sonarqube-สำหรับ-local-training) — image `sonarqube:26.11.0.134175-community` + scanner `sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0` (pull ล่วงหน้า) เปิดล่วงหน้า ≥ 10 นาที (start ~1–2 นาที), RAM ≥ 2 GB ว่าง
+- [ ] SonarQube ตาม [Case 2](2_case_sonarqube_read_issues.md) — image `sonarqube:26.11.0.134175-community` + scanner `sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0` (pull ล่วงหน้า) เปิดล่วงหน้า ≥ 10 นาที (start ~1–2 นาที), RAM ≥ 2 GB ว่าง
 - [ ] เปลี่ยนรหัส admin, สร้าง **Global Analysis token** สำหรับผู้เรียน (หรือ Project token ต่อคน) แจกผ่านช่องทางส่วนตัว ไม่เขียนบนสไลด์
 - [ ] วิเคราะห์ล่วงหน้า (ใช้ตอน Demo และเป็น fallback):
   1. `main` → project `request-management-system` (version 1.0.0)
@@ -28,7 +28,7 @@
 ## 4.1 Code Quality Fundamentals (15 นาที)
 
 1. **Why Code Quality? (2 นาที)** — "Code ที่ทำงานได้" vs "Code ที่มีคุณภาพ": ทั้ง `before.ts` และ `after.ts` ผ่าน Test ชุดเดียวกัน แต่ต้นทุนการแก้ครั้งต่อไปไม่เท่ากัน
-2. **Clean Code Principles (3 นาที)** — Naming, Readability, SRP, SoC, DRY/KISS/YAGNI, Maintainability → ชี้ตัวอย่างจริงใน `apps/` (ตารางท้าย [README](README.md))
+2. **Clean Code Principles (3 นาที)** — Naming, Readability, SRP, SoC, DRY/KISS/YAGNI, Maintainability → ชี้ตัวอย่างจริงใน `apps/` (`apps/api/src/requests/`: Controller / Service / Repository, `request.rules.ts`, `review.ts`, `request.mapper.ts`)
 3. **Common Code Smells (5 นาที)** — **Demo**: เปิด `examples/src/01-review-sla/before.ts` ให้ผู้เรียนนับ smell (30 วินาที) แล้วเปิด `after.ts`; โชว์ God Class (`03-god-class/before.ts` 161 บรรทัด vs `after/` 5 ไฟล์)
 4. **Technical Debt (2 นาที)** — debt = ต้นทุนการแก้ในอนาคต; ไม่ใช่ทุก smell ต้องแก้ทันที — แก้เมื่อแตะโค้ดนั้น (โยงไป Clean as You Code ใน 4.2)
 5. **Refactoring with Confidence (3 นาที)** — **Demo**: `npm test` (40 passed) → แก้ `>=` เป็น `>` ใน `01-review-sla/after.ts` → 1 failed → แก้กลับ; ย้ำ "Test Behavior, Not Implementation Detail" (Module 3) ว่าทำไม Test ไม่ต้องแก้เลยตอนแยก God Class
@@ -85,15 +85,15 @@ H = Human Review · A = Automated Analysis (ESLint / `tsc` / SonarQube) · T = T
 
 ### ถ้าไม่มี GitLab / SonarQube / Database
 
-- ไม่มี GitLab → Local Fallback ใน `workshop.md` (git diff / IDE + ไฟล์ comment) — ผลการเรียนรู้เหมือนกัน
-- SonarQube ล่ม / เครื่องผู้เรียนไม่พอ → ผู้สอนเปิดผลที่วิเคราะห์ไว้ล่วงหน้า หรือใช้ตัวเลขใน `solutions.md`
+- ไม่มี GitLab → Local Fallback ใน Case 4–5 (`git show HEAD` / IDE + `workshop/review-RMS-142.md`) — ผลการเรียนรู้เหมือนกัน
+- SonarQube ล่ม / เครื่องผู้เรียนไม่พอ → ผู้สอนเปิดผลที่วิเคราะห์ไว้ล่วงหน้า หรือใช้ตัวเลขในตาราง "ผลที่ควรเห็น" ของ Case 4–6
 - ไม่มี database → ข้าม e2e ใช้ `npm test` + `npm run lint` + การอ่านโค้ด
 
 ### Reset หลัง Workshop
 
 ```bash
 git switch <branch ที่ clone มา>     # branch ที่มี training/module-04/ (ไม่จำเป็นต้องเป็น main)
-git branch -D workshop/m04-overdue-requests workshop/m04-overdue-requests-solution
+git branch -D workshop/m04-overdue-requests workshop/m04-overdue-requests-fix workshop/m04-overdue-requests-solution
 ```
 
 SonarQube: ลบ project ของผู้เรียนที่ **Administration → Projects → Management** (หรือ `POST api/projects/bulk_delete`)

@@ -1,6 +1,6 @@
 # การเขียน Review Comment — Constructive Feedback
 
-> ใช้คู่กับ [`code-review-checklist.md`](code-review-checklist.md) · ตัวอย่างใน Workshop: [`workshop.md`](workshop.md)
+> ใช้คู่กับ [`code-review-checklist.md`](code-review-checklist.md) · ฝึกใน [Case 3](3_case_code_review_small_diff.md) และ [Case 5](5_case_mr_human_review.md)
 
 ## ป้ายกำกับ (Comment Labels)
 

@@ -1,6 +1,6 @@
-Module 4 — Merge Request Workshop: REFERENCE SOLUTION for RMS-142
-=================================================================
-Applies on top of the starter commit (branch workshop/m04-overdue-requests).
+Module 4 — Case 6: REFERENCE SOLUTION for RMS-142
+=================================================
+Applies on top of starter + tests (see overdue-requests.tests.patch).
 Apply it with:  bash training/module-04/workshop/start-workshop.sh --solution
 
 diff --git a/apps/api/src/requests/domain/overdue.spec.ts b/apps/api/src/requests/domain/overdue.spec.ts
@@ -248,90 +248,3 @@ index 5b7c476..5eae600 100644
    }
  
    async create(actor: AuthUser, input: CreateRequestDto): Promise<RequestResponseDto> {
-diff --git a/apps/api/test/overdue-requests.e2e-spec.ts b/apps/api/test/overdue-requests.e2e-spec.ts
-new file mode 100644
-index 0000000..ba29add
---- /dev/null
-+++ b/apps/api/test/overdue-requests.e2e-spec.ts
-@@ -0,0 +1,81 @@
-+// RMS-142 integration + security regression tests: real guards, ValidationPipe and database.
-+// Requires PostgreSQL + demo seed:  docker compose up -d postgres && npm run db:seed
-+import { Test } from '@nestjs/testing';
-+import type { NestExpressApplication } from '@nestjs/platform-express';
-+import request from 'supertest';
-+import type { App } from 'supertest/types.js';
-+import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-+import { AppModule } from '../src/app.module.js';
-+import { configureApp } from '../src/app.setup.js';
-+
-+const PASSWORD = process.env.SEED_DEMO_PASSWORD ?? 'Password123!';
-+const DAY_MS = 24 * 60 * 60 * 1000;
-+
-+interface OverdueItem {
-+  status: string;
-+  createdAt: string;
-+}
-+
-+describe('GET /api/requests/overdue (e2e)', () => {
-+  let app: NestExpressApplication;
-+  let server: App;
-+
-+  async function login(email: string): Promise<string> {
-+    const response = await request(server)
-+      .post('/api/auth/login')
-+      .send({ email, password: PASSWORD })
-+      .expect(200);
-+    return (response.body as { accessToken: string }).accessToken;
-+  }
-+
-+  beforeAll(async () => {
-+    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
-+    app = moduleRef.createNestApplication<NestExpressApplication>();
-+    configureApp(app);
-+    await app.init();
-+    server = app.getHttpServer();
-+  });
-+
-+  afterAll(async () => {
-+    await app.close();
-+  });
-+
-+  it('returns 403 for a USER — the review queue shows other people’s requests', async () => {
-+    const token = await login('user@example.com');
-+    await request(server)
-+      .get('/api/requests/overdue')
-+      .set('Authorization', `Bearer ${token}`)
-+      .expect(403);
-+  });
-+
-+  it.each(['abc', '0', '31', '2.5'])('returns 400 when days=%s', async (days) => {
-+    const token = await login('admin@example.com');
-+    const response = await request(server)
-+      .get('/api/requests/overdue')
-+      .query({ days })
-+      .set('Authorization', `Bearer ${token}`)
-+      .expect(400);
-+    expect(response.body).toMatchObject({ message: 'Validation failed' });
-+    expect((response.body as { errors: Record<string, string> }).errors).toHaveProperty('days');
-+  });
-+
-+  it('returns only PENDING requests that waited at least N days, oldest first', async () => {
-+    const token = await login('admin@example.com');
-+    const response = await request(server)
-+      .get('/api/requests/overdue')
-+      .query({ days: 1 })
-+      .set('Authorization', `Bearer ${token}`)
-+      .expect(200);
-+
-+    const items = response.body as OverdueItem[];
-+    const cutoff = Date.now() - DAY_MS;
-+    expect(items.length).toBeGreaterThan(0);
-+    expect(items.length).toBeLessThanOrEqual(50);
-+    for (const item of items) {
-+      expect(item.status).toBe('PENDING');
-+      expect(new Date(item.createdAt).getTime()).toBeLessThanOrEqual(cutoff);
-+    }
-+    const created = items.map((item) => item.createdAt);
-+    expect(created).toEqual([...created].sort());
-+  });
-+});

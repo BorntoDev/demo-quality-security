@@ -1,6 +1,7 @@
 <!-- MR description written by the (fictional) author of the starter change, using
      .gitlab/merge_request_templates/Default.md. Paste it into the MR when you open it.
      Workshop hint: do not trust the ticked boxes — verify them. -->
+<!-- 👉 ลองทำ (Case 4–5): checkbox ไหนในไฟล์นี้ไม่จริง? ตรวจด้วย npm run lint และอ่านโค้ด (training/module-04/5_case_mr_human_review.md) -->
 
 ## What does this MR do?
 
