@@ -1,6 +1,6 @@
 # Performance Testing (Module 8)
 
-เนื้อหาการสอนและ Workshop อยู่ที่ [`training/module-08/`](../training/module-08/README.md) — ไฟล์นี้เป็น Reference ของ Script และ Infrastructure
+เนื้อหาการสอนและ Hands-on Cases อยู่ที่ [`training/module-08/`](../training/module-08/) — ไฟล์นี้เป็น Reference ของ Script และ Infrastructure
 
 ## 1. Endpoints ที่เตรียมไว้
 

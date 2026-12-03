@@ -1,0 +1,64 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:dashboard_summary}
+    ✓ 'p(95)<500' p(95)=19.95ms
+
+    http_req_duration{scenario:list_requests}
+    ✓ 'p(95)<500' p(95)=40.01ms
+
+    http_req_duration{scenario:request_detail}
+    ✓ 'p(95)<500' p(95)=22.71ms
+
+    http_req_duration{workload:read}
+    ✓ 'p(95)<500' p(95)=30.92ms
+    ✓ 'p(99)<1000' p(99)=69.03ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_reqs{workload:read}
+    ✓ 'count>0' count=718
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 1441    31.152206/s
+    checks_succeeded...: 100.00% 1441 out of 1441
+    checks_failed......: 0.00%   0 out of 1441
+
+    ✓ login 200
+    ✓ list: status 200
+    ✓ list: data[] + meta.page
+    ✓ detail: status 200
+    ✓ detail: same id
+    ✓ summary: status 200
+    ✓ summary: total = pending + approved + rejected
+
+    HTTP
+    http_req_duration..................: avg=14.94ms  min=2.64ms   med=10.86ms  p(90)=23.9ms  p(95)=33.03ms  p(99)=105.23ms max=191.13ms
+      { expected_response:true }.......: avg=14.94ms  min=2.64ms   med=10.86ms  p(90)=23.9ms  p(95)=33.03ms  p(99)=105.23ms max=191.13ms
+      { scenario:dashboard_summary }...: avg=9.49ms   min=2.64ms   med=7.34ms   p(90)=16.76ms p(95)=19.95ms  p(99)=44.26ms  max=94.77ms 
+      { scenario:list_requests }.......: avg=17.72ms  min=4.62ms   med=14.09ms  p(90)=27.92ms p(95)=40.01ms  p(99)=78.05ms  max=112.55ms
+      { scenario:request_detail }......: avg=10.54ms  min=2.95ms   med=8.68ms   p(90)=18.37ms p(95)=22.71ms  p(99)=36ms     max=82.15ms 
+      { workload:read }................: avg=13.92ms  min=2.64ms   med=10.73ms  p(90)=23.25ms p(95)=30.92ms  p(99)=69.03ms  max=112.55ms
+    http_req_failed....................: 0.00%  0 out of 728
+    http_reqs..........................: 728    15.738241/s
+      { workload:read }................: 718    15.522057/s
+
+    EXECUTION
+    iteration_duration.................: avg=515.65ms min=503.31ms med=512.25ms p(90)=526ms   p(95)=533.75ms p(99)=580.74ms max=614.17ms
+    iterations.........................: 718    15.522057/s
+    vus................................: 3      min=0        max=10
+    vus_max............................: 10     min=10       max=10
+
+    NETWORK
+    data_received......................: 3.9 MB 85 kB/s
+    data_sent..........................: 316 kB 6.8 kB/s
+
+
+

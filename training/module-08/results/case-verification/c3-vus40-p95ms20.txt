@@ -1,0 +1,65 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:dashboard_summary}
+    ✗ 'p(95)<20' p(95)=29.32ms
+
+    http_req_duration{scenario:list_requests}
+    ✗ 'p(95)<20' p(95)=74.35ms
+
+    http_req_duration{scenario:request_detail}
+    ✗ 'p(95)<20' p(95)=42.05ms
+
+    http_req_duration{workload:read}
+    ✗ 'p(95)<20' p(95)=57.47ms
+    ✓ 'p(99)<1000' p(99)=119.43ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_reqs{workload:read}
+    ✓ 'count>0' count=2888
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 5781    125.2644/s
+    checks_succeeded...: 100.00% 5781 out of 5781
+    checks_failed......: 0.00%   0 out of 5781
+
+    ✓ login 200
+    ✓ list: status 200
+    ✓ list: data[] + meta.page
+    ✓ detail: status 200
+    ✓ detail: same id
+    ✓ summary: status 200
+    ✓ summary: total = pending + approved + rejected
+
+    HTTP
+    http_req_duration..................: avg=18.55ms  min=1.9ms    med=10.42ms  p(90)=41.22ms  p(95)=58.1ms   p(99)=127.71ms max=318.05ms
+      { expected_response:true }.......: avg=18.55ms  min=1.9ms    med=10.42ms  p(90)=41.22ms  p(95)=58.1ms   p(99)=127.71ms max=318.05ms
+      { scenario:dashboard_summary }...: avg=10.07ms  min=2.1ms    med=6.65ms   p(90)=20.58ms  p(95)=29.32ms  p(99)=55.27ms  max=126.62ms
+      { scenario:list_requests }.......: avg=24.44ms  min=3.38ms   med=15.24ms  p(90)=51.23ms  p(95)=74.35ms  p(99)=131.96ms max=318.05ms
+      { scenario:request_detail }......: avg=13.8ms   min=1.9ms    med=7.9ms    p(90)=28.66ms  p(95)=42.05ms  p(99)=117.92ms max=254.11ms
+      { workload:read }................: avg=18.31ms  min=1.9ms    med=10.41ms  p(90)=40.93ms  p(95)=57.47ms  p(99)=119.43ms max=318.05ms
+    http_req_failed....................: 0.00%  0 out of 2898
+    http_reqs..........................: 2898   62.794712/s
+      { workload:read }................: 2888   62.578029/s
+
+    EXECUTION
+    iteration_duration.................: avg=520.15ms min=502.12ms med=512.12ms p(90)=543.59ms p(95)=559.52ms p(99)=628.63ms max=824.04ms
+    iterations.........................: 2888   62.578029/s
+    vus................................: 4      min=0         max=40
+    vus_max............................: 40     min=40        max=40
+
+    NETWORK
+    data_received......................: 15 MB  326 kB/s
+    data_sent..........................: 1.3 MB 27 kB/s
+
+
+
+time="2026-12-03T09:32:39Z" level=error msg="thresholds on metrics 'http_req_duration{scenario:dashboard_summary}, http_req_duration{scenario:list_requests}, http_req_duration{scenario:request_detail}, http_req_duration{workload:read}' have been crossed"

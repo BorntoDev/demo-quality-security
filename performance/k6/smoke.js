@@ -1,3 +1,5 @@
+// CASE 1 — Smoke Test (training/module-08/1_case_smoke_test.md)
+//
 // k6 SMOKE test (1 virtual user, 1 iteration): checks that the four endpoints used in
 // Module 8 work before you write real load tests. It is NOT a load test.
 //
@@ -13,7 +15,7 @@ export const options = {
   vus: 1,
   iterations: 1,
   thresholds: {
-    checks: ['rate==1.0'],
+    checks: ['rate==1.0'], // ทุก check ต้องผ่าน 100% ไม่เช่นนั้น Test Fail (exit code 99)
     http_req_failed: ['rate==0'],
   },
 };
@@ -39,6 +41,7 @@ export default function ({ token }) {
 
   group('GET /requests', () => {
     const response = http.get(`${API}/requests?page=1&pageSize=20`, params);
+    // 👉 ลองทำ (Case 1): เปลี่ยน 200 เป็น 201 แล้วรันใหม่ → ✗ list 200 และ exit code 99 → เปลี่ยนกลับเป็น 200
     check(response, { 'list 200': (r) => r.status === 200 });
     firstId = response.json('data.0.id');
   });

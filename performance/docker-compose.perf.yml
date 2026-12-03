@@ -1,3 +1,5 @@
+# CASE 5 — Scaling 1 vs 3 instances (training/module-08/5_case_scaling_1_vs_3.md)
+#
 # Performance-testing overlay (Module 8): several API instances behind an nginx load balancer.
 #
 #   docker compose -f docker-compose.yml -f performance/docker-compose.perf.yml up -d --build --scale api=3
@@ -11,6 +13,7 @@ services:
   api:
     ports: !reset []
 
+  # 👉 ลองทำ (Case 5): --scale api=3 → nginx กระจาย Request ไป 3 replicas (ดู Header X-Upstream)
   api-lb:
     image: nginx:1.29-alpine
     volumes:

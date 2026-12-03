@@ -1,0 +1,23 @@
+{
+  "script": "load.js",
+  "git_commit": "6bc932b",
+  "git_dirty": "0",
+  "lb": "1",
+  "label": "case5-after-lb3",
+  "api_containers": "3",
+  "args": "-e VUS=40 -e THINK_TIME=0.2 -e RAMP_UP=10s -e HOLD=60s -e RAMP_DOWN=5s",
+  "db_memory": "1G",
+  "k6_version": "k6 v2.4.0 (commit/dd9395906d, go1.27.3, linux/amd64)",
+  "dataset": "203 users, 100013 requests",
+  "perf_users": "10",
+  "k6_exit": "0",
+  "log_level": "error,warn",
+  "host_mem_kb": "8216220",
+  "api_memory": "512M",
+  "api_cpus": "1.0",
+  "finished": "1796290695",
+  "started": "1796290616",
+  "api_url": "http://localhost:4100/api",
+  "host_cpus": "2",
+  "db_cpus": "2.0"
+}

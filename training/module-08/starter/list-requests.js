@@ -1,3 +1,5 @@
+// CASE 2 — Check vs Threshold (training/module-08/2_case_check_vs_threshold.md)
+//
 // Module 8 Workshop — STARTER: load test for Get Request List (GET /api/requests)
 //
 // Fill in TODO 1–3, then run (normal stack on :4000, perf seed loaded):
@@ -16,11 +18,13 @@ export const options = {
   scenarios: {
     list_requests: {
       executor: 'ramping-vus',
+      // 👉 ลองทำ (Case 2): TODO 1 — เฉลยอยู่ใน training/module-08/solution/list-requests.js
       // TODO 1: start from 0 VUs, ramp up to VUS in 15s, hold VUS for 1m, then ramp down to 0 in 10s
       startVUs: 1, // ← placeholder: 1 VU for 10s
       stages: [{ duration: '10s', target: 1 }],
     },
   },
+  // 👉 ลองทำ (Case 2): TODO 2 — แล้วลองตั้ง 'p(95)<1' → ✗ และ exit code 99 → คืนเป็น 'p(95)<500'
   // TODO 2: training acceptance criteria (not a production SLA):
   //         P95 < 500 ms, P99 < 1000 ms, error rate < 1%, more than 99% of checks pass
   thresholds: {},
@@ -44,6 +48,7 @@ export default function (data) {
     tags: { name: 'GET /requests' },
   });
 
+  // 👉 ลองทำ (Case 2): TODO 3 — check() ที่ Fail จะทำให้ Test Fail ก็ต่อเมื่อมี threshold `checks`
   // TODO 3: check() that the status is 200 and that the body has a `data` array
   //         hint: (r) => Array.isArray(r.json('data'))
 

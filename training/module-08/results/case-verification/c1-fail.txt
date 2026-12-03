@@ -1,0 +1,41 @@
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✗ 'rate==1.0' rate=80.00%
+
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 5      28.104254/s
+    checks_succeeded...: 80.00% 4 out of 5
+    checks_failed......: 20.00% 1 out of 5
+
+    ✓ login 200
+    ✗ list 200
+      ↳  0% — ✓ 0 / ✗ 1
+    ✓ detail 200
+    ✓ create 201
+    ✓ summary 200
+
+    HTTP
+    http_req_duration..............: avg=33.54ms min=5.55ms  med=10.65ms max=128.02ms p(90)=82.85ms p(95)=105.44ms
+      { expected_response:true }...: avg=33.54ms min=5.55ms  med=10.65ms max=128.02ms p(90)=82.85ms p(95)=105.44ms
+    http_req_failed................: 0.00%  0 out of 5
+    http_reqs......................: 5      28.104254/s
+
+    EXECUTION
+    iteration_duration.............: avg=41.83ms min=41.83ms med=41.83ms max=41.83ms  p(90)=41.83ms p(95)=41.83ms 
+    iterations.....................: 1      5.620851/s
+
+    NETWORK
+    data_received..................: 9.3 kB 52 kB/s
+    data_sent......................: 1.9 kB 11 kB/s
+
+
+
+time="2026-12-03T09:29:00Z" level=error msg="thresholds on metrics 'checks' have been crossed"
