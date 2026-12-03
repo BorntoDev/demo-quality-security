@@ -1,0 +1,337 @@
+Module 4 — Merge Request Workshop: REFERENCE SOLUTION for RMS-142
+=================================================================
+Applies on top of the starter commit (branch workshop/m04-overdue-requests).
+Apply it with:  bash training/module-04/workshop/start-workshop.sh --solution
+
+diff --git a/apps/api/src/requests/domain/overdue.spec.ts b/apps/api/src/requests/domain/overdue.spec.ts
+new file mode 100644
+index 0000000..b25290a
+--- /dev/null
++++ b/apps/api/src/requests/domain/overdue.spec.ts
+@@ -0,0 +1,16 @@
++import { describe, expect, it } from 'vitest';
++import { overdueCutoff } from './overdue.js';
++
++describe('overdueCutoff', () => {
++  const now = new Date('2026-12-03T10:00:00.000Z');
++
++  it('goes back exactly N whole days from now', () => {
++    expect(overdueCutoff(now, 3)).toEqual(new Date('2026-11-30T10:00:00.000Z'));
++  });
++
++  it('crosses month boundaries without calendar arithmetic surprises', () => {
++    expect(overdueCutoff(new Date('2026-03-01T00:00:00.000Z'), 1)).toEqual(
++      new Date('2026-02-28T00:00:00.000Z'),
++    );
++  });
++});
+diff --git a/apps/api/src/requests/domain/overdue.ts b/apps/api/src/requests/domain/overdue.ts
+new file mode 100644
+index 0000000..e6bfba7
+--- /dev/null
++++ b/apps/api/src/requests/domain/overdue.ts
+@@ -0,0 +1,17 @@
++/**
++ * Overdue rule for the admin review queue (RMS-142): a PENDING request is overdue
++ * when it has waited at least `days` days. Pure function — the caller passes `now`.
++ */
++export const OVERDUE_LIMITS = {
++  DEFAULT_DAYS: 3,
++  MIN_DAYS: 1,
++  MAX_DAYS: 30,
++  MAX_RESULTS: 50,
++} as const;
++
++const MS_PER_DAY = 24 * 60 * 60 * 1000;
++
++/** Requests created at or before this moment have waited at least `days` days. */
++export function overdueCutoff(now: Date, days: number): Date {
++  return new Date(now.getTime() - days * MS_PER_DAY);
++}
+diff --git a/apps/api/src/requests/dto/overdue-requests-query.dto.ts b/apps/api/src/requests/dto/overdue-requests-query.dto.ts
+new file mode 100644
+index 0000000..554f802
+--- /dev/null
++++ b/apps/api/src/requests/dto/overdue-requests-query.dto.ts
+@@ -0,0 +1,18 @@
++import { ApiPropertyOptional } from '@nestjs/swagger';
++import { Type } from 'class-transformer';
++import { IsInt, Max, Min } from 'class-validator';
++import { OVERDUE_LIMITS } from '../domain/overdue.js';
++
++export class OverdueRequestsQueryDto {
++  @ApiPropertyOptional({
++    description: 'Minimum number of days a request has been waiting for review',
++    minimum: OVERDUE_LIMITS.MIN_DAYS,
++    maximum: OVERDUE_LIMITS.MAX_DAYS,
++    default: OVERDUE_LIMITS.DEFAULT_DAYS,
++  })
++  @Type(() => Number)
++  @IsInt({ message: 'days must be an integer' })
++  @Min(OVERDUE_LIMITS.MIN_DAYS, { message: `days must be at least ${OVERDUE_LIMITS.MIN_DAYS}` })
++  @Max(OVERDUE_LIMITS.MAX_DAYS, { message: `days must be at most ${OVERDUE_LIMITS.MAX_DAYS}` })
++  days: number = OVERDUE_LIMITS.DEFAULT_DAYS;
++}
+diff --git a/apps/api/src/requests/requests.controller.ts b/apps/api/src/requests/requests.controller.ts
+index bf86323..edef703 100644
+--- a/apps/api/src/requests/requests.controller.ts
++++ b/apps/api/src/requests/requests.controller.ts
+@@ -15,8 +15,10 @@ import { type AuthUser, Role } from '../common/auth/auth-user.js';
+ import { CurrentUser, Roles } from '../common/auth/decorators.js';
+ import type { Paginated } from '../common/pagination/pagination.js';
+ import { ParseIdPipe } from '../common/pipes/parse-id.pipe.js';
++import { OVERDUE_LIMITS } from './domain/overdue.js';
+ import { CreateRequestDto } from './dto/create-request.dto.js';
+ import { ListRequestsQueryDto } from './dto/list-requests-query.dto.js';
++import { OverdueRequestsQueryDto } from './dto/overdue-requests-query.dto.js';
+ import { RejectRequestDto } from './dto/reject-request.dto.js';
+ import { PaginatedRequestsDto, RequestResponseDto } from './dto/request-response.dto.js';
+ import { RequestsService } from './requests.service.js';
+@@ -55,8 +57,19 @@ export class RequestsController {
+   }
+ 
+   @Get('overdue')
+-  getOverdue(@Query('days') days?: string): Promise<RequestResponseDto[]> {
+-    return this.requestsService.getOverdue(days);
++  @Roles(Role.ADMIN)
++  @ApiOperation({
++    summary: 'Overdue pending requests, oldest first (ADMIN)',
++    description: `Pending requests that have waited at least \`days\` days (max ${OVERDUE_LIMITS.MAX_RESULTS} items).`,
++  })
++  @ApiOkResponse({ type: [RequestResponseDto] })
++  @ApiBadRequestResponse({ description: 'Validation failed (days)' })
++  @ApiForbiddenResponse({ description: 'Only admins can list overdue requests' })
++  listOverdue(
++    @CurrentUser() user: AuthUser,
++    @Query() query: OverdueRequestsQueryDto,
++  ): Promise<RequestResponseDto[]> {
++    return this.requestsService.listOverdue(user, query.days);
+   }
+ 
+   @Get(':id')
+diff --git a/apps/api/src/requests/requests.repository.ts b/apps/api/src/requests/requests.repository.ts
+index e8681e6..cdbc607 100644
+--- a/apps/api/src/requests/requests.repository.ts
++++ b/apps/api/src/requests/requests.repository.ts
+@@ -53,8 +53,17 @@ export class RequestsRepository {
+     return { items, total };
+   }
+ 
+-  findAll(): Promise<RequestWithUsers[]> {
+-    return this.prisma.request.findMany({ include: requestInclude });
++  /**
++   * The oldest PENDING requests created at or before `cutoff`. Filtering, sorting and the
++   * limit run in PostgreSQL and use the (status, createdAt) index — no full table load.
++   */
++  findPendingCreatedBefore(cutoff: Date, limit: number): Promise<RequestWithUsers[]> {
++    return this.prisma.request.findMany({
++      where: { status: RequestStatus.PENDING, createdAt: { lte: cutoff } },
++      include: requestInclude,
++      orderBy: [{ createdAt: 'asc' }, { id: 'asc' }],
++      take: limit,
++    });
+   }
+ 
+   findById(id: number): Promise<RequestWithUsers | null> {
+diff --git a/apps/api/src/requests/requests.service.overdue.spec.ts b/apps/api/src/requests/requests.service.overdue.spec.ts
+new file mode 100644
+index 0000000..b93ba86
+--- /dev/null
++++ b/apps/api/src/requests/requests.service.overdue.spec.ts
+@@ -0,0 +1,64 @@
++// RMS-142: overdue review queue. Same mocking pattern as requests.service.spec.ts (Module 2).
++import { ForbiddenException } from '@nestjs/common';
++import { Test } from '@nestjs/testing';
++import { beforeEach, describe, expect, it, vi } from 'vitest';
++import type { AuthUser } from '../common/auth/auth-user.js';
++import { Clock } from '../common/clock/clock.js';
++import { ReviewNotifier } from '../notifications/review-notifier.js';
++import { RequestsRepository, type RequestWithUsers } from './requests.repository.js';
++import { RequestsService } from './requests.service.js';
++
++const NOW = new Date('2026-12-03T10:00:00.000Z');
++const admin: AuthUser = { id: 1, email: 'admin@example.com', name: 'Admin', role: 'ADMIN' };
++const user: AuthUser = { id: 2, email: 'user@example.com', name: 'User', role: 'USER' };
++
++const oldPendingRequest: RequestWithUsers = {
++  id: 7,
++  title: 'New laptop',
++  description: 'Old one is slow',
++  status: 'PENDING',
++  createdById: 2,
++  reviewedById: null,
++  rejectionReason: null,
++  createdAt: new Date('2026-11-25T08:00:00.000Z'),
++  updatedAt: new Date('2026-11-25T08:00:00.000Z'),
++  reviewedAt: null,
++  createdBy: { id: 2, name: 'User', email: 'user@example.com' },
++  reviewedBy: null,
++};
++
++describe('RequestsService.listOverdue', () => {
++  let service: RequestsService;
++  const repository = { findPendingCreatedBefore: vi.fn() };
++
++  beforeEach(async () => {
++    vi.resetAllMocks();
++    const moduleRef = await Test.createTestingModule({
++      providers: [
++        RequestsService,
++        { provide: RequestsRepository, useValue: repository },
++        { provide: Clock, useValue: { now: () => NOW } },
++        { provide: ReviewNotifier, useValue: { requestReviewed: vi.fn() } },
++      ],
++    }).compile();
++    service = moduleRef.get(RequestsService);
++  });
++
++  it('asks the database for the 50 oldest pending requests created at least N days ago', async () => {
++    repository.findPendingCreatedBefore.mockResolvedValue([oldPendingRequest]);
++
++    const result = await service.listOverdue(admin, 3);
++
++    expect(repository.findPendingCreatedBefore).toHaveBeenCalledWith(
++      new Date('2026-11-30T10:00:00.000Z'),
++      50,
++    );
++    expect(result).toHaveLength(1);
++    expect(result[0]).toMatchObject({ code: 'REQ-0007', status: 'PENDING' });
++  });
++
++  it('does not let a USER see the review queue (403)', async () => {
++    await expect(service.listOverdue(user, 3)).rejects.toBeInstanceOf(ForbiddenException);
++    expect(repository.findPendingCreatedBefore).not.toHaveBeenCalled();
++  });
++});
+diff --git a/apps/api/src/requests/requests.service.ts b/apps/api/src/requests/requests.service.ts
+index 5b7c476..5eae600 100644
+--- a/apps/api/src/requests/requests.service.ts
++++ b/apps/api/src/requests/requests.service.ts
+@@ -10,6 +10,7 @@ import type { AuthUser } from '../common/auth/auth-user.js';
+ import { Clock } from '../common/clock/clock.js';
+ import { buildPageMeta, type Paginated, toSkipTake } from '../common/pagination/pagination.js';
+ import { ReviewNotifier } from '../notifications/review-notifier.js';
++import { OVERDUE_LIMITS, overdueCutoff } from './domain/overdue.js';
+ import { canCreateRequest, canViewRequest, requestScopeFor } from './domain/request.permissions.js';
+ import { formatRequestCode, REQUEST_MESSAGES } from './domain/request.rules.js';
+ import { decideReview, type ReviewDecision, type ReviewError } from './domain/review.js';
+@@ -50,21 +51,18 @@ export class RequestsService {
+     return toRequestResponse(await this.findVisibleRequest(actor, id));
+   }
+ 
+-  // get overdue requests
+-  async getOverdue(days?: string): Promise<RequestResponseDto[]> {
+-    const limit = 50;
+-    const d = parseInt(days ?? '3');
+-    const all = await this.repository.findAll();
+-    const res: RequestResponseDto[] = [];
+-    for (const r of all) {
+-      if (r.status != 'APPROVED') {
+-        if (Date.now() - r.createdAt.getTime() >= d * 86400000) {
+-          res.push(toRequestResponse(r));
+-        }
+-      }
++  /** Admin review queue (RMS-142): pending requests waiting at least `days` days, oldest first. */
++  async listOverdue(actor: AuthUser, days: number): Promise<RequestResponseDto[]> {
++    if (actor.role !== 'ADMIN') {
++      throw new ForbiddenException('Only admins can list overdue requests');
+     }
+-    // TODO: add unit tests
+-    return res.sort((a, b) => (a.createdAt < b.createdAt ? -1 : 1));
++
++    const cutoff = overdueCutoff(this.clock.now(), days);
++    const requests = await this.repository.findPendingCreatedBefore(
++      cutoff,
++      OVERDUE_LIMITS.MAX_RESULTS,
++    );
++    return requests.map(toRequestResponse);
+   }
+ 
+   async create(actor: AuthUser, input: CreateRequestDto): Promise<RequestResponseDto> {
+diff --git a/apps/api/test/overdue-requests.e2e-spec.ts b/apps/api/test/overdue-requests.e2e-spec.ts
+new file mode 100644
+index 0000000..ba29add
+--- /dev/null
++++ b/apps/api/test/overdue-requests.e2e-spec.ts
+@@ -0,0 +1,81 @@
++// RMS-142 integration + security regression tests: real guards, ValidationPipe and database.
++// Requires PostgreSQL + demo seed:  docker compose up -d postgres && npm run db:seed
++import { Test } from '@nestjs/testing';
++import type { NestExpressApplication } from '@nestjs/platform-express';
++import request from 'supertest';
++import type { App } from 'supertest/types.js';
++import { afterAll, beforeAll, describe, expect, it } from 'vitest';
++import { AppModule } from '../src/app.module.js';
++import { configureApp } from '../src/app.setup.js';
++
++const PASSWORD = process.env.SEED_DEMO_PASSWORD ?? 'Password123!';
++const DAY_MS = 24 * 60 * 60 * 1000;
++
++interface OverdueItem {
++  status: string;
++  createdAt: string;
++}
++
++describe('GET /api/requests/overdue (e2e)', () => {
++  let app: NestExpressApplication;
++  let server: App;
++
++  async function login(email: string): Promise<string> {
++    const response = await request(server)
++      .post('/api/auth/login')
++      .send({ email, password: PASSWORD })
++      .expect(200);
++    return (response.body as { accessToken: string }).accessToken;
++  }
++
++  beforeAll(async () => {
++    const moduleRef = await Test.createTestingModule({ imports: [AppModule] }).compile();
++    app = moduleRef.createNestApplication<NestExpressApplication>();
++    configureApp(app);
++    await app.init();
++    server = app.getHttpServer();
++  });
++
++  afterAll(async () => {
++    await app.close();
++  });
++
++  it('returns 403 for a USER — the review queue shows other people’s requests', async () => {
++    const token = await login('user@example.com');
++    await request(server)
++      .get('/api/requests/overdue')
++      .set('Authorization', `Bearer ${token}`)
++      .expect(403);
++  });
++
++  it.each(['abc', '0', '31', '2.5'])('returns 400 when days=%s', async (days) => {
++    const token = await login('admin@example.com');
++    const response = await request(server)
++      .get('/api/requests/overdue')
++      .query({ days })
++      .set('Authorization', `Bearer ${token}`)
++      .expect(400);
++    expect(response.body).toMatchObject({ message: 'Validation failed' });
++    expect((response.body as { errors: Record<string, string> }).errors).toHaveProperty('days');
++  });
++
++  it('returns only PENDING requests that waited at least N days, oldest first', async () => {
++    const token = await login('admin@example.com');
++    const response = await request(server)
++      .get('/api/requests/overdue')
++      .query({ days: 1 })
++      .set('Authorization', `Bearer ${token}`)
++      .expect(200);
++
++    const items = response.body as OverdueItem[];
++    const cutoff = Date.now() - DAY_MS;
++    expect(items.length).toBeGreaterThan(0);
++    expect(items.length).toBeLessThanOrEqual(50);
++    for (const item of items) {
++      expect(item.status).toBe('PENDING');
++      expect(new Date(item.createdAt).getTime()).toBeLessThanOrEqual(cutoff);
++    }
++    const created = items.map((item) => item.createdAt);
++    expect(created).toEqual([...created].sort());
++  });
++});
