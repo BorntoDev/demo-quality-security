@@ -1,5 +1,5 @@
 # =============================================================================
-# RMS — GitLab CI/CD REFERENCE pipeline (Module 7 workshop solution)
+# RMS — GitLab CI/CD REFERENCE pipeline (Module 7 — เฉลยของ CASE 5: training/module-07/5_case_gitlab_ci_pipeline.md)
 #
 # Status: NOT VERIFIED ON A REAL GITLAB INSTANCE. The YAML was checked against
 # GitLab's CI JSON schema and with gitlab-ci-local, and every job's commands were

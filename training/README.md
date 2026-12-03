@@ -15,7 +15,7 @@
 | [04](module-04/) | Code Quality & Code Review | Hands-on Cases 1–6: Refactoring + tests, SonarQube (Community Build 26.11), Code review checklist, MR workshop RMS-142 (`workshop/start-workshop.sh`) |
 | [05](module-05/README.md) | Threat Modeling | Data flow diagram, trust boundaries, entry points, assets, existing controls |
 | [06](module-06/README.md) | Application Security | Secure coding practices ที่มีใน base app + แนวทางแยก vulnerable version |
-| [07](module-07/README.md) | DevSecOps | Security regression tests (`apps/api/test/security/`, `npm run test:security`), Semgrep / Trivy / ZAP scripts + real reports (`security-reports/`), GitLab CI starter + reference (`pipelines/`, ยังไม่ได้ทดสอบบน GitLab จริง), MR scenario patches, instructor guide |
+| [07](module-07/) | DevSecOps | Hands-on Cases `1_case_…` – `5_case_…` (SAST, DAST, SCA, security regression test, GitLab CI pipeline), `apps/api/test/security/`, pipelines + scripts + real scan reports |
 | [08](module-08/) | Performance Testing | **Case 1–5** (`1_case_smoke_test.md` … `5_case_scaling_1_vs_3.md`), k6 smoke / load / stress / soak (`performance/k6/`), benchmark harness (`performance/bench/`), ผล Before/After ที่วัดจริง (`results/`), instructor guide |
 
 ## เตรียมเครื่องก่อนเรียน

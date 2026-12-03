@@ -8,9 +8,19 @@
 | 0:10–0:30 | 7.2 Security Scanning | SAST / DAST / SCA, CVE–CVSS–Severity, triage + remediation | `run-sast.sh`, `run-sca.sh`, ZAP report (`security-reports/`) |
 | 0:30–0:40 | 7.3 Security Regression | จาก finding → test case → verify fix → กันไม่ให้กลับมา | `apps/api/test/security/`, `run-security-regression.sh`, MR patch A |
 | 0:40–1:00 | 7.4 GitLab CI | stage / job / runner, artifacts + reports, SonarQube + scanners, merge requirements | `pipelines/gitlab-ci.reference.yml`, pipeline diagram |
-| 1:00–1:30 | 7.5 Workshop | ผู้เรียนต่อ pipeline เอง → MR fail → แก้ → ผ่าน | `workshop.md`, `solutions.md` |
+| 1:00–1:30 | 7.5 Workshop | ผู้เรียนต่อ pipeline เอง → MR fail → แก้ → ผ่าน | `5_case_gitlab_ci_pipeline.md` (ใช้ Case 1–4 ประกอบ) |
 
-ถ้าเวลาไม่พอ: ตัด Supplementary (container scan, API scan ของ ZAP, trivyignore) และให้ทำ Workshop Step 3 (SonarQube) เป็น demo ของผู้สอน
+**Hands-on Cases ของผู้เรียน** (ทำเองได้หลังเลิกเรียน — แต่ละไฟล์มี ทดสอบ / ไฟล์ / รัน / ลองทำ / ผลที่ควรเห็น / เฉลย):
+
+| Case | ใช้ใน Section | ไฟล์ที่ผู้เรียนแก้ (มีคอมเมนต์ `👉 ลองทำ`) |
+|---|---|---|
+| [`1_case_sast_semgrep.md`](1_case_sast_semgrep.md) | 7.2 | `apps/api/src/common/middleware/request-logger.middleware.ts` |
+| [`2_case_dast_zap_baseline.md`](2_case_dast_zap_baseline.md) | 7.2 | `security/zap/baseline-rules.tsv` |
+| [`3_case_sca_trivy.md`](3_case_sca_trivy.md) | 7.2 | `apps/api/package.json` (+ `security/trivy/trivyignore.example.yaml`) |
+| [`4_case_security_regression_test.md`](4_case_security_regression_test.md) | 7.3 | `apps/api/src/requests/requests.service.ts`, `apps/api/test/security/access-control.e2e-spec.ts` |
+| [`5_case_gitlab_ci_pipeline.md`](5_case_gitlab_ci_pipeline.md) | 7.4–7.5 | `pipelines/gitlab-ci.starter.yml` → `.gitlab-ci.yml` |
+
+ถ้าเวลาไม่พอ: ตัด Supplementary (container scan, API scan ของ ZAP, trivyignore) และให้ทำขั้นที่ 3 ของ Case 5 (SonarQube) เป็น demo ของผู้สอน
 
 ## เตรียมก่อนวันสอน (Prerequisites)
 
@@ -33,7 +43,7 @@
 - [ ] SonarQube จาก Module 4 รันอยู่ และมี analysis token สำหรับผู้เรียน
 - [ ] รัน `training/module-07/scripts/run-local-pipeline.sh` หนึ่งรอบ — ผลที่คาด: ทุก job ผ่าน ยกเว้น `sast:semgrep` และ `sca:trivy` (finding จริง)
 - [ ] ตรวจว่า finding ยังเหมือนเดิม: scanner DB อัปเดตตลอด — ถ้า `effect` CVE หายไป (เช่น Prisma ออก version ใหม่) ให้เล่าจากผลใน
-      `security-reports/` (วันที่ 2026-12-03) และใช้ MR scenario A เป็นตัวหลักของ Step 5
+      `security-reports/` (วันที่ 2026-12-03) และใช้ MR scenario A เป็นตัวหลักของขั้นที่ 5 (Case 5)
 
 ## 7.1 DevSecOps Fundamentals (10 นาที)
 
@@ -78,7 +88,7 @@ open training/module-07/security-reports/dast/zap-web.html
    git apply -R training/module-07/workshop/patches/mr-a-request-detail-shortcut.patch
    ```
 
-4. Module 6: ช่องโหว่ที่สาธิตใน Module 6 เพิ่มเป็น `test/security/m06-*.e2e-spec.ts` ได้โดยไม่แก้ไฟล์เดิม (ดู README ของ suite)
+4. ถ้าต้องการเชื่อมช่องโหว่จาก Module 6 ภายหลัง: เพิ่มไฟล์ `test/security/m06-*.e2e-spec.ts` ได้โดยไม่แก้ไฟล์เดิม (ดู README ของ suite)
 
 ## 7.4 GitLab CI Pipeline (20 นาที)
 
@@ -91,11 +101,11 @@ open training/module-07/security-reports/dast/zap-web.html
 
 ## 7.5 Workshop (30 นาที)
 
-- 0–3 นาที: ทุกคนรัน `create-workshop-branch.sh` และ push — ระหว่างรอ runner อธิบาย Step 1
+- 0–3 นาที: ทุกคนรัน `create-workshop-branch.sh` และ push — ระหว่างรอ runner อธิบายขั้นที่ 1 ของ Case 5
 - เดินดูว่าใครติด runner → ให้เปลี่ยนเป็น Local fallback ทันที (`run-local-pipeline.sh` หรือ `npx gitlab-ci-local`) อย่ารอ
-- Pipeline แต่ละรอบใช้ ~3–6 นาที (ขึ้นกับ runner และ cache) — ให้ push ครั้งเดียวหลังทำ Step 1+4 ถ้าเวลาน้อย
-- Step 6: ถามทีละคนว่า job ไหน fail เพราะอะไร (test / finding / gate) — นี่คือ learning objective หลัก
-- Step 7: ไม่ยอมรับ "ลบ job" หรือ "`allow_failure: true` ให้ SAST/SCA" เป็นการแก้
+- Pipeline แต่ละรอบใช้ ~3–6 นาที (ขึ้นกับ runner และ cache) — ให้ push ครั้งเดียวหลังทำขั้นที่ 1+4 ถ้าเวลาน้อย
+- ขั้นที่ 6: ถามทีละคนว่า job ไหน fail เพราะอะไร (test / finding / gate) — นี่คือ learning objective หลัก
+- ขั้นที่ 7: ไม่ยอมรับ "ลบ job" หรือ "`allow_failure: true` ให้ SAST/SCA" เป็นการแก้
 
 ## Known Issues / สิ่งที่ต้องรู้
 

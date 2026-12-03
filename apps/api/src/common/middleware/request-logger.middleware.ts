@@ -23,6 +23,8 @@ export class RequestLoggerMiddleware implements NestMiddleware {
         ? incomingId
         : randomUUID();
 
+    // CASE 1 — SAST (training/module-07/1_case_sast_semgrep.md): Semgrep flags the next line.
+    // 👉 ลองทำ (Case 1): ตรวจว่า key มาจากผู้ใช้ไหม แล้วแทนบรรทัดนี้ด้วย  // nosemgrep: <rule-id>
     request.headers[REQUEST_ID_HEADER] = requestId;
     response.setHeader(REQUEST_ID_HEADER, requestId);
 

@@ -5,7 +5,7 @@
 
 | ไฟล์ | ใช้เมื่อ |
 |---|---|
-| [`gitlab-ci.starter.yml`](gitlab-ci.starter.yml) | จุดเริ่ม Workshop 7.5 — รันผ่าน (เขียว) ได้ทันที: lint + typecheck (API/Web) + API unit test พร้อม TODO ตามขั้นตอน Workshop |
+| [`gitlab-ci.starter.yml`](gitlab-ci.starter.yml) | จุดเริ่มของ [Case 5](../5_case_gitlab_ci_pipeline.md) — รันผ่าน (เขียว) ได้ทันที: lint + typecheck (API/Web) + API unit test พร้อม `👉 ลองทำ (Case 5, ขั้นที่ N)` |
 | [`gitlab-ci.reference.yml`](gitlab-ci.reference.yml) | Reference Solution — lint, typecheck, unit, component, security regression (postgres service), coverage + JUnit report, SonarQube (Quality Gate), SAST, SCA, build, DAST |
 
 ใช้งาน: คัดลอกไปเป็น `.gitlab-ci.yml` ที่ root **ใน workshop branch ของตัวเอง** (`../scripts/create-workshop-branch.sh`)

@@ -4,6 +4,8 @@
 #     --ignorefile training/module-07/security/trivy/trivyignore.example.yaml .
 # Prefer fixing (see workshop/patches/fix-sca-effect-override.patch). Accept a risk only with an
 # owner, a reason that is specific to RMS, and an expiry date — after it expires the gate fails again.
+# CASE 3 — SCA (training/module-07/3_case_sca_trivy.md)
+# 👉 ลองทำ (Case 3, ทางเลือก B): IGNOREFILE=<this file> scripts/run-sca.sh → exit 0 จนถึง expired_at
 vulnerabilities:
   - id: CVE-2026-121707            # effect < 3.22.1 — ReDoS in Schema.TemplateLiteral (GHSA-7589-6fvf-x4pw)
     paths:

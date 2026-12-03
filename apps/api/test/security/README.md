@@ -10,7 +10,8 @@ npm run test:security                                   # only this folder
 npm run test:e2e                                        # this folder + test/app.e2e-spec.ts
 ```
 
-Training material and a one-command local runner: `training/module-07/` (Module 7.3).
+Hands-on: `training/module-07/4_case_security_regression_test.md` (Module 7.3) — one-command local runner:
+`training/module-07/scripts/run-security-regression.sh`.
 
 ## Conventions
 
