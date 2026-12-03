@@ -1,0 +1,28 @@
+diff --git a/apps/api/prisma/migrations/20261203090000_search_trigram_indexes/migration.sql b/apps/api/prisma/migrations/20261203090000_search_trigram_indexes/migration.sql
+new file mode 100644
+index 0000000..8742ded
+--- /dev/null
++++ b/apps/api/prisma/migrations/20261203090000_search_trigram_indexes/migration.sql
+@@ -0,0 +1,9 @@
++-- Module 8 experiment: let `search` (title / description ILIKE '%term%') use an index.
++-- pg_trgm ships with the official postgres image (contrib).
++CREATE EXTENSION IF NOT EXISTS pg_trgm;
++
++-- CreateIndex
++CREATE INDEX "requests_title_trgm_idx" ON "requests" USING GIN ("title" gin_trgm_ops);
++
++-- CreateIndex
++CREATE INDEX "requests_description_trgm_idx" ON "requests" USING GIN ("description" gin_trgm_ops);
+diff --git a/apps/api/prisma/schema.prisma b/apps/api/prisma/schema.prisma
+index 91b195c..63e7e80 100644
+--- a/apps/api/prisma/schema.prisma
++++ b/apps/api/prisma/schema.prisma
+@@ -60,5 +60,8 @@ model Request {
+   @@index([status, createdAt])
+   // Admin list (all requests, newest first)
+   @@index([createdAt])
++  // Module 8 experiment: trigram indexes so `search` (ILIKE '%term%') can use an index (needs pg_trgm)
++  @@index([title(ops: raw("gin_trgm_ops"))], type: Gin, map: "requests_title_trgm_idx")
++  @@index([description(ops: raw("gin_trgm_ops"))], type: Gin, map: "requests_description_trgm_idx")
+   @@map("requests")
+ }
