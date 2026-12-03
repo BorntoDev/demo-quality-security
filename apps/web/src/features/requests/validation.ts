@@ -10,6 +10,7 @@ export const REQUEST_LIMITS = {
 } as const;
 
 export const VALIDATION_MESSAGES = {
+  // 👉 ลองทำ (Case 1): แก้เป็น 'Title is needed' → create-request-form.validation.test.tsx Fail → แก้คืน → Pass
   TITLE_REQUIRED: 'Title is required',
   TITLE_TOO_LONG: `Title must be at most ${REQUEST_LIMITS.TITLE_MAX_LENGTH} characters`,
   DESCRIPTION_REQUIRED: 'Description is required',
@@ -28,7 +29,7 @@ export type RequestFormErrors = Partial<Record<keyof RequestFormValues, string>>
 
 export function validateRequestForm(values: RequestFormValues): RequestFormErrors {
   const errors: RequestFormErrors = {};
-  const title = values.title.trim();
+  const title = values.title.trim(); // 👉 ลองทำ (Case 1): ลบ .trim() → Test whitespace-only Fail → ใส่คืน
   const description = values.description.trim();
 
   if (title.length === 0) {

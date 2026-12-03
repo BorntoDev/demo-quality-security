@@ -73,7 +73,7 @@ export function CreateRequestForm({ onSubmit, cancelHref }: CreateRequestFormPro
         status: 'error',
         message: hasErrors(apiError.fieldErrors)
           ? 'Please fix the highlighted fields and try again.'
-          : apiError.message,
+          : apiError.message, // 👉 ลองทำ (Case 3): แก้เป็น 'Error' → Test Error State Fail → แก้คืน
       });
     }
   }
@@ -127,6 +127,7 @@ export function CreateRequestForm({ onSubmit, cancelHref }: CreateRequestFormPro
           disabled={isBusy}
           icon={<Send className="size-4" aria-hidden="true" />}
         >
+          {/* 👉 ลองทำ (Case 3): แก้ 'Submitting…' เป็น 'Sending…' → create-request-form.api.test.tsx Fail → แก้คืน */}
           {submitState.status === 'submitting'
             ? 'Submitting…'
             : submitState.status === 'success'
