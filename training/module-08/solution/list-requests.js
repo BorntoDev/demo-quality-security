@@ -1,3 +1,5 @@
+// CASE 2 — Check vs Threshold: เฉลย (training/module-08/2_case_check_vs_threshold.md)
+//
 // Module 8 Workshop — REFERENCE SOLUTION: load test for Get Request List (GET /api/requests)
 //
 //   k6 run -e VUS=5 training/module-08/solution/list-requests.js
@@ -26,6 +28,7 @@ export const options = {
   // Training acceptance criteria (example values for this course) — NOT a production SLA.
   // A failed threshold makes `k6 run` exit with code 99, so CI can fail the job.
   thresholds: {
+    // 👉 ลองทำ (Case 2): เปลี่ยน 'p(95)<500' เป็น 'p(95)<1' → ✗ p(95)<1 และ exit code 99 → เปลี่ยนกลับ
     http_req_duration: ['p(95)<500', 'p(99)<1000'],
     http_req_failed: ['rate<0.01'],
     checks: ['rate>0.99'],

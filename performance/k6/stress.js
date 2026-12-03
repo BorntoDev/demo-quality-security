@@ -1,3 +1,5 @@
+// CASE 4 — Stress Test: หาจุดที่เริ่มช้า (training/module-08/4_case_stress_find_the_knee.md)
+//
 // k6 STRESS test — raise the load step by step past normal traffic to find where the system
 // starts to degrade (P95 ↑, errors ↑, achieved RPS stops following the target).
 // Open model (ramping-arrival-rate): k6 starts RATE iterations per second no matter how slow the
@@ -30,6 +32,7 @@ import {
 } from './lib/config.js';
 import * as rms from './lib/rms.js';
 
+// 👉 ลองทำ (Case 4): ปรับขั้นด้วย -e START_RATE / STEP_RATE / STEPS / STEP_DURATION แล้วหา load_level แรกที่ขึ้น ✗
 const START_RATE = envNumber('START_RATE', 20);
 const STEP_RATE = envNumber('STEP_RATE', 20);
 const STEPS = envNumber('STEPS', 6);
