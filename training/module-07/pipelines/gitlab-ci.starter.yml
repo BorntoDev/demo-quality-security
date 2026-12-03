@@ -87,7 +87,7 @@ api:unit:
 # TODO (Step 1): web:test — `npm run test:cov` in apps/web (unit + component tests: RTL + MSW),
 #                with the same junit / coverage reports as api:unit.
 
-# TODO (Step 2): api:security-regression
+# TODO (Step 4): api:security-regression
 #   services:  postgres:18-alpine (alias: postgres), POSTGRES_HOST_AUTH_METHOD: trust
 #   variables: DATABASE_URL=postgresql://rms@postgres:5432/request_management?schema=public, NODE_ENV=test
 #   script:    generate JWT_SECRET and SEED_DEMO_PASSWORD with /dev/urandom (never commit secrets),

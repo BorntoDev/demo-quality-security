@@ -68,7 +68,7 @@ commit + push แล้วเปิด Build → Pipelines → ดู stage `lin
 — ถ้าไม่มี SonarQube ให้ข้าม (job มี `rules` จึงไม่ถูกสร้างเมื่อไม่มี token)
 
 **Step 4 — เพิ่ม Security Scanning (5 นาที)**
-เพิ่ม `api:security-regression` (TODO Step 2 — มี `services: postgres`), `sast:semgrep` และ `sca:trivy` (`needs: []`) แล้ว push
+เพิ่ม `api:security-regression` (TODO Step 4 — มี `services: postgres`), `sast:semgrep` และ `sca:trivy` (`needs: []`) แล้ว push
 — สังเกตว่า SAST / SCA เริ่มพร้อม lint และ **pipeline จะ fail** (เหตุการณ์ 1 และ 2)
 
 **Step 5 — Merge Request ที่ไม่ผ่านเกณฑ์ (3 นาที)**
