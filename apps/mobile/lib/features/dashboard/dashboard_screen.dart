@@ -15,15 +15,15 @@ import 'package:rms_mobile/features/requests/presentation/request_detail_screen.
 import 'package:rms_mobile/features/requests/presentation/widgets/request_tile.dart';
 import 'package:rms_mobile/features/requests/presentation/widgets/status_badge.dart';
 
-typedef _DashboardData = ({DashboardSummary summary, List<RequestItem> items});
+typedef _DashboardData = ({DashboardSummary summary, List<RequestItem> reviewQueue});
 
-/// Summary counts + recent requests (users) or the review queue (admins).
+/// Summary counts by status; admins also see the review queue.
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key, required this.user, required this.onViewAll});
 
   final AppUser user;
 
-  /// Switches to the list tab.
+  /// Switches to the Approvals tab (admins).
   final VoidCallback onViewAll;
 
   @override
@@ -43,10 +43,13 @@ class _DashboardScreenState extends State<DashboardScreen> {
     final repository = context.read<RequestsRepository>();
     try {
       final summaryFuture = repository.summary();
-      final listFuture = widget.user.isAdmin
+      final queueFuture = widget.user.isAdmin
           ? repository.list(pageSize: 5, status: RequestStatus.pending, oldestFirst: true)
-          : repository.list(pageSize: 5);
-      final data = (summary: await summaryFuture, items: (await listFuture).items);
+          : null;
+      final data = (
+        summary: await summaryFuture,
+        reviewQueue: queueFuture == null ? const <RequestItem>[] : (await queueFuture).items,
+      );
       if (mounted) setState(() => _state = AsyncData(data));
     } on ApiException catch (error) {
       if (mounted) setState(() => _state = AsyncError(error.message));
@@ -123,31 +126,31 @@ class _DashboardScreenState extends State<DashboardScreen> {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           _SummaryGrid(summary: data.summary, isAdmin: widget.user.isAdmin),
-          const SizedBox(height: AppSpacing.xl),
-          SectionTitle(
-            widget.user.isAdmin ? 'Awaiting review' : 'Recent requests',
-            trailing: TextButton(onPressed: widget.onViewAll, child: const Text('View all')),
-          ),
-          if (data.items.isEmpty)
-            Card(
-              child: EmptyView(
-                icon: Icons.inbox_outlined,
-                title: widget.user.isAdmin ? 'All caught up' : 'No requests yet',
-                message: widget.user.isAdmin
-                    ? 'There are no pending requests right now.'
-                    : 'Tap "New request" to submit your first one.',
-              ),
-            )
-          else
-            for (final request in data.items)
-              Padding(
-                padding: const EdgeInsets.only(bottom: AppSpacing.sm),
-                child: RequestTile(
-                  request: request,
-                  showRequester: widget.user.isAdmin,
-                  onTap: () => _open(RequestDetailScreen(requestId: request.id)),
+          if (widget.user.isAdmin) ...[
+            const SizedBox(height: AppSpacing.xl),
+            SectionTitle(
+              'Awaiting review',
+              trailing: TextButton(onPressed: widget.onViewAll, child: const Text('View all')),
+            ),
+            if (data.reviewQueue.isEmpty)
+              const Card(
+                child: EmptyView(
+                  icon: Icons.inbox_outlined,
+                  title: 'All caught up',
+                  message: 'There are no pending requests right now.',
                 ),
-              ),
+              )
+            else
+              for (final request in data.reviewQueue)
+                Padding(
+                  padding: const EdgeInsets.only(bottom: AppSpacing.sm),
+                  child: RequestTile(
+                    request: request,
+                    showRequester: true,
+                    onTap: () => _open(RequestDetailScreen(requestId: request.id)),
+                  ),
+                ),
+          ],
         ],
       ),
     };
