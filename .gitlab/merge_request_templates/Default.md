@@ -14,6 +14,7 @@
 - [ ] Unit / component tests added or updated
 - [ ] `npm run lint` + `npm run typecheck` pass (API / Web)
 - [ ] `flutter analyze` + `flutter test` pass (Mobile)
+- [ ] SonarQube quality gate passes on new code (no new issues, coverage on new code ≥ 80%)
 - [ ] Checked manually (describe the steps):
 
 ## Security checklist

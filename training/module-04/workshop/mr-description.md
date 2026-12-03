@@ -18,6 +18,7 @@ Adds `GET /api/requests/overdue` so admins can see requests that have been waiti
 - [ ] Unit / component tests added or updated
 - [x] `npm run lint` + `npm run typecheck` pass (API / Web)
 - [ ] `flutter analyze` + `flutter test` pass (Mobile)
+- [ ] SonarQube quality gate passes on new code (no new issues, coverage on new code ≥ 80%)
 - [x] Checked manually (describe the steps): logged in as admin in Swagger UI, called `/api/requests/overdue`, got a list back
 
 ## Security checklist

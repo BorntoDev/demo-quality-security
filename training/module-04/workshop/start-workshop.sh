@@ -21,7 +21,7 @@ SOLUTION_PATCH="$HERE/overdue-requests.solution.patch"
 ROOT="$(git -C "$HERE" rev-parse --show-toplevel)"
 cd "$ROOT"
 
-fail() { echo "✖ $*" >&2; exit 1; }
+fail() { echo "[error] $*" >&2; exit 1; }
 
 require_clean_tree() {
   if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
@@ -46,12 +46,12 @@ commit_patch() {
 
 case "${1:-}" in
   --check)
-    git apply --check "$STARTER_PATCH" && echo "✔ starter patch applies to $(git rev-parse --short HEAD)"
+    git apply --check "$STARTER_PATCH" && echo "[ok] starter patch applies to $(git rev-parse --short HEAD)"
     tmp="$(mktemp -d)"
     trap 'git worktree remove --force "$tmp" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
     git worktree add --quiet --detach "$tmp" HEAD
     (cd "$tmp" && git apply "$STARTER_PATCH" && git apply --check "$SOLUTION_PATCH") \
-      && echo "✔ solution patch applies on top of the starter"
+      && echo "[ok] solution patch applies on top of the starter"
     ;;
 
   --solution)
@@ -62,7 +62,7 @@ case "${1:-}" in
     commit_patch "$SOLUTION_PATCH" "fix(api): address review comments on overdue requests (RMS-142)
 
 Training reference solution for Module 4. See training/module-04/solutions.md."
-    echo "✔ Created $SOLUTION_BRANCH"
+    echo "[ok] Created $SOLUTION_BRANCH"
     echo "  Compare with the starter:  git diff $STARTER_BRANCH..$SOLUTION_BRANCH"
     ;;
 
@@ -75,7 +75,7 @@ Training reference solution for Module 4. See training/module-04/solutions.md."
     commit_patch "$STARTER_PATCH" "feat(api): list overdue pending requests for admins (RMS-142)
 
 Training change for the Module 4 Merge Request Workshop — contains review findings on purpose."
-    echo "✔ Created $STARTER_BRANCH from $base (1 commit, nothing pushed)"
+    echo "[ok] Created $STARTER_BRANCH from $base (1 commit, nothing pushed)"
     echo
     echo "Next steps (see training/module-04/workshop.md):"
     echo "  git diff $base...$STARTER_BRANCH          # the MR diff"
@@ -84,7 +84,7 @@ Training change for the Module 4 Merge Request Workshop — contains review find
     ;;
 
   -h|--help)
-    sed -n '2,13p' "$0"
+    sed -n '2,12p' "$0"
     ;;
 
   *)
