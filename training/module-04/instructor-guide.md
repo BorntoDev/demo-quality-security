@@ -16,12 +16,12 @@
 - [ ] Branch ที่มี `training/module-04/` (training branch ไม่ใช่ `main`) อยู่ใน repo ที่ผู้เรียน clone
 - [ ] ผู้เรียน: `apps/api` → `npm install`; PostgreSQL + `npm run db:seed` (สำหรับ e2e) — ส่งให้ทำก่อนวันเรียน
 - [ ] `examples/`: `npm install && npm test` → 40 passed (ไม่ต้องใช้ database)
-- [ ] SonarQube ตาม [README](README.md#sonarqube-สำหรับ-local-training) — เปิดล่วงหน้า ≥ 10 นาที (start ~1–2 นาที), RAM ≥ 2 GB ว่าง
+- [ ] SonarQube ตาม [README](README.md#sonarqube-สำหรับ-local-training) — image `sonarqube:26.11.0.134175-community` + scanner `sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0` (pull ล่วงหน้า) เปิดล่วงหน้า ≥ 10 นาที (start ~1–2 นาที), RAM ≥ 2 GB ว่าง
 - [ ] เปลี่ยนรหัส admin, สร้าง **Global Analysis token** สำหรับผู้เรียน (หรือ Project token ต่อคน) แจกผ่านช่องทางส่วนตัว ไม่เขียนบนสไลด์
 - [ ] วิเคราะห์ล่วงหน้า (ใช้ตอน Demo และเป็น fallback):
   1. `main` → project `request-management-system` (version 1.0.0)
   2. `examples/` → project `rms-m04-examples` แล้วตั้ง Profile **Sonar way extended** ให้ project นี้ แล้ววิเคราะห์อีกครั้ง
-  3. Workshop: `rms-m04-workshop` — baseline `main` (1.0.0) → *หลังจากนั้น* รัน `start-workshop.sh` → วิเคราะห์ starter (1.1.0) — เก็บหน้า Summary ที่ **Failed** ไว้เปิดตอนสอน
+  3. Workshop: `rms-m04-workshop` — baseline branch ที่ผู้เรียน clone (1.0.0) → *หลังจากนั้น* รัน `start-workshop.sh` → วิเคราะห์ starter (1.1.0) — เก็บหน้า Summary ที่ **Failed** ไว้เปิดตอนสอน (ถ้าวิเคราะห์ solution ต่อ หน้า Summary จะเป็นของ solution — วิเคราะห์ starter ซ้ำก่อนสอน หรือใช้ภาพในเอกสาร)
 - [ ] (ถ้ามี GitLab) สร้าง project สำหรับ demo และลอง push branch `workshop/m04-overdue-requests` + เปิด MR ด้วย template `Default` — *Not verified on GitLab*
 - [ ] (ทางเลือก) `npm run db:seed:perf` บน database ของผู้สอน เพื่อโชว์ผล performance ของ starter (~7,300 items / 2.8 MB)
 
@@ -60,7 +60,7 @@
 | 7–11 | `npm run lint`, `npm test`; ผู้สอนเปิดหน้า SonarQube ของ starter (Failed) |
 | 11–20 | Review เป็นคู่ + เขียน comment (≥ 5, มีป้าย) |
 | 20–23 | รวบรวมบนกระดาน → เปิดตาราง Known Issues ด้านล่าง |
-| 23–28 | แก้ 2 Blocking หรือ `start-workshop.sh --solution` + เดิน diff · รัน test / e2e / Sonar ซ้ำ |
+| 23–28 | **ค่าเริ่มต้น:** `start-workshop.sh --solution` + เดิน `git diff HEAD~1` เทียบกับ comment · รัน test / e2e / Sonar ซ้ำ (แก้เองเป็น stretch) |
 | 28–30 | Merge readiness + สรุป: เปิดผล "แก้ตามเครื่องมืออย่างเดียว" (Gate เขียวแต่ e2e ยัง fail 6) |
 
 ### Known Issues ใน Starter และควรถูกจับด้วยอะไร
@@ -92,7 +92,7 @@ H = Human Review · A = Automated Analysis (ESLint / `tsc` / SonarQube) · T = T
 ### Reset หลัง Workshop
 
 ```bash
-git switch main
+git switch <branch ที่ clone มา>     # branch ที่มี training/module-04/ (ไม่จำเป็นต้องเป็น main)
 git branch -D workshop/m04-overdue-requests workshop/m04-overdue-requests-solution
 ```
 

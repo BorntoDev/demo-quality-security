@@ -9,11 +9,14 @@
 
 ## 2. Prerequisites
 
-- [ ] Clone RMS และติดตั้ง dependency แล้ว: `cd apps/api && npm install` (Node ≥ 24)
+> **เตรียมก่อนวันเรียน (สรุป):** Node 24 + `npm ci` ใน `apps/api` · PostgreSQL + `npm run db:seed` สำหรับ e2e · Token + `projectKey` ของตัวเองจากผู้สอน (`rms-m04-<ชื่อ>`) · วิเคราะห์ Baseline **ก่อน** รัน Script · pull image ล่วงหน้า (`docker pull sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0`)
+
+- [ ] Clone RMS (branch ที่ผู้สอนให้ ซึ่งมี `training/module-04/`) และติดตั้ง dependency แล้ว: `cd apps/api && npm ci` (Node 24)
 - [ ] PostgreSQL + demo seed สำหรับ e2e test: `docker compose up -d postgres` และ `npm run db:seed` (ใน `apps/api`, ใช้ `.env` จาก `.env.example`)
-- [ ] `main` สะอาด (`git status` ไม่มีไฟล์ค้าง)
+- [ ] Working tree สะอาด (`git status` ไม่มีไฟล์ค้าง) และอยู่บน branch ที่ clone มา
 - [ ] (ถ้ามี) GitLab project ของตัวเองที่ push ได้ — **ไม่มีก็ทำได้** ด้วย Local Fallback
-- [ ] (ถ้ามี) SonarQube ของผู้สอน: URL + token + `projectKey` ของตัวเอง เช่น `rms-m04-<ชื่อ>` — **ต้องวิเคราะห์ `main` เป็น baseline (version 1.0.0) ก่อนข้อ 4.1** ([README](README.md#5-clean-as-you-code--วิธีทำซ้ำ-verified))
+- [ ] (ถ้ามี) SonarQube ของผู้สอน: URL + **token ของตัวเอง** + `projectKey` ของตัวเอง เช่น `rms-m04-<ชื่อ>` — **ต้องวิเคราะห์ branch ที่ clone มาเป็น baseline (version 1.0.0) ก่อนรัน Script** ([README](README.md#5-clean-as-you-code--วิธีทำซ้ำ-verified))
+- [ ] (ถ้าจะ scan เอง) `docker pull sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0` ไว้ล่วงหน้า (~1.4 GB)
 
 ## 3. Scenario
 
@@ -33,9 +36,9 @@
 | `workshop/requirement.md` | Requirement RMS-142 |
 
 ```bash
-git switch main
-bash training/module-04/workshop/start-workshop.sh          # สร้าง branch + commit ของ MR
-git diff main...workshop/m04-overdue-requests                 # ดู diff ทั้งหมด
+# รันบน branch ที่ clone มา (branch ที่มี training/module-04/) — ไม่ต้องสลับไป main
+bash training/module-04/workshop/start-workshop.sh          # สร้าง branch workshop/m04-overdue-requests + commit ของ MR
+git diff HEAD~1                                             # diff ของ MR (หรือ git show HEAD)
 ```
 
 ## 5. Instructions
@@ -43,8 +46,8 @@ git diff main...workshop/m04-overdue-requests                 # ดู diff ท�
 ทำเป็นคู่ (Pair review) — เวลาในวงเล็บเป็นเวลาแนะนำ
 
 1. **เปิด Merge Request (3 นาที)**
-   - *GitLab Free* (Not verified on GitLab): `git push -u origin workshop/m04-overdue-requests` → **Create merge request** → Target `main` → Template `Default` → วางข้อความจาก `workshop/mr-description.md` → **Create merge request**
-   - *Local Fallback*: `git diff main...workshop/m04-overdue-requests` หรือเปิดใน IDE (VS Code: Source Control → เลือก branch → *Compare with* `main`; JetBrains: *Git → Compare with Branch*) และเปิด `workshop/mr-description.md` คู่กัน
+   - *GitLab Free* (Not verified on GitLab): `git push -u origin workshop/m04-overdue-requests` → **Create merge request** → Target = branch ที่ clone มา → Template `Default` → วางข้อความจาก `workshop/mr-description.md` → **Create merge request**
+   - *Local Fallback*: `git diff HEAD~1` หรือ `git show HEAD` (MR มี commit เดียว) หรือเปิดใน IDE (VS Code: Timeline / GitLens ของ commit ล่าสุด; JetBrains: *Git → Log* → เลือก commit) และเปิด `workshop/mr-description.md` คู่กัน
 2. **อ่าน Requirement และ Code Changes (4 นาที)** — อ่าน `requirement.md` ก่อน diff · จด Acceptance Criteria ทีละข้อแล้วหาว่าโค้ดตรงไหนทำข้อนั้น · ตรวจว่า checkbox ใน MR description เป็นจริงไหม
 3. **ตรวจผล Test และ SonarQube (4 นาที)**
    ```bash
@@ -52,15 +55,21 @@ git diff main...workshop/m04-overdue-requests                 # ดู diff ท�
    npm run typecheck && npm test        # ผ่านหรือไม่? มี test ของ feature ใหม่ไหม?
    npm run lint                         # ผลเป็นอย่างไร?
    npm run test:cov && npm run lint:report
-   # SonarQube (ถ้ามี): วิเคราะห์ branch นี้เป็น version 1.1.0 ด้วย projectKey ของตัวเอง แล้วดู New Code
+   # SonarQube (ถ้ามี; ตั้ง SONAR_HOST_URL / SONAR_TOKEN / SCANNER_NETWORK ตาม README) — version 1.1.0, projectKey ของตัวเอง แล้วดูแท็บ New Code
+   cd ../.. && docker run --rm $SCANNER_NETWORK -v "$PWD:$PWD" -w "$PWD" -e SONAR_HOST_URL -e SONAR_TOKEN \
+     sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0 -Dsonar.projectKey=rms-m04-<ชื่อ> -Dsonar.projectVersion=1.1.0
    ```
    จดว่า **เครื่องมือ** เจออะไร และ Quality Gate ผลเป็นอย่างไร
 4. **Review ตาม Checklist (6 นาที)** — ไล่ [code-review-checklist.md](code-review-checklist.md) หมวด 1–8 กับ diff · ทดลองเรียก API ได้ถ้าระบบรันอยู่ (เช่น login เป็น `user@example.com` แล้วเรียก `/api/requests/overdue`, ลอง `?days=abc`)
 5. **เขียน Review Comment (5 นาที)** — อย่างน้อย 5 comments ครอบคลุม ≥ 4 หมวดของ checklist ทุก comment มีป้าย และบอก *ปัญหา → ผลกระทบ → ข้อเสนอ*
    - *GitLab*: comment บนบรรทัดใน **Changes** → **Start a review** → … → **Submit review**
    - *Local*: เขียนในไฟล์ `review-RMS-142.md` (อย่า commit) รูปแบบ `apps/api/src/requests/requests.service.ts:55 — [Blocking] …`
-6. **แก้ Code (5 นาที)** — แก้ Blocking อย่างน้อย 2 ข้อบน branch เดียวกัน (หรือสร้าง branch ต่อจากมัน) พร้อม Test ที่พิสูจน์ว่าแก้แล้ว
-   - หมดเวลา: ผู้สอนจะสร้าง Reference Solution ด้วย `bash training/module-04/workshop/start-workshop.sh --solution` แล้วเปิด diff ด้วยกัน
+6. **แก้ Code (5 นาที)** — **เส้นทางหลัก (time-boxed):** สร้าง Reference Solution แล้วอ่าน diff เทียบกับ comment ของตัวเองว่าแก้ครบทุก Blocking ไหม
+   ```bash
+   bash training/module-04/workshop/start-workshop.sh --solution   # ต้องไม่มีไฟล์ค้าง (git stash ถ้าแก้อะไรไว้)
+   git diff HEAD~1                                                 # diff ของการแก้ (8 ไฟล์ รวม test)
+   ```
+   - *Stretch (ถ้ามีเวลา / ทำต่อหลังเรียน):* แก้ Blocking อย่างน้อย 2 ข้อเองบน branch `workshop/m04-overdue-requests` พร้อม Test ที่พิสูจน์ว่าแก้แล้ว แล้วค่อยเทียบกับ Solution
 7. **รัน Test และ Analysis อีกครั้ง (2 นาที)** — `npm run lint && npm test && npm run test:e2e` แล้ววิเคราะห์ SonarQube ซ้ำ (version 1.1.0 เดิม)
 8. **ตรวจความพร้อมก่อน Merge (1 นาที)** — ใช้หมวด 10 ของ checklist: Blocking ถูกแก้ + thread resolve, Test/Lint/Quality Gate ผ่าน, Approve (GitLab Free: optional) → ตัดสินใจ *Merge / Request changes* พร้อมเหตุผล 1 ประโยค (**ไม่ต้อง merge จริง**)
 
@@ -95,7 +104,7 @@ SonarQube: หน้า Summary ของ project คุณ → แท็บ **N
 
 ```bash
 bash training/module-04/workshop/start-workshop.sh --solution
-git diff workshop/m04-overdue-requests..workshop/m04-overdue-requests-solution
+git diff workshop/m04-overdue-requests..workshop/m04-overdue-requests-solution   # หรือ git diff HEAD~1 บน branch solution
 ```
 
 ## 9. Troubleshooting
@@ -103,8 +112,8 @@ git diff workshop/m04-overdue-requests..workshop/m04-overdue-requests-solution
 | อาการ | สาเหตุ / วิธีแก้ |
 |---|---|
 | `You have uncommitted changes` | `git stash` ก่อนรัน script |
-| `Branch workshop/m04-overdue-requests already exists` | เริ่มใหม่: `git switch main && git branch -D workshop/m04-overdue-requests` |
-| `The starter patch does not apply` | อยู่ผิด branch หรือแก้ไฟล์ใน `apps/api/src/requests/` ไปแล้ว → `git switch main`; ตรวจด้วย `bash … start-workshop.sh --check` |
+| `Branch workshop/m04-overdue-requests already exists` | เริ่มใหม่: กลับไป branch ที่ clone มา (`git switch <branch ที่ clone มา>`) แล้ว `git branch -D workshop/m04-overdue-requests workshop/m04-overdue-requests-solution` |
+| `The starter patch does not apply` | อยู่บน branch workshop อยู่แล้ว หรือแก้ไฟล์ใน `apps/api/src/requests/` ไปแล้ว → `git switch <branch ที่ clone มา>`; ตรวจด้วย `bash … start-workshop.sh --check` |
 | e2e: `Can't reach database server` | เปิด PostgreSQL (`docker compose up -d postgres`) และตั้ง `DATABASE_URL` ใน `.env` |
 | e2e: login ได้ 401 | ยังไม่ seed หรือ `SEED_DEMO_PASSWORD` ไม่ตรง → `npm run db:seed` |
 | SonarQube New Code ว่าง / Quality Gate ผ่านทั้งที่มี issue | วิเคราะห์ baseline *หลัง* สร้าง branch → commit ของ MR เก่ากว่า baseline จึงไม่นับเป็น New Code: ลบ branch แล้วรัน script ใหม่ หรือใช้ `projectKey` ใหม่แล้วทำตามลำดับ |

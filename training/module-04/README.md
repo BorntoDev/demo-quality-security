@@ -35,9 +35,9 @@
 
 | | ค่า |
 |---|---|
-| Server | **SonarQube Community Build 26.11.0.134175** — Docker image `sonarqube:community`, MQR mode (Software qualities: Security / Reliability / Maintainability) |
+| Server | **SonarQube Community Build 26.11.0.134175** — Docker image `sonarqube:26.11.0.134175-community` (= `sonarqube:community` ณ วันที่ตรวจ), MQR mode (Software qualities: Security / Reliability / Maintainability) |
 | Database | Embedded H2 (ค่าเริ่มต้นของ image) — ใช้ประเมิน / อบรมเท่านั้น อัปเกรด version ไม่ได้ |
-| Scanner | `sonarsource/sonar-scanner-cli:latest` (Docker) |
+| Scanner | `sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0` (SonarScanner CLI 8.5.0.16571, = `latest` ณ วันที่ตรวจ) — ใน sandbox รันด้วย `--user root` และ volume cache `/opt/sonar-scanner/.sonar/cache` เพราะไฟล์ใน repo เป็นของ root |
 | Default Quality Profile (TS/JS) | **Sonar way core** · Quality Gate: **Sonar way** |
 
 ### 1) เปิด SonarQube (ผู้สอนเปิดเครื่องเดียว ผู้เรียนใช้ร่วมกันได้)
@@ -47,7 +47,7 @@ docker run -d --name rms-sonarqube -p 9000:9000 \
   -v rms-sonarqube-data:/opt/sonarqube/data \
   -v rms-sonarqube-extensions:/opt/sonarqube/extensions \
   -v rms-sonarqube-logs:/opt/sonarqube/logs \
-  sonarqube:community
+  sonarqube:26.11.0.134175-community
 # รอจน http://localhost:9000/api/system/status ตอบ "status":"UP" (~1–2 นาที)
 ```
 
@@ -70,11 +70,12 @@ docker run -d --name rms-sonarqube -p 9000:9000 \
 ```bash
 # Linux
 export SONAR_HOST_URL=http://localhost:9000 SCANNER_NETWORK="--network host"
-# macOS / Windows (Docker Desktop)
+# macOS / Windows (Docker Desktop) — Not verified
 export SONAR_HOST_URL=http://host.docker.internal:9000 SCANNER_NETWORK=""
 
 docker run --rm $SCANNER_NETWORK -v "$PWD:$PWD" -w "$PWD" \
-  -e SONAR_HOST_URL -e SONAR_TOKEN sonarsource/sonar-scanner-cli
+  -e SONAR_HOST_URL -e SONAR_TOKEN sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0 \
+  -Dsonar.projectKey=rms-m04-<ชื่อ>      # ผู้สอนวิเคราะห์ main ด้วย key ใน properties (request-management-system) ได้โดยไม่ใส่บรรทัดนี้
 ```
 
 > **สำคัญ:** ต้อง mount ด้วย **path เดียวกับเครื่อง** (`-v "$PWD:$PWD" -w "$PWD"`) เพราะ `reports/eslint.json` เก็บ absolute path
@@ -104,10 +105,10 @@ GitLab CI integration ของ SonarQube สอนใน Module 7
 
 ```bash
 # 1. Baseline: วิเคราะห์ main เป็น version 1.0.0
-docker run … sonarsource/sonar-scanner-cli -Dsonar.projectKey=rms-m04-<ชื่อ> -Dsonar.projectVersion=1.0.0
+docker run … sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0 -Dsonar.projectKey=rms-m04-<ชื่อ> -Dsonar.projectVersion=1.0.0
 # 2. สร้างการเปลี่ยนแปลง (commit หลังข้อ 1) — เช่น bash training/module-04/workshop/start-workshop.sh
 # 3. วิเคราะห์อีกครั้งเป็น version 1.1.0 → New Code = บรรทัดที่ commit หลัง baseline
-docker run … sonarsource/sonar-scanner-cli -Dsonar.projectKey=rms-m04-<ชื่อ> -Dsonar.projectVersion=1.1.0
+docker run … sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0 -Dsonar.projectKey=rms-m04-<ชื่อ> -Dsonar.projectVersion=1.1.0
 ```
 
 SonarQube ตัดสินว่าบรรทัดไหน "ใหม่" จาก **วันที่ใน git blame** เทียบกับ baseline — ถ้า commit เกิด *ก่อน* baseline analysis บรรทัดนั้นไม่นับเป็น New Code

@@ -68,7 +68,7 @@ Test เรียกเฉพาะ public function / interface (`buildSlaReport
 # ต้องมี SonarQube + token และ SONAR_HOST_URL ตาม training/module-04/README.md และรัน npm run test:cov ก่อน
 cd training/module-04/examples
 docker run --rm $SCANNER_NETWORK -v "$PWD:$PWD" -w "$PWD" \
-  -e SONAR_HOST_URL -e SONAR_TOKEN sonarsource/sonar-scanner-cli \
+  -e SONAR_HOST_URL -e SONAR_TOKEN sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0 \
   -Dsonar.projectKey=rms-m04-examples -Dsonar.sources=src -Dsonar.tests=src \
   -Dsonar.test.inclusions='src/**/*.test.ts' -Dsonar.exclusions='src/**/*.test.ts' \
   -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info

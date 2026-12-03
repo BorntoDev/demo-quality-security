@@ -63,14 +63,14 @@ case "${1:-}" in
 
 Training reference solution for Module 4. See training/module-04/solutions.md."
     echo "[ok] Created $SOLUTION_BRANCH"
-    echo "  Compare with the starter:  git diff $STARTER_BRANCH..$SOLUTION_BRANCH"
+    echo "  The fix:  git diff HEAD~1   (= git diff $STARTER_BRANCH..$SOLUTION_BRANCH)"
     ;;
 
   "")
     require_clean_tree
     branch_exists "$STARTER_BRANCH" && fail "Branch $STARTER_BRANCH already exists (git branch -D $STARTER_BRANCH to recreate it)."
     base="$(git rev-parse --abbrev-ref HEAD)"
-    git apply --check "$STARTER_PATCH" || fail "The starter patch does not apply to $base. Switch to main and try again."
+    git apply --check "$STARTER_PATCH" || fail "The starter patch does not apply to $base. Switch back to the branch you cloned (the one with training/module-04/) and try again."
     git switch --quiet -c "$STARTER_BRANCH"
     commit_patch "$STARTER_PATCH" "feat(api): list overdue pending requests for admins (RMS-142)
 
@@ -78,7 +78,7 @@ Training change for the Module 4 Merge Request Workshop — contains review find
     echo "[ok] Created $STARTER_BRANCH from $base (1 commit, nothing pushed)"
     echo
     echo "Next steps (see training/module-04/workshop.md):"
-    echo "  git diff $base...$STARTER_BRANCH          # the MR diff"
+    echo "  git diff HEAD~1                            # the MR diff (or: git show HEAD)"
     echo "  (cd apps/api && npm run lint && npm test)  # automated checks"
     echo "  GitLab: git push -u origin $STARTER_BRANCH  # then open a Merge Request into $base"
     ;;
