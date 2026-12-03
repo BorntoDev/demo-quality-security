@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:rms_mobile/core/config/app_config.dart';
 import 'package:rms_mobile/core/theme/app_tokens.dart';
 import 'package:rms_mobile/features/auth/domain/app_user.dart';
 import 'package:rms_mobile/features/auth/presentation/auth_controller.dart';
@@ -38,7 +37,6 @@ class ProfileScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final config = context.read<AppConfig>();
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: ListView(
@@ -87,24 +85,6 @@ class ProfileScreen extends StatelessWidget {
                   ),
                 ],
               ),
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Card(
-            child: Column(
-              children: [
-                ListTile(
-                  leading: const Icon(Icons.dns_outlined, color: AppColors.burgundy),
-                  title: const Text('API server'),
-                  subtitle: Text(config.apiBaseUrl),
-                ),
-                const Divider(),
-                const ListTile(
-                  leading: Icon(Icons.school_outlined, color: AppColors.burgundy),
-                  title: Text('Environment'),
-                  subtitle: Text('Local training environment'),
-                ),
-              ],
             ),
           ),
           const SizedBox(height: AppSpacing.xl),

@@ -1,7 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:provider/provider.dart';
 
-import 'package:rms_mobile/core/config/app_config.dart';
 import 'package:rms_mobile/core/theme/app_theme.dart';
 import 'package:rms_mobile/core/widgets/brand.dart';
 import 'package:rms_mobile/features/auth/presentation/auth_controller.dart';
@@ -12,14 +11,8 @@ import 'package:rms_mobile/features/requests/data/requests_repository.dart';
 /// Root widget. Dependencies are passed in (see main.dart), so tests can
 /// build the app with fakes instead of the real API.
 class RmsApp extends StatefulWidget {
-  const RmsApp({
-    super.key,
-    required this.config,
-    required this.authController,
-    required this.requestsRepository,
-  });
+  const RmsApp({super.key, required this.authController, required this.requestsRepository});
 
-  final AppConfig config;
   final AuthController authController;
   final RequestsRepository requestsRepository;
 
@@ -53,7 +46,6 @@ class _RmsAppState extends State<RmsApp> {
   Widget build(BuildContext context) {
     return MultiProvider(
       providers: [
-        Provider<AppConfig>.value(value: widget.config),
         ChangeNotifierProvider<AuthController>.value(value: widget.authController),
         Provider<RequestsRepository>.value(value: widget.requestsRepository),
       ],

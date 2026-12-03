@@ -29,7 +29,7 @@ void main() {
     final auth = AuthController(AuthRepository(api, tokenStorage));
 
     await tester.pumpWidget(
-      RmsApp(config: config, authController: auth, requestsRepository: RequestsRepository(api)),
+      RmsApp(authController: auth, requestsRepository: RequestsRepository(api)),
     );
     await auth.restoreSession();
     await tester.pumpAndSettle();

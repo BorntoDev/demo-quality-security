@@ -20,12 +20,6 @@ void main() {
   final authController = AuthController(AuthRepository(apiClient, tokenStorage));
   apiClient.onUnauthorized = authController.handleSessionExpired;
 
-  runApp(
-    RmsApp(
-      config: config,
-      authController: authController,
-      requestsRepository: RequestsRepository(apiClient),
-    ),
-  );
+  runApp(RmsApp(authController: authController, requestsRepository: RequestsRepository(apiClient)));
   unawaited(authController.restoreSession());
 }
