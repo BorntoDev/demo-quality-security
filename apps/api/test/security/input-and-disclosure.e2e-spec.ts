@@ -9,6 +9,7 @@ import {
   ACCOUNTS,
   bearer,
   createRequestAs,
+  DEMO_PASSWORD,
   ERROR_BODY_KEYS,
   loginAs,
   type RequestBody,
@@ -87,7 +88,7 @@ describe('Security regression: input validation and information disclosure', () 
     it('never returns password hashes (login, profile, request owner)', async () => {
       const login = await request(t.server)
         .post('/api/auth/login')
-        .send({ email: ACCOUNTS.user, password: process.env.SEED_DEMO_PASSWORD ?? 'Password123!' })
+        .send({ email: ACCOUNTS.user, password: DEMO_PASSWORD })
         .expect(200);
       const me = await request(t.server).get('/api/auth/me').set(bearer(user)).expect(200);
       const created = await createRequestAs(t.server, user, 'SEC-INFO-01 no hash');
