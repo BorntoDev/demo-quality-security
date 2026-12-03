@@ -13,7 +13,7 @@
 | [04](module-04/README.md) | Code Quality & Code Review | ESLint, `flutter analyze`, SonarQube properties, Merge Request template, code review checklist |
 | [05](module-05/README.md) | Threat Modeling | Data flow diagram, trust boundaries, entry points, assets, existing controls |
 | [06](module-06/README.md) | Application Security | Secure coding practices ที่มีใน base app + แนวทางแยก vulnerable version |
-| [07](module-07/README.md) | DevSecOps | npm scripts มาตรฐานทุก app + `gitlab-ci.starter.yml` (โครง pipeline) |
+| [07](module-07/) | DevSecOps | Hands-on Cases `1_case_…` – `5_case_…` (SAST, DAST, SCA, security regression test, GitLab CI pipeline), `apps/api/test/security/`, pipelines + scripts + real scan reports |
 | [08](module-08/README.md) | Performance Testing | API สำหรับ k6, perf seed data, Docker resource limits, scale-out + load balancer |
 
 ## เตรียมเครื่องก่อนเรียน
