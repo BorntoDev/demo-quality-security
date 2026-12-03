@@ -8,12 +8,6 @@ import 'package:rms_mobile/core/widgets/state_views.dart';
 import 'package:rms_mobile/features/auth/domain/login_validators.dart';
 import 'package:rms_mobile/features/auth/presentation/auth_controller.dart';
 
-const _demoAccounts = [
-  ('User', 'user@example.com'),
-  ('User 2', 'user2@example.com'),
-  ('Admin', 'admin@example.com'),
-];
-
 class LoginScreen extends StatefulWidget {
   const LoginScreen({super.key});
 
@@ -146,76 +140,12 @@ class _LoginScreenState extends State<LoginScreen> {
                           : const Icon(Icons.login),
                       label: Text(_isSubmitting ? 'Logging in…' : 'Log in'),
                     ),
-                    const SizedBox(height: AppSpacing.xl),
-                    _DemoAccounts(
-                      onSelected: (email) {
-                        _emailController.text = email;
-                        _passwordFocus.requestFocus();
-                      },
-                    ),
                   ],
                 ),
               ),
             ),
           ],
         ),
-      ),
-    );
-  }
-}
-
-class _DemoAccounts extends StatelessWidget {
-  const _DemoAccounts({required this.onSelected});
-
-  final ValueChanged<String> onSelected;
-
-  @override
-  Widget build(BuildContext context) {
-    return Container(
-      padding: const EdgeInsets.all(AppSpacing.lg),
-      decoration: BoxDecoration(
-        color: AppColors.surface,
-        borderRadius: AppRadius.mdAll,
-        border: Border.all(color: AppColors.lineStrong),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text(
-            'DEMO ACCOUNTS · LOCAL TRAINING ONLY',
-            style: TextStyle(
-              fontSize: 11,
-              fontWeight: FontWeight.w700,
-              color: AppColors.inkSubtle,
-              letterSpacing: 0.6,
-            ),
-          ),
-          const SizedBox(height: AppSpacing.md),
-          Wrap(
-            spacing: AppSpacing.sm,
-            runSpacing: AppSpacing.sm,
-            children: [
-              for (final (role, email) in _demoAccounts)
-                OutlinedButton(
-                  onPressed: () => onSelected(email),
-                  style: OutlinedButton.styleFrom(
-                    minimumSize: const Size(0, 36),
-                    padding: const EdgeInsets.symmetric(horizontal: AppSpacing.md),
-                    shape: const StadiumBorder(),
-                    side: const BorderSide(color: AppColors.line),
-                    foregroundColor: AppColors.inkMuted,
-                    textStyle: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500),
-                  ),
-                  child: Text('$role: $email'),
-                ),
-            ],
-          ),
-          const SizedBox(height: AppSpacing.md),
-          const Text(
-            'The password is SEED_DEMO_PASSWORD from your .env.',
-            style: TextStyle(fontSize: 12, color: AppColors.inkSubtle),
-          ),
-        ],
       ),
     );
   }
