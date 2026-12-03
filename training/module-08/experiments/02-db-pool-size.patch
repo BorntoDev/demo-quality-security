@@ -1,0 +1,56 @@
+diff --git a/.env.example b/.env.example
+index a82b9f1..c37f150 100644
+--- a/.env.example
++++ b/.env.example
+@@ -27,6 +27,8 @@ LOGIN_RATE_LIMIT_PER_MINUTE=20
+ REVIEW_WEBHOOK_URL=
+ # Nest log levels: error,warn,log,debug,verbose
+ LOG_LEVEL=error,warn,log
++# PostgreSQL connections per API instance (Module 8: connection pool experiment)
++DATABASE_POOL_MAX=10
+ 
+ # ----- Web (Next.js) ----------------------------------------------------------
+ WEB_PORT=3000
+diff --git a/apps/api/src/config/env.validation.ts b/apps/api/src/config/env.validation.ts
+index 2ae5a15..969d2d1 100644
+--- a/apps/api/src/config/env.validation.ts
++++ b/apps/api/src/config/env.validation.ts
+@@ -45,6 +45,13 @@ export class EnvironmentVariables {
+   @IsNotEmpty({ message: 'DATABASE_URL is required' })
+   DATABASE_URL!: string;
+ 
++  /** Max PostgreSQL connections per API instance (node-postgres pool; pg's default is 10). */
++  @Transform(toInt)
++  @IsInt()
++  @Min(1)
++  @Max(100)
++  DATABASE_POOL_MAX = 10;
++
+   @IsString()
+   @MinLength(32, { message: 'JWT_SECRET must be at least 32 characters long' })
+   JWT_SECRET!: string;
+diff --git a/apps/api/src/prisma/prisma.service.ts b/apps/api/src/prisma/prisma.service.ts
+index 69e2470..15ee5ff 100644
+--- a/apps/api/src/prisma/prisma.service.ts
++++ b/apps/api/src/prisma/prisma.service.ts
+@@ -14,6 +14,8 @@ export class PrismaService extends PrismaClient implements OnModuleInit, OnModul
+   constructor(config: ConfigService<EnvironmentVariables, true>) {
+     const adapter = new PrismaPg({
+       connectionString: config.get('DATABASE_URL', { infer: true }),
++      // node-postgres pool size per API instance (pg's default is 10)
++      max: config.get('DATABASE_POOL_MAX', { infer: true }),
+     });
+     super({ adapter });
+   }
+diff --git a/docker-compose.yml b/docker-compose.yml
+index 39c673b..de5f9dc 100644
+--- a/docker-compose.yml
++++ b/docker-compose.yml
+@@ -13,6 +13,7 @@ x-database-url: &database-url postgresql://${POSTGRES_USER:?Set POSTGRES_USER in
+ 
+ x-api-environment: &api-environment
+   DATABASE_URL: *database-url
++  DATABASE_POOL_MAX: ${DATABASE_POOL_MAX:-10}
+   JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env (cp .env.example .env)}
+   JWT_EXPIRES_IN_SECONDS: ${JWT_EXPIRES_IN_SECONDS:-3600}
+   CORS_ORIGINS: ${CORS_ORIGINS:-}

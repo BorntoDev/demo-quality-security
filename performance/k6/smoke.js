@@ -4,7 +4,8 @@
 //   k6 run performance/k6/smoke.js
 //   docker run --rm -i -e API_URL=http://host.docker.internal:4000/api grafana/k6 run - < performance/k6/smoke.js
 //
-// Env: API_URL (default http://localhost:4000/api), USER_EMAIL, USER_PASSWORD
+// Env: API_URL (default http://localhost:4000/api), USER_EMAIL, USER_PASSWORD,
+//      ENABLE_WRITE (default true; set false to skip POST /requests, e.g. on a shared stack)
 import http from 'k6/http';
 import { check, group } from 'k6';
 
@@ -20,6 +21,7 @@ export const options = {
 const API = __ENV.API_URL || 'http://localhost:4000/api';
 const EMAIL = __ENV.USER_EMAIL || 'user@example.com';
 const PASSWORD = __ENV.USER_PASSWORD || 'Password123!';
+const ENABLE_WRITE = (__ENV.ENABLE_WRITE || 'true').toLowerCase() !== 'false';
 
 // Log in once and share the token (logging in per iteration would hit the login rate limit
 // and measure bcrypt instead of the endpoints under test).
@@ -42,15 +44,18 @@ export default function ({ token }) {
   });
 
   group('GET /requests/:id', () => {
-    const response = http.get(`${API}/requests/${firstId}`, params);
+    // name tag: one metric series for every id instead of one per URL
+    const response = http.get(`${API}/requests/${firstId}`, { ...params, tags: { name: 'GET /requests/:id' } });
     check(response, { 'detail 200': (r) => r.status === 200 });
   });
 
-  group('POST /requests', () => {
-    const body = JSON.stringify({ title: `k6 smoke ${Date.now()}`, description: 'Created by the k6 smoke test' });
-    const response = http.post(`${API}/requests`, body, params);
-    check(response, { 'create 201': (r) => r.status === 201 });
-  });
+  if (ENABLE_WRITE) {
+    group('POST /requests', () => {
+      const body = JSON.stringify({ title: `k6 smoke ${Date.now()}`, description: 'Created by the k6 smoke test' });
+      const response = http.post(`${API}/requests`, body, params);
+      check(response, { 'create 201': (r) => r.status === 201 });
+    });
+  }
 
   group('GET /dashboard/summary', () => {
     const response = http.get(`${API}/dashboard/summary`, params);

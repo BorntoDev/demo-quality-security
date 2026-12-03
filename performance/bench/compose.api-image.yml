@@ -1,0 +1,5 @@
+# Used by lib.sh when API_IMAGE is set: run an experiment image (e.g. rms-api:pool-exp) on the perf stack
+# without re-tagging rms-api:local.   API_IMAGE=rms-api:pool-exp performance/bench/stack.sh up
+services:
+  api:
+    image: ${API_IMAGE:?Set API_IMAGE}
