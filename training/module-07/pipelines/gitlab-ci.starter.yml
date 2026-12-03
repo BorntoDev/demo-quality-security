@@ -1,0 +1,113 @@
+# =============================================================================
+# RMS — GitLab CI/CD STARTER pipeline (Module 7 workshop)
+#
+# Copy to the repository root of YOUR workshop branch as .gitlab-ci.yml
+# (training/module-07/scripts/create-workshop-branch.sh does it for you).
+# It runs green as it is: lint + type check + API unit tests.
+# Complete the TODO blocks in class; the solution is gitlab-ci.reference.yml.
+#
+# Status: NOT VERIFIED ON A REAL GITLAB INSTANCE (YAML checked against GitLab's CI schema
+# and with gitlab-ci-local; job commands run in the same images — see pipelines/README.md).
+# =============================================================================
+
+stages:
+  - lint
+  - test
+  - quality
+  - security
+  - dast
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+default:
+  interruptible: true
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  NPM_CONFIG_FUND: "false"
+  NPM_CONFIG_UPDATE_NOTIFIER: "false"
+
+.api:
+  image: node:24-alpine
+  before_script:
+    - cd apps/api
+    - npm ci --no-audit
+  cache:
+    key:
+      prefix: api
+      files: [apps/api/package-lock.json]
+    paths: [.npm/]
+
+.web:
+  image: node:24-alpine
+  before_script:
+    - cd apps/web
+    - npm ci --no-audit
+  cache:
+    key:
+      prefix: web
+      files: [apps/web/package-lock.json]
+    paths: [.npm/]
+
+# ---------------------------------------------------------------------- lint
+api:lint:
+  extends: .api
+  stage: lint
+  script:
+    - npm run lint
+    - npm run typecheck
+
+web:lint:
+  extends: .web
+  stage: lint
+  script:
+    - npm run lint
+    - npm run typecheck
+
+# ---------------------------------------------------------------------- test
+api:unit:
+  extends: .api
+  stage: test
+  script:
+    - npm run test:cov
+  # TODO (Step 1): publish the results in GitLab
+  #   - add `coverage:` with a regex for the "Lines : xx.xx%" line (add --coverage.reporter=text-summary)
+  #   - artifacts:reports:junit      -> add --reporter=junit --outputFile.junit=reports/junit-unit.xml
+  #   - artifacts:reports:coverage_report (cobertura) -> add --coverage.reporter=cobertura
+  #   - keep apps/api/coverage/lcov.info as an artifact for SonarQube
+  artifacts:
+    paths: [apps/api/coverage/]
+    expire_in: 1 day
+
+# TODO (Step 1): web:test — `npm run test:cov` in apps/web (unit + component tests: RTL + MSW),
+#                with the same junit / coverage reports as api:unit.
+
+# TODO (Step 2): api:security-regression
+#   services:  postgres:18-alpine (alias: postgres), POSTGRES_HOST_AUTH_METHOD: trust
+#   variables: DATABASE_URL=postgresql://rms@postgres:5432/request_management?schema=public, NODE_ENV=test
+#   script:    generate JWT_SECRET and SEED_DEMO_PASSWORD with /dev/urandom (never commit secrets),
+#              npx prisma migrate deploy, npm run db:seed,
+#              npm run test:e2e -- --reporter=default --reporter=junit --outputFile.junit=reports/junit-security.xml
+#   artifacts: reports:junit, when: always
+
+# ------------------------------------------------------------------- quality
+# TODO (Step 3): sonarqube — image sonarsource/sonar-scanner-cli:12.5 (entrypoint: [""]),
+#   needs the coverage artifacts, SONAR_HOST_URL / SONAR_TOKEN from CI/CD variables (masked),
+#   `sonar-scanner -Dsonar.qualitygate.wait=true` so a failed Quality Gate fails the job,
+#   rules: only when SONAR_TOKEN is set.
+
+# ------------------------------------------------------------------ security
+# TODO (Step 4): sast:semgrep — image semgrep/semgrep:1.187.0, needs: [] (start immediately),
+#   --config p/default --config training/module-07/security/semgrep/rms-rules.yml --error
+# TODO (Step 4): sca:trivy — image aquasec/trivy:0.77.0 (entrypoint: [""]), needs: [],
+#   trivy fs ... --format json --output trivy-sca.json . then
+#   trivy convert --severity HIGH,CRITICAL --exit-code 1 trivy-sca.json
+
+# ---------------------------------------------------------------------- dast
+# TODO (Step 4, instructor): dast:zap-baseline — image zaproxy/zap-stable:2.17.1, only when
+#   DAST_TARGET_URL is set (the authorised training environment), allow_failure: true

@@ -1,0 +1,87 @@
+# Custom Semgrep rules for the RMS training project (Module 7).
+# Run them together with the registry ruleset, or alone when semgrep.dev is not reachable:
+#   semgrep scan --config training/module-07/security/semgrep/rms-rules.yml --metrics=off apps
+# Severity policy used by the pipeline: ERROR fails the job, WARNING / INFO are reported only.
+rules:
+  - id: rms-prisma-raw-query-with-interpolation
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      Raw SQL built from a string that contains variables. Prisma's $queryRawUnsafe /
+      $executeRawUnsafe do not escape them, so user input becomes SQL (SQL injection).
+      Use the query builder (findMany/where) or the tagged template $queryRaw`... ${value}`,
+      which sends values as bind parameters.
+    metadata:
+      cwe: ['CWE-89: Improper Neutralization of Special Elements used in an SQL Command']
+      owasp: ['A03:2021 - Injection', 'A05:2025 - Injection']
+      category: security
+      confidence: HIGH
+      references: ['https://www.prisma.io/docs/orm/prisma-client/using-raw-sql/raw-queries']
+    patterns:
+      - pattern-either:
+          - pattern: $DB.$queryRawUnsafe(`...${$X}...`, ...)
+          - pattern: $DB.$executeRawUnsafe(`...${$X}...`, ...)
+          - pattern: $DB.$queryRawUnsafe($A + $B, ...)
+          - pattern: $DB.$executeRawUnsafe($A + $B, ...)
+
+  - id: rms-jwt-secret-hardcoded
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      JWT secret written in the source code. Anyone who can read the repository can forge
+      tokens for any role. Read it from configuration (ConfigService / env), as auth.module.ts does.
+    metadata:
+      cwe: ['CWE-798: Use of Hard-coded Credentials']
+      owasp: ['A07:2021 - Identification and Authentication Failures']
+      category: security
+      confidence: HIGH
+    pattern-either:
+      - pattern: 'JwtModule.register({..., secret: "$S", ...})'
+      - pattern: '$JWT.sign($P, "$S", ...)'
+      - pattern: '$JWT.signAsync($P, {..., secret: "$S", ...})'
+
+  - id: rms-jwt-verify-without-algorithms
+    languages: [typescript]
+    severity: WARNING
+    message: >-
+      verifyOptions without an explicit `algorithms` list. Pin the algorithm (RMS uses ['HS256'])
+      so tokens signed with "none" or another algorithm are rejected.
+    metadata:
+      cwe: ['CWE-347: Improper Verification of Cryptographic Signature']
+      category: security
+      confidence: MEDIUM
+    patterns:
+      - pattern: '{..., verifyOptions: {...}, ...}'
+      - pattern-not: '{..., verifyOptions: {..., algorithms: $A, ...}, ...}'
+
+  - id: rms-react-dangerously-set-inner-html
+    languages: [typescript]
+    severity: ERROR
+    message: >-
+      dangerouslySetInnerHTML renders raw HTML. Request titles, descriptions and rejection
+      reasons come from users, so this is a stored XSS risk. Render text with JSX instead.
+    metadata:
+      cwe: ["CWE-79: Improper Neutralization of Input During Web Page Generation ('Cross-site Scripting')"]
+      owasp: ['A03:2021 - Injection']
+      category: security
+      confidence: MEDIUM
+    pattern: <$EL dangerouslySetInnerHTML={...} />
+
+  - id: rms-logs-password
+    languages: [typescript]
+    severity: WARNING
+    message: A password (or a value named like one) is written to the log. Never log credentials.
+    metadata:
+      cwe: ['CWE-532: Insertion of Sensitive Information into Log File']
+      category: security
+      confidence: MEDIUM
+    patterns:
+      - pattern-either:
+          - pattern: $LOGGER.$METHOD(..., <... $X.password ...>, ...)
+          - pattern: $LOGGER.$METHOD(..., <... password ...>, ...)
+      - metavariable-regex:
+          metavariable: $METHOD
+          regex: ^(log|warn|error|debug|verbose|info)$
+      - metavariable-regex:
+          metavariable: $LOGGER
+          regex: (?i)(logger|console)$
