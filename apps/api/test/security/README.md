@@ -32,7 +32,7 @@ Training material and a one-command local runner: `training/module-07/` (Module 
 | SEC-AUTHN-03 | Unknown email and wrong password → same **401** message | `AuthService.login` | `authentication.e2e-spec.ts` |
 | SEC-AUTHZ-01 | USER approve/reject → **403**, request stays `PENDING`; ADMIN create → **403** | `RolesGuard` + `@Roles()` (and the service re-checks) | `access-control.e2e-spec.ts` |
 | SEC-AUTHZ-02 | Another user's request → **404**, same shape as a missing id; list shows own requests only | `RequestsService.findVisibleRequest`, `requestScopeFor` | `access-control.e2e-spec.ts` |
-| SEC-WF-01 | Reviewing a reviewed request → **409**, status unchanged; concurrent approvals → one 200 + one 409 | `decideReview`, `applyReview` (`UPDATE … WHERE status = 'PENDING'`) | `access-control.e2e-spec.ts` |
+| SEC-WF-01 | Reviewing a reviewed request → **409**, status unchanged; 5 concurrent approvals → one 200 + four 409; the repository's conditional `UPDATE` refuses a second review | `decideReview`, `applyReview` (`UPDATE … WHERE status = 'PENDING'`) | `access-control.e2e-spec.ts` |
 | SEC-INPUT-01 | Mass assignment (`status`, `createdById`) → **400** | `ValidationPipe` `forbidNonWhitelisted` | `input-and-disclosure.e2e-spec.ts` |
 | SEC-INPUT-02 | Bad ids → **400**; long title / pageSize > 100 → **400**; body > 50kb → **413**; SQL in search is plain text | `ParseIdPipe`, DTOs, `app.setup.ts`, Prisma | `input-and-disclosure.e2e-spec.ts` |
 | SEC-INFO-01 | No password hash in any response; single error format; Helmet headers | `request.mapper.ts`, `AllExceptionsFilter`, `helmet()` | `input-and-disclosure.e2e-spec.ts` |

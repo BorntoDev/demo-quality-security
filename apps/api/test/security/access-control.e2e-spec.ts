@@ -6,6 +6,7 @@
 //   decideReview + applyReview         -> 409 when the request is no longer PENDING
 import request from 'supertest';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { RequestsRepository } from '../../src/requests/requests.repository.js';
 import {
   ACCOUNTS,
   bearer,
@@ -128,14 +129,34 @@ describe('Security regression: access control', () => {
       expect(await statusOf(created.id)).toBe('APPROVED');
     });
 
-    it('two admins approving at the same moment: exactly one wins', async () => {
+    it('concurrent approvals of the same request: exactly one wins', async () => {
+      // Race tests are probabilistic: 5 parallel calls make a missing
+      // "UPDATE ... WHERE status = 'PENDING'" guard show up far more reliably than 2.
       const created = await createRequestAs(t.server, user, 'SEC-WF-01 race');
       const approve = () =>
         request(t.server).post(`/api/requests/${created.id}/approve`).set(bearer(admin));
 
-      const statuses = (await Promise.all([approve(), approve()])).map((r) => r.status).sort();
+      const responses = await Promise.all(Array.from({ length: 5 }, approve));
+      const statuses = responses.map((r) => r.status).sort();
 
-      expect(statuses).toEqual([200, 409]);
+      expect(statuses).toEqual([200, 409, 409, 409, 409]);
+    });
+
+    it('the database update itself refuses a second review (deterministic guard check)', async () => {
+      const created = await createRequestAs(t.server, user, 'SEC-WF-01 conditional update');
+      const repository = t.app.get(RequestsRepository);
+      const changes = {
+        status: 'APPROVED' as const,
+        reviewedById: 1,
+        reviewedAt: new Date(),
+        rejectionReason: null,
+      };
+
+      expect(await repository.applyReview(created.id, changes)).not.toBeNull();
+      expect(
+        await repository.applyReview(created.id, { ...changes, status: 'REJECTED' }),
+      ).toBeNull();
+      expect(await statusOf(created.id)).toBe('APPROVED');
     });
   });
 });
