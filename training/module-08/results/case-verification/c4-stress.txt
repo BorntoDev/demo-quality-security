@@ -1,0 +1,89 @@
+time="2026-12-03T09:33:36Z" level=warning msg="Insufficient VUs, reached 40 active VUs and cannot initialize more" executor=ramping-arrival-rate scenario=stress_mixed_reads
+
+
+  █ THRESHOLDS 
+
+    dropped_iterations
+    ✗ 'count==0' count=2513
+
+    http_req_duration{load_level:100}
+    ✓ 'p(95)<500' p(95)=453.86ms
+
+    http_req_duration{load_level:150}
+    ✗ 'p(95)<500' p(95)=654.9ms
+
+    http_req_duration{load_level:200}
+    ✗ 'p(95)<500' p(95)=522.64ms
+
+    http_req_duration{load_level:50}
+    ✓ 'p(95)<500' p(95)=61.46ms
+
+    http_req_duration{workload:read}
+    ✗ 'p(95)<500' p(95)=548.42ms
+    ✓ 'p(95)<5000' p(95)=548.42ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+    ✓ 'rate<0.20' rate=0.00%
+
+      {load_level:100}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {load_level:150}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {load_level:200}
+      ✓ 'rate<0.01' rate=0.00%
+
+      {load_level:50}
+      ✓ 'rate<0.01' rate=0.00%
+
+    http_reqs{workload:read}
+    ✓ 'count>0' count=9987
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 19980   187.962457/s
+    checks_succeeded...: 100.00% 19980 out of 19980
+    checks_failed......: 0.00%   0 out of 19980
+
+    ✓ login 200
+    ✓ detail: status 200
+    ✓ detail: same id
+    ✓ list: status 200
+    ✓ list: data[] + meta.page
+    ✓ summary: status 200
+    ✓ summary: total = pending + approved + rejected
+    ✓ recovered: health 200 after the test
+
+    HTTP
+    http_req_duration..............: avg=188.72ms min=1.62ms med=141.92ms p(90)=450.2ms  p(95)=548.4ms  p(99)=717.61ms max=967.48ms
+      { expected_response:true }...: avg=188.72ms min=1.62ms med=141.92ms p(90)=450.2ms  p(95)=548.4ms  p(99)=717.61ms max=967.48ms
+      { load_level:100 }...........: avg=128.27ms min=1.9ms  med=46.39ms  p(90)=362.9ms  p(95)=453.86ms p(99)=603.38ms max=712.89ms
+      { load_level:150 }...........: avg=353.62ms min=1.94ms med=346.96ms p(90)=599.54ms p(95)=654.9ms  p(99)=769.52ms max=845.01ms
+      { load_level:200 }...........: avg=207.68ms min=1.79ms med=181.23ms p(90)=418.64ms p(95)=522.64ms p(99)=789.33ms max=967.48ms
+      { load_level:50 }............: avg=17.31ms  min=2.35ms med=9.21ms   p(90)=33.61ms  p(95)=61.46ms  p(99)=187.86ms max=328.25ms
+      { workload:read }............: avg=188.8ms  min=1.79ms med=141.93ms p(90)=450.39ms p(95)=548.42ms p(99)=717.81ms max=967.48ms
+    http_req_failed................: 0.00%  0 out of 9998
+      { load_level:100 }...........: 0.00%  0 out of 1941
+      { load_level:150 }...........: 0.00%  0 out of 2046
+      { load_level:200 }...........: 0.00%  0 out of 2916
+      { load_level:50 }............: 0.00%  0 out of 1000
+    http_reqs......................: 9998   94.056489/s
+      { workload:read }............: 9987   93.953006/s
+
+    EXECUTION
+    dropped_iterations.............: 2513   23.641124/s
+    iteration_duration.............: avg=189.85ms min=2.1ms  med=143.34ms p(90)=451.34ms p(95)=549.71ms p(99)=718.6ms  max=969.13ms
+    iterations.....................: 9987   93.953006/s
+    vus............................: 0      min=0         max=40
+    vus_max........................: 40     min=20        max=40
+
+    NETWORK
+    data_received..................: 52 MB  490 kB/s
+    data_sent......................: 4.3 MB 41 kB/s
+
+
+
+time="2026-12-03T09:34:37Z" level=error msg="thresholds on metrics 'dropped_iterations, http_req_duration{load_level:150}, http_req_duration{load_level:200}, http_req_duration{workload:read}' have been crossed"

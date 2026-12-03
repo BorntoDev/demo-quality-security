@@ -1,0 +1,6 @@
+ state  | count 
+--------+-------
+ active |     1
+ idle   |    10
+(2 rows)
+

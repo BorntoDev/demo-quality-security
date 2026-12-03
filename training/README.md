@@ -14,7 +14,7 @@
 | [05](module-05/README.md) | Threat Modeling | Data flow diagram, trust boundaries, entry points, assets, existing controls |
 | [06](module-06/README.md) | Application Security | Secure coding practices ที่มีใน base app + แนวทางแยก vulnerable version |
 | [07](module-07/README.md) | DevSecOps | npm scripts มาตรฐานทุก app + `gitlab-ci.starter.yml` (โครง pipeline) |
-| [08](module-08/README.md) | Performance Testing | API สำหรับ k6, perf seed data, Docker resource limits, scale-out + load balancer |
+| [08](module-08/) | Performance Testing | API สำหรับ k6, perf seed data, Docker resource limits, scale-out + load balancer |
 
 ## เตรียมเครื่องก่อนเรียน
 

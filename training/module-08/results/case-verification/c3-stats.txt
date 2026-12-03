@@ -1,0 +1,2 @@
+rms-perf-api-1 21.22% 85.66MiB / 512MiB
+rms-perf-postgres-1 9.32% 100.3MiB / 1GiB

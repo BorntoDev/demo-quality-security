@@ -42,3 +42,8 @@
 | `guard-target.txt` / `guard-vus.txt` | `API_URL=https://example.com/api` และ `VUS=500` → ปฏิเสธก่อนส่ง request (exit 107) |
 | `starter.txt` / `solution.txt` | Workshop starter (placeholder 1 VU 10 s) / solution (1 VU, HOLD=1s) |
 | `harness-sanity/` | `performance/bench/run.sh` กับ stack `rms` (MONITOR_PROJECT=rms, PG_CONTAINER=rms-postgres-1, 2 VUs, HOLD=8s) |
+
+## `case-verification/` — การตรวจ Hands-on Cases (3 ธ.ค. 2026, perf stack แยก :4100)
+
+Output จริงของการตรวจ Case 1–5 (`c1-*` … `c5-*`) ขณะที่เครื่องมีงานอื่นรันอยู่ (load average 4–15) — ใช้ยืนยันว่าแต่ละ Case
+ได้ Pass / Fail ตามที่เขียนไว้ **ไม่ใช่ Benchmark** (ตัวเลขอ้างอิงคือผลเครื่องว่างด้านบน)

@@ -2,6 +2,20 @@
 
 > ตัวเลขทั้งหมดมาจาก [`results/`](results) (วัดจริง 3 ธ.ค. 2026, cloud sandbox 2 vCPU, รอบเดียวต่อแบบ) — **ไม่ได้วัด (Proposed)** = ยังไม่มีผล ห้ามประมาณเอง
 
+## 0. ไฟล์ในโมดูลนี้ (Branch training — ไม่ใช่ `main`)
+
+| ไฟล์ | ใช้ทำอะไร |
+|---|---|
+| [`1_case_smoke_test.md`](1_case_smoke_test.md) | Smoke test, check ที่ผิด → exit 99 → แก้กลับ (+ การเตรียมเครื่อง) |
+| [`2_case_check_vs_threshold.md`](2_case_check_vs_threshold.md) | เติม Starter (`starter/` → เฉลย `solution/`), threshold `p(95)<1` → exit 99 |
+| [`3_case_load_test.md`](3_case_load_test.md) | เพิ่ม VUs ทีละระดับ, worksheet, monitoring, อ่าน bottleneck |
+| [`4_case_stress_find_the_knee.md`](4_case_stress_find_the_knee.md) | Stress แบบขั้นบันได หา knee จาก `load_level` |
+| [`5_case_scaling_1_vs_3.md`](5_case_scaling_1_vs_3.md) | 1 vs 3 instances หลัง NGINX บน perf stack แยก + ตาราง Before / After |
+| [`experiments/`](experiments/README.md) · [`results/`](results/README.md) | Optimization patches (ยังไม่ได้วัด) · ผลวัดจริง |
+
+ทุก Case ตรวจแล้วกับ perf stack แยก (:4100) วันที่ 3 ธ.ค. 2026 (ผลจริงอยู่ท้ายแต่ละไฟล์) · ไม่ได้วัด (Proposed): `compare.sh` เต็มชุด
+(control 3 × 0.33 CPU, REPEAT=2), `ACTOR=admin`, experiments, write scenario ภายใต้ Load
+
 ## 1. หลักความปลอดภัย (บอกผู้เรียนตั้งแต่ต้นคาบ)
 
 - ทดสอบเฉพาะ **Local Training Environment** — `performance/k6/lib/config.js` ปฏิเสธ `API_URL` ที่ไม่ใช่ `localhost`,
@@ -39,7 +53,7 @@ performance/bench/stack.sh down            # ลบทั้งหมดรว�
 | 0:00–0:10 | 8.1 | อธิบาย Load Profile Diagram ทีละประเภท | Functional = "ถูกไหม", Performance = "เร็ว/ทนพอไหม ภายใต้ Load"; Smoke ก่อนเสมอ |
 | 0:10–0:20 | 8.2 | ตัวอย่าง 10 requests → P50/P95/P99, ตาราง Metrics | Average ซ่อน Tail Latency; Error Rate คู่กับ Throughput; CPU 100% = 1 core |
 | 0:20–0:35 | 8.3 | Live: เปิด `smoke.js` → `load.js` → รัน `load.js` 30 วินาที แล้วอ่าน Summary | init / setup / VU code / teardown; check ≠ threshold; VUs ≠ RPS |
-| 0:35–1:00 | 8.4 | Workshop ([`workshop.md`](workshop.md)) — เดินดูเครื่องผู้เรียน | เพิ่ม Load ทีละระดับ, Monitor CPU/RAM/DB connections, หา Bottleneck จากหลักฐาน |
+| 0:35–1:00 | 8.4 | Workshop: [Case 1](1_case_smoke_test.md) → [Case 2](2_case_check_vs_threshold.md) → [Case 3](3_case_load_test.md) (→ [Case 4](4_case_stress_find_the_knee.md) ถ้ามีเวลา) — เดินดูเครื่องผู้เรียน | เพิ่ม Load ทีละระดับ, Monitor CPU/RAM/DB connections, หา Bottleneck จากหลักฐาน |
 | 1:00–1:10 | 8.5 | เปิดผล Before/After ที่วัดไว้ (+ live `lb-check` ถ้ามีเวลา) | Scale ไม่ช่วยเสมอ; ทรัพยากรรวมเปลี่ยน → เปรียบเทียบต้องระวัง |
 | 1:10–1:15 | 8.6 | Diagram 8 Modules | แต่ละ Module ลดความเสี่ยงคนละแบบ |
 
