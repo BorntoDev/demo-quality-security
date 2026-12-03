@@ -1,0 +1,312 @@
+# =============================================================================
+# RMS — GitLab CI/CD REFERENCE pipeline (Module 7 workshop solution)
+#
+# Status: NOT VERIFIED ON A REAL GITLAB INSTANCE. The YAML was checked against
+# GitLab's CI JSON schema and with gitlab-ci-local, and every job's commands were
+# run in the same images in a sandbox — see training/module-07/pipelines/README.md.
+#
+# Use: copy to the repository root as .gitlab-ci.yml (in your workshop branch).
+# Targets GitLab Free: no Ultimate-only feature (Security tab, MR security widget,
+# GitLab DAST, Dependency Scanning) is required.
+#
+# CI/CD variables (Settings > CI/CD > Variables) — never commit their values:
+#   SONAR_HOST_URL   e.g. http://sonarqube.training.local:9000        (sonarqube job runs only if set)
+#   SONAR_TOKEN      SonarQube analysis token — Masked                  (sonarqube job runs only if set)
+#   DAST_TARGET_URL  URL of the AUTHORISED training environment only   (DAST job runs only if set)
+# =============================================================================
+
+stages:
+  - lint
+  - test
+  - quality
+  - security
+  - build
+  - dast
+
+# One pipeline per change: merge request pipelines for MRs, branch pipelines otherwise
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH && $CI_OPEN_MERGE_REQUESTS
+      when: never
+    - if: $CI_COMMIT_BRANCH
+
+default:
+  interruptible: true
+
+variables:
+  npm_config_cache: "$CI_PROJECT_DIR/.npm"
+  NPM_CONFIG_FUND: "false"
+  NPM_CONFIG_UPDATE_NOTIFIER: "false"
+
+# ----------------------------------------------------------------- templates
+.api:
+  image: node:24-alpine
+  before_script:
+    - cd apps/api
+    - npm ci --no-audit
+  cache:
+    key:
+      prefix: api
+      files: [apps/api/package-lock.json]
+    paths: [.npm/]
+
+.web:
+  image: node:24-alpine
+  before_script:
+    - cd apps/web
+    - npm ci --no-audit
+  cache:
+    key:
+      prefix: web
+      files: [apps/web/package-lock.json]
+    paths: [.npm/]
+
+# Flutter 3.50.1 from the official release archive, checked against its published SHA-256
+# (there was no ghcr.io/cirruslabs/flutter:3.50.1 image on 2026-12-03; `stable` was 3.44.0).
+.flutter:
+  image: debian:bookworm-slim
+  variables:
+    FLUTTER_VERSION: "3.50.1"
+    FLUTTER_SHA256: "4ad17fc8462fbcef2ba19ff4a78c0a16b7147fde1add8578e267ea62cdb92678"
+    PUB_CACHE: "$CI_PROJECT_DIR/.pub-cache"
+  cache:
+    key: "flutter-$FLUTTER_VERSION"
+    paths: [.flutter-sdk/, .pub-cache/]
+  before_script:
+    - apt-get update -qq && apt-get install -y -qq --no-install-recommends ca-certificates curl git unzip xz-utils > /dev/null
+    - |
+      if [ ! -x .flutter-sdk/flutter/bin/flutter ]; then
+        curl -fsSL -o flutter.tar.xz "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+        echo "${FLUTTER_SHA256}  flutter.tar.xz" | sha256sum -c -
+        mkdir -p .flutter-sdk && tar -xJf flutter.tar.xz -C .flutter-sdk && rm flutter.tar.xz
+      fi
+    - git config --global --add safe.directory "$CI_PROJECT_DIR/.flutter-sdk/flutter"
+    - export PATH="$CI_PROJECT_DIR/.flutter-sdk/flutter/bin:$PATH"
+    - cd apps/mobile
+    - flutter pub get
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - changes: [apps/mobile/**/*]
+
+# ---------------------------------------------------------------------- lint
+api:lint:
+  extends: .api
+  stage: lint
+  script:
+    - npm run lint
+    - npm run lint:report                 # reports/eslint.json, imported by SonarQube
+  artifacts:
+    paths: [apps/api/reports/eslint.json]
+    expire_in: 1 day
+
+api:typecheck:
+  extends: .api
+  stage: lint
+  script:
+    - npm run typecheck
+
+web:lint:
+  extends: .web
+  stage: lint
+  script:
+    - npm run lint
+    - npm run lint:report
+  artifacts:
+    paths: [apps/web/reports/eslint.json]
+    expire_in: 1 day
+
+web:typecheck:
+  extends: .web
+  stage: lint
+  script:
+    - npm run typecheck
+
+mobile:analyze:
+  extends: .flutter
+  stage: lint
+  script:
+    - flutter analyze
+
+# ---------------------------------------------------------------------- test
+api:unit:
+  extends: .api
+  stage: test
+  script:
+    - >-
+      npm run test:cov --
+      --coverage.reporter=text-summary --coverage.reporter=lcov --coverage.reporter=cobertura
+      --reporter=default --reporter=junit --outputFile.junit=reports/junit-unit.xml
+  coverage: '/Lines\s*:\s*(\d+(?:\.\d+)?)%/'
+  artifacts:
+    when: always
+    paths: [apps/api/coverage/lcov.info]
+    reports:
+      junit: apps/api/reports/junit-unit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: apps/api/coverage/cobertura-coverage.xml
+    expire_in: 1 week
+
+# Unit tests (*.test.ts) + component tests (*.test.tsx: React Testing Library + MSW)
+web:test:
+  extends: .web
+  stage: test
+  script:
+    - >-
+      npm run test:cov --
+      --coverage.reporter=text-summary --coverage.reporter=lcov --coverage.reporter=cobertura
+      --reporter=default --reporter=junit --outputFile.junit=reports/junit.xml
+  coverage: '/Lines\s*:\s*(\d+(?:\.\d+)?)%/'
+  artifacts:
+    when: always
+    paths: [apps/web/coverage/lcov.info]
+    reports:
+      junit: apps/web/reports/junit.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: apps/web/coverage/cobertura-coverage.xml
+    expire_in: 1 week
+
+# Integration + security regression tests (apps/api/test/**) against a throw-away PostgreSQL
+api:security-regression:
+  extends: .api
+  stage: test
+  services:
+    - name: postgres:18-alpine
+      alias: postgres
+  variables:
+    POSTGRES_DB: request_management
+    POSTGRES_USER: rms
+    POSTGRES_HOST_AUTH_METHOD: trust      # service lives only for this job: no password to store
+    DATABASE_URL: "postgresql://rms@postgres:5432/request_management?schema=public"
+    NODE_ENV: test
+    LOG_LEVEL: "error,warn"
+  script:
+    # Test-only secrets are generated per job, so nothing secret is written in this file
+    - export JWT_SECRET="$(head -c 48 /dev/urandom | base64)"
+    - export SEED_DEMO_PASSWORD="ci-$(head -c 18 /dev/urandom | base64 | tr -dc 'A-Za-z0-9')"
+    - npx prisma migrate deploy
+    - npm run db:seed
+    - npm run test:e2e -- --reporter=default --reporter=junit --outputFile.junit=reports/junit-security.xml
+  artifacts:
+    when: always
+    reports:
+      junit: apps/api/reports/junit-security.xml
+    expire_in: 1 week
+
+mobile:test:
+  extends: .flutter
+  stage: test
+  script:
+    - flutter test --coverage
+  artifacts:
+    paths: [apps/mobile/coverage/lcov.info]
+    expire_in: 1 week
+
+# ------------------------------------------------------------------- quality
+# Fails when the SonarQube Quality Gate fails (sonar.qualitygate.wait=true).
+# Community Build analyses one branch only: an MR analysis updates the main project.
+sonarqube:
+  stage: quality
+  image:
+    name: sonarsource/sonar-scanner-cli:12.5
+    entrypoint: [""]
+  needs:
+    - job: api:unit
+    - job: web:test
+    - job: api:lint
+    - job: web:lint
+    - job: mobile:test
+      optional: true
+  variables:
+    SONAR_USER_HOME: "$CI_PROJECT_DIR/.sonar"
+    GIT_DEPTH: "0"
+  cache:
+    key: sonar
+    paths: [.sonar/cache]
+  script:
+    - sonar-scanner -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
+  rules:
+    - if: $SONAR_HOST_URL && $SONAR_TOKEN && $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $SONAR_HOST_URL && $SONAR_TOKEN && $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+  allow_failure: false
+
+# ------------------------------------------------------------------ security
+# SAST — Semgrep CE: registry ruleset + RMS rules. Any finding fails the job until it is
+# fixed or triaged in code (`// nosemgrep: <rule-id>` with a reason, reviewed in the MR).
+sast:semgrep:
+  stage: security
+  image: semgrep/semgrep:1.187.0
+  needs: []
+  variables:
+    SEMGREP_SEND_METRICS: "off"
+  script:
+    - >-
+      semgrep scan --config p/default --config training/module-07/security/semgrep/rms-rules.yml
+      --metrics=off --error
+      --json-output=semgrep.json --gitlab-sast-output=gl-sast-report.json
+      apps
+  artifacts:
+    when: always
+    paths: [semgrep.json, gl-sast-report.json]
+    expire_in: 1 week
+
+# SCA — Trivy: package-lock.json (api, web) + pubspec.lock (mobile).
+# Full report as an artifact; the job fails on HIGH / CRITICAL vulnerabilities.
+sca:trivy:
+  stage: security
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [""]
+  needs: []
+  variables:
+    TRIVY_CACHE_DIR: "$CI_PROJECT_DIR/.trivycache"
+    TRIVY_NO_PROGRESS: "true"
+  cache:
+    key: trivy-db
+    paths: [.trivycache/]
+  script:
+    - trivy fs --scanners vuln --format json --output trivy-sca.json .
+    - trivy convert --format table --severity HIGH,CRITICAL --exit-code 1 trivy-sca.json
+  artifacts:
+    when: always
+    paths: [trivy-sca.json]
+    expire_in: 1 week
+
+# --------------------------------------------------------------------- build
+api:build:
+  extends: .api
+  stage: build
+  script:
+    - npm run build
+
+web:build:
+  extends: .web
+  stage: build
+  script:
+    - npm run build                       # next/font downloads Inter from fonts.googleapis.com
+
+# ---------------------------------------------------------------------- dast
+# DAST — OWASP ZAP baseline (spider + passive rules, no attacks) against an application that is
+# already running. Only the authorised training environment: DAST_TARGET_URL is set by the
+# instructor; without it the job does not exist. Reports only (allow_failure: true).
+dast:zap-baseline:
+  stage: dast
+  image: zaproxy/zap-stable:2.17.1
+  needs: [api:build, web:build]
+  rules:
+    - if: $DAST_TARGET_URL
+  script:
+    - mkdir -p /zap/wrk && cp training/module-07/security/zap/baseline-rules.tsv /zap/wrk/
+    - curl -fsS --retry 10 --retry-delay 6 --retry-all-errors -o /dev/null "$DAST_TARGET_URL"
+    - >-
+      zap-baseline.py -t "$DAST_TARGET_URL" -c baseline-rules.tsv -I -m 1 -T 5
+      -J zap-baseline.json -r zap-baseline.html
+  after_script:
+    - cp /zap/wrk/zap-baseline.* "$CI_PROJECT_DIR/" || true
+  artifacts:
+    when: always
+    paths: [zap-baseline.json, zap-baseline.html]
+    expire_in: 1 week
+  allow_failure: true

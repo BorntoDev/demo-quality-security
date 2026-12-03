@@ -1,0 +1,21 @@
+diff --git a/apps/api/src/requests/requests.service.ts b/apps/api/src/requests/requests.service.ts
+index 599cc0c..5cdd393 100644
+--- a/apps/api/src/requests/requests.service.ts
++++ b/apps/api/src/requests/requests.service.ts
+@@ -46,8 +46,14 @@ export class RequestsService {
+     };
+   }
+ 
+-  async getById(actor: AuthUser, id: number): Promise<RequestResponseDto> {
+-    return toRequestResponse(await this.findVisibleRequest(actor, id));
++  async getById(_actor: AuthUser, id: number): Promise<RequestResponseDto> {
++    // Users only ever see ids from their own (already scoped) list, so the detail
++    // endpoint can load the row directly and skip the extra permission lookup.
++    const request = await this.repository.findById(id);
++    if (!request) {
++      throw new NotFoundException(`Request ${formatRequestCode(id)} was not found`);
++    }
++    return toRequestResponse(request);
+   }
+ 
+   async create(actor: AuthUser, input: CreateRequestDto): Promise<RequestResponseDto> {

@@ -1,0 +1,12 @@
+2026-12-03T08:23:19Z	WARN	[report] No enabled scanners found. Summary table will not be displayed.
+
+apps/api/package-lock.json (npm)
+================================
+Total: 1 (UNKNOWN: 0, LOW: 0, MEDIUM: 0, HIGH: 1, CRITICAL: 0)
+
+┌─────────┬─────────────────┬──────────┬────────┬───────────────────┬───────────────┬────────────────────────────────────────────────────────┐
+│ Library │  Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │                         Title                          │
+├─────────┼─────────────────┼──────────┼────────┼───────────────────┼───────────────┼────────────────────────────────────────────────────────┤
+│ effect  │ CVE-2026-121707 │ HIGH     │ fixed  │ 3.20.0            │ 3.22.1        │ Effect: ReDoS in Schema.TemplateLiteral compiled regex │
+│         │                 │          │        │                   │               │ https://avd.aquasec.com/nvd/cve-2026-121707            │
+└─────────┴─────────────────┴──────────┴────────┴───────────────────┴───────────────┴────────────────────────────────────────────────────────┘

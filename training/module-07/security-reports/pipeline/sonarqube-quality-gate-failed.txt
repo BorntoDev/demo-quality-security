@@ -1,0 +1,9 @@
+# sonarqube job — Quality Gate failure (gitlab-ci-local, 2026-12-03, cloud sandbox, token redacted)
+
+sonarqube $ sonar-scanner -Dsonar.qualitygate.wait=true -Dsonar.qualitygate.timeout=300
+sonarqube > 08:18:13.203 ERROR QUALITY GATE STATUS: FAILED - View details on http://localhost:9000/dashboard?id=rms-m07-ci-check
+sonarqube > 08:18:13.245 INFO  EXECUTION FAILURE
+sonarqube finished in 33 s  FAIL 3 
+ FAIL  sonarqube
+  > 08:18:13.203 ERROR QUALITY GATE STATUS: FAILED - View details on http://localhost:9000/dashboard?id=rms-m07-ci-check
+  > 08:18:13.245 INFO  EXECUTION FAILURE

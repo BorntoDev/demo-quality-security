@@ -1,0 +1,22 @@
+# training/module-07/scripts/run-local-pipeline.sh on training/m07 (base app + Module 7 files, no fix patches)
+# 2026-12-03, cloud sandbox (2 vCPU / 7.7 GB shared), Docker images as in the reference pipeline.
+# SonarQube and DAST were skipped in this run; they were verified separately (see README.md).
+
+================ LOCAL RUN SUMMARY (not a GitLab pipeline)
+JOB                        STAGE     BLOCKING   RESULT
+install (api)              setup     yes        passed
+install (web)              setup     yes        passed
+api:lint                   lint      yes        passed
+api:typecheck              lint      yes        passed
+web:lint                   lint      yes        passed
+web:typecheck              lint      yes        passed
+api:unit                   test      yes        passed
+web:test                   test      yes        passed
+api:security-regression    test      yes        passed
+sonarqube                  quality   yes        skipped (SONAR_HOST_URL / SONAR_TOKEN not set)
+sast:semgrep               security  yes        FAILED
+sca:trivy                  security  yes        FAILED
+api:build                  build     yes        passed
+web:build                  build     yes        passed
+dast:zap-baseline          dast      no         skipped (set DAST=1)
+==> at least one blocking job FAILED (a real pipeline would fail)

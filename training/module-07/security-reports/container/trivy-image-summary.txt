@@ -1,0 +1,23 @@
+# Container image scan (supplementary) — Trivy 0.77.0, 2026-12-03, cloud sandbox
+# Images: rms-api:local / rms-web:local built from this repo (+ a sandbox-only proxy-CA layer).
+# Command: trivy image --scanners vuln --format json <image>   (raw JSON not kept: ~400 KB each)
+
+== rms-api:local  OS: alpine 3.24.4
+  rms-api:local (alpine 3.24.4) [alpine]  CRITICAL=0, HIGH=3, MEDIUM=1, LOW=0, UNKNOWN=0
+    HIGH+  busybox 1.37.0-r31  path=-  1 CVE(s)  fixed in: 1.37.0-r32  e.g. CVE-2026-140044
+    HIGH+  busybox-binsh 1.37.0-r31  path=-  1 CVE(s)  fixed in: 1.37.0-r32  e.g. CVE-2026-140044
+    HIGH+  ssl_client 1.37.0-r31  path=-  1 CVE(s)  fixed in: 1.37.0-r32  e.g. CVE-2026-140044
+  Node.js [node-pkg]  CRITICAL=0, HIGH=20, MEDIUM=5, LOW=0, UNKNOWN=0
+    HIGH+  effect 3.20.0  path=app/node_modules/effect/package.json  1 CVE(s)  fixed in: 3.22.1  e.g. CVE-2026-121707
+    HIGH+  tar 7.5.22  path=usr/local/lib/node_modules/npm/node_modules/tar/package.json  19 CVE(s)  fixed in: 7.5.24, 8.0.0, 8.0.2  e.g. CVE-2026-140230
+
+== rms-web:local  OS: alpine 3.24.4
+  rms-web:local (alpine 3.24.4) [alpine]  CRITICAL=0, HIGH=7, MEDIUM=11, LOW=10, UNKNOWN=0
+    HIGH+  busybox 1.37.0-r31  path=-  1 CVE(s)  fixed in: 1.37.0-r32  e.g. CVE-2026-140044
+    HIGH+  busybox-binsh 1.37.0-r31  path=-  1 CVE(s)  fixed in: 1.37.0-r32  e.g. CVE-2026-140044
+    HIGH+  libcrypto3 3.5.9-r0  path=-  2 CVE(s)  fixed in: 3.5.10-r0, 3.5.9-r2  e.g. CVE-2026-107494
+    HIGH+  libssl3 3.5.9-r0  path=-  2 CVE(s)  fixed in: 3.5.10-r0, 3.5.9-r2  e.g. CVE-2026-107494
+    HIGH+  ssl_client 1.37.0-r31  path=-  1 CVE(s)  fixed in: 1.37.0-r32  e.g. CVE-2026-140044
+  Node.js [node-pkg]  CRITICAL=0, HIGH=19, MEDIUM=5, LOW=0, UNKNOWN=0
+    HIGH+  tar 7.5.22  path=usr/local/lib/node_modules/npm/node_modules/tar/package.json  19 CVE(s)  fixed in: 7.5.24, 8.0.0, 8.0.2  e.g. CVE-2026-140230
+
