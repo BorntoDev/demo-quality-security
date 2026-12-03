@@ -1,0 +1,37 @@
+# Pipeline checks without GitLab — 2026-12-03, cloud sandbox (gitlab-ci-local 4.76.1, Docker executor)
+# Pipeline file: training/module-07/pipelines/gitlab-ci.reference.yml copied to .gitlab-ci.yml in a scratch copy of training/m07.
+# Sandbox-only additions: --network host + proxy/CA variables (the sandbox reaches the internet only through a proxy).
+
+Static checks
+  GitLab CI JSON schema (gitlab.com master ci.json, sha256 3f18393f...)  reference: ok   starter: ok
+  gitlab-ci-local --list (no variables)        13 jobs; sonarqube + dast:zap-baseline excluded by rules
+  gitlab-ci-local --list (SONAR_* + DAST_*)     15 jobs; sonarqube needs [api:unit, web:test, api:lint, web:lint, mobile:test]
+
+Jobs run with gitlab-ci-local on the base code (no fix patches)
+  api:lint                 PASS
+  api:typecheck            PASS
+  web:lint                 PASS
+  web:typecheck            PASS
+  api:unit                 PASS   coverage regex -> 16.71%
+  web:test                 PASS   coverage regex -> 28.62%
+  sast:semgrep             FAIL   1 finding (javascript.express.security.audit.remote-property-injection, request-logger.middleware.ts:26)
+  sca:trivy                FAIL   effect 3.20.0 CVE-2026-121707 HIGH (fixed 3.22.1)
+  api:build                PASS
+  web:build                PASS
+  sonarqube                PASS   QUALITY GATE STATUS: PASSED (project key rms-m07-ci-check, gate "Sonar way")
+  sonarqube                FAIL   QUALITY GATE STATUS: FAILED -> EXECUTION FAILURE, exit 3
+                                  (same project with a demo gate "overall coverage < 80%": 24.6% coverage)
+  dast:zap-baseline        PASS   DAST_TARGET_URL=http://localhost:3000, -I + baseline-rules.tsv: 0 FAIL, 3 WARN, 2 IGNORE
+
+After applying workshop/patches/fix-sast-triage-false-positive.patch + fix-sca-effect-override.patch
+  sast:semgrep             PASS   0 findings
+  sca:trivy                PASS
+  api:unit                 PASS   (npm ci with the new lockfile)
+
+Not run with gitlab-ci-local
+  api:security-regression  its `services:` container needs a Docker network with internet access for npm ci; the
+                           sandbox has none. Ran the identical job script instead with
+                           scripts/run-security-regression.sh (postgres:18-alpine as alias "postgres" on a private
+                           network, trust auth, random JWT_SECRET / SEED_DEMO_PASSWORD): 37 passed (see regression/).
+  mobile:analyze / mobile:test   would download the 1 GB Flutter archive (disk was short); commands verified with the
+                           local Flutter 3.50.1 SDK instead (see README.md).

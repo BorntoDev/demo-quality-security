@@ -1,0 +1,85 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<testsuites name="vitest tests" tests="37" failures="0" errors="0" time="5.684287129">
+    <testsuite name="test/app.e2e-spec.ts" timestamp="2026-12-03T08:23:30.631Z" hostname="0e8d4d21627d" tests="4" failures="0" errors="0" skipped="0" time="1.021899218">
+        <testcase classname="test/app.e2e-spec.ts" name="API smoke (e2e) &gt; GET /api/health reports the database as up" time="0.202268871">
+        </testcase>
+        <testcase classname="test/app.e2e-spec.ts" name="API smoke (e2e) &gt; rejects requests without a token" time="0.010697819">
+        </testcase>
+        <testcase classname="test/app.e2e-spec.ts" name="API smoke (e2e) &gt; returns field errors when the title is only whitespace" time="0.250195353">
+        </testcase>
+        <testcase classname="test/app.e2e-spec.ts" name="API smoke (e2e) &gt; does not let a user approve a request" time="0.116741447">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/security/access-control.e2e-spec.ts" timestamp="2026-12-03T08:23:30.636Z" hostname="0e8d4d21627d" tests="7" failures="0" errors="0" skipped="0" time="2.315652434">
+        <testcase classname="test/security/access-control.e2e-spec.ts" name="Security regression: access control &gt; [SEC-AUTHZ-01] only ADMIN can review (403 Forbidden) &gt; a USER cannot approve or reject — not even their own request" time="0.131118105">
+        </testcase>
+        <testcase classname="test/security/access-control.e2e-spec.ts" name="Security regression: access control &gt; [SEC-AUTHZ-01] only ADMIN can review (403 Forbidden) &gt; an ADMIN cannot submit requests" time="0.004703281">
+        </testcase>
+        <testcase classname="test/security/access-control.e2e-spec.ts" name="Security regression: access control &gt; [SEC-AUTHZ-02] a user cannot read another user&apos;s request (IDOR -&gt; 404, not 403) &gt; answers exactly like a request that does not exist" time="0.030049554">
+        </testcase>
+        <testcase classname="test/security/access-control.e2e-spec.ts" name="Security regression: access control &gt; [SEC-AUTHZ-02] a user cannot read another user&apos;s request (IDOR -&gt; 404, not 403) &gt; the list endpoint only returns the caller&apos;s own requests" time="0.034138612">
+        </testcase>
+        <testcase classname="test/security/access-control.e2e-spec.ts" name="Security regression: access control &gt; [SEC-WF-01] a reviewed request cannot be reviewed again (409 Conflict) &gt; approve -&gt; approve again and approve -&gt; reject both return 409 and change nothing" time="0.069299511">
+        </testcase>
+        <testcase classname="test/security/access-control.e2e-spec.ts" name="Security regression: access control &gt; [SEC-WF-01] a reviewed request cannot be reviewed again (409 Conflict) &gt; concurrent approvals of the same request: exactly one wins" time="0.070410151">
+        </testcase>
+        <testcase classname="test/security/access-control.e2e-spec.ts" name="Security regression: access control &gt; [SEC-WF-01] a reviewed request cannot be reviewed again (409 Conflict) &gt; the database update itself refuses a second review (deterministic guard check)" time="0.026728722">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/security/authentication.e2e-spec.ts" timestamp="2026-12-03T08:23:30.645Z" hostname="0e8d4d21627d" tests="14" failures="0" errors="0" skipped="0" time="0.983856315">
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-01] every non-public route requires a token &gt; get /api/auth/me without a token -&gt; 401" time="0.117114355">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-01] every non-public route requires a token &gt; get /api/requests without a token -&gt; 401" time="0.007984289">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-01] every non-public route requires a token &gt; post /api/requests without a token -&gt; 401" time="0.00450638">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-01] every non-public route requires a token &gt; get /api/requests/1 without a token -&gt; 401" time="0.003836529">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-01] every non-public route requires a token &gt; post /api/requests/1/approve without a token -&gt; 401" time="0.010994596">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-01] every non-public route requires a token &gt; post /api/requests/1/reject without a token -&gt; 401" time="0.00363998">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-01] every non-public route requires a token &gt; get /api/dashboard/summary without a token -&gt; 401" time="0.002935945">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-01] every non-public route requires a token &gt; the only public routes are login and health" time="0.030010656">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-02] tampered or foreign tokens are rejected &gt; rejects a token that is not a JWT" time="0.008845626">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-02] tampered or foreign tokens are rejected &gt; rejects an ADMIN token signed with a different secret (forged role)" time="0.011867995">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-02] tampered or foreign tokens are rejected &gt; rejects an unsigned token (alg &quot;none&quot;)" time="0.003059938">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-02] tampered or foreign tokens are rejected &gt; rejects an expired token signed with the real secret" time="0.004217774">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-02] tampered or foreign tokens are rejected &gt; rejects a token issued for another audience" time="0.004314593">
+        </testcase>
+        <testcase classname="test/security/authentication.e2e-spec.ts" name="Security regression: authentication &gt; [SEC-AUTHN-03] login does not reveal which accounts exist &gt; returns the same 401 for an unknown email and for a wrong password" time="0.326314262">
+        </testcase>
+    </testsuite>
+    <testsuite name="test/security/input-and-disclosure.e2e-spec.ts" timestamp="2026-12-03T08:23:30.651Z" hostname="0e8d4d21627d" tests="12" failures="0" errors="0" skipped="0" time="1.362879162">
+        <testcase classname="test/security/input-and-disclosure.e2e-spec.ts" name="Security regression: input validation and information disclosure &gt; [SEC-INPUT-01] mass assignment is rejected (400) &gt; cannot create a request that is already APPROVED or owned by someone else" time="0.024956304">
+        </testcase>
+        <testcase classname="test/security/input-and-disclosure.e2e-spec.ts" name="Security regression: input validation and information disclosure &gt; [SEC-INPUT-02] invalid input is rejected before it reaches the database (400) &gt; rejects the route id abc" time="0.005997072">
+        </testcase>
+        <testcase classname="test/security/input-and-disclosure.e2e-spec.ts" name="Security regression: input validation and information disclosure &gt; [SEC-INPUT-02] invalid input is rejected before it reaches the database (400) &gt; rejects the route id 0" time="0.005091237">
+        </testcase>
+        <testcase classname="test/security/input-and-disclosure.e2e-spec.ts" name="Security regression: input validation and information disclosure &gt; [SEC-INPUT-02] invalid input is rejected before it reaches the database (400) &gt; rejects the route id -1" time="0.004097856">
+        </testcase>
+        <testcase classname="test/security/input-and-disclosure.e2e-spec.ts" name="Security regression: input validation and information disclosure &gt; [SEC-INPUT-02] invalid input is rejected before it reaches the database (400) &gt; rejects the route id 1.5" time="0.003234154">
+        </testcase>
+        <testcase classname="test/security/input-and-disclosure.e2e-spec.ts" name="Security regression: input validation and information disclosure &gt; [SEC-INPUT-02] invalid input is rejected before it reaches the database (400) &gt; rejects the route id 2147483648" time="0.004184847">
+        </testcase>
+        <testcase classname="test/security/input-and-disclosure.e2e-spec.ts" name="Security regression: input validation and information disclosure &gt; [SEC-INPUT-02] invalid input is rejected before it reaches the database (400) &gt; rejects an over-long title and an oversized page" time="0.014596217">
+        </testcase>
+        <testcase classname="test/security/input-and-disclosure.e2e-spec.ts" name="Security regression: input validation and information disclosure &gt; [SEC-INPUT-02] invalid input is rejected before it reaches the database (400) &gt; rejects a JSON body larger than 50kb (413)" time="0.010027138">
+        </testcase>
+        <testcase classname="test/security/input-and-disclosure.e2e-spec.ts" name="Security regression: input validation and information disclosure &gt; [SEC-INPUT-02] invalid input is rejected before it reaches the database (400) &gt; treats SQL in the search box as plain text (no error, no other users&apos; data)" time="0.054511942">
+        </testcase>
+        <testcase classname="test/security/input-and-disclosure.e2e-spec.ts" name="Security regression: input validation and information disclosure &gt; [SEC-INFO-01] responses never leak secrets or internals &gt; never returns password hashes (login, profile, request owner)" time="0.15653042">
+        </testcase>
+        <testcase classname="test/security/input-and-disclosure.e2e-spec.ts" name="Security regression: input validation and information disclosure &gt; [SEC-INFO-01] responses never leak secrets or internals &gt; error bodies use the single error format — no stack trace, no SQL" time="0.010792987">
+        </testcase>
+        <testcase classname="test/security/input-and-disclosure.e2e-spec.ts" name="Security regression: input validation and information disclosure &gt; [SEC-INFO-01] responses never leak secrets or internals &gt; sends the Helmet security headers" time="0.010449573">
+        </testcase>
+    </testsuite>
+</testsuites>

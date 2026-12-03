@@ -1,0 +1,14 @@
+                  
+                  
+┌────────────────┐
+│ 1 Code Finding │
+└────────────────┘
+                                                               
+    apps/api/src/common/middleware/request-logger.middleware.ts
+   ❯❯❱ javascript.express.security.audit.remote-property-injection.remote-property-injection
+          ❰❰ Blocking ❱❱
+          Bracket object notation with user input is present, this might allow an attacker to access all
+          properties of the object and even it's prototype. Use literal values for object properties.   
+          Details: https://sg.run/Z4gn                                                                  
+                                                                                                        
+           26┆ request.headers[REQUEST_ID_HEADER] = requestId;
