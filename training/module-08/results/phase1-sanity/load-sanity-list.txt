@@ -1,0 +1,53 @@
+time="2026-12-03T07:39:23Z" level=warning msg="--scenario skipped thresholds for excluded scenarios: http_req_duration{scenario:dashboard_summary}; http_req_duration{scenario:request_detail}; these thresholds remain skipped even if another scenario emits matching tags"
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate>0.99' rate=100.00%
+
+    http_req_duration{scenario:list_requests}
+    ✓ 'p(95)<500' p(95)=9.88ms
+
+    http_req_duration{workload:read}
+    ✓ 'p(95)<500' p(95)=9.88ms
+    ✓ 'p(99)<1000' p(99)=12.6ms
+
+    http_req_failed
+    ✓ 'rate<0.01' rate=0.00%
+
+    http_reqs{workload:read}
+    ✓ 'count>0' count=16
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 33      3.217404/s
+    checks_succeeded...: 100.00% 33 out of 33
+    checks_failed......: 0.00%   0 out of 33
+
+    ✓ login 200
+    ✓ list: status 200
+    ✓ list: data[] + meta.page
+
+    HTTP
+    http_req_duration..............: avg=12.97ms min=5.75ms   med=7.26ms   p(90)=10.11ms  p(95)=27.04ms p(99)=89.42ms  max=105.01ms
+      { expected_response:true }...: avg=12.97ms min=5.75ms   med=7.26ms   p(90)=10.11ms  p(95)=27.04ms p(99)=89.42ms  max=105.01ms
+      { scenario:list_requests }...: avg=7.58ms  min=5.75ms   med=7.23ms   p(90)=8.3ms    p(95)=9.88ms  p(99)=12.6ms   max=13.28ms 
+      { workload:read }............: avg=7.58ms  min=5.75ms   med=7.23ms   p(90)=8.3ms    p(95)=9.88ms  p(99)=12.6ms   max=13.28ms 
+    http_req_failed................: 0.00%  0 out of 18
+    http_reqs......................: 18     1.754948/s
+      { workload:read }............: 16     1.559953/s
+
+    EXECUTION
+    iteration_duration.............: avg=508.8ms min=506.27ms med=508.53ms p(90)=509.94ms p(95)=511.2ms p(99)=513.64ms max=514.25ms
+    iterations.....................: 16     1.559953/s
+    vus............................: 1      min=0       max=1
+    vus_max........................: 1      min=1       max=1
+
+    NETWORK
+    data_received..................: 25 kB  2.4 kB/s
+    data_sent......................: 7.4 kB 722 B/s
+
+
+

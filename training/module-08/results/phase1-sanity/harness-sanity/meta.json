@@ -1,0 +1,23 @@
+{
+  "script": "load.js",
+  "git_commit": "d20ca9f",
+  "git_dirty": "6",
+  "lb": "1",
+  "label": "harness-sanity",
+  "api_containers": "0",
+  "args": "-e VUS=1 -e RAMP_UP=2s -e HOLD=8s -e RAMP_DOWN=1s --scenario list_requests,request_detail",
+  "db_memory": "1G",
+  "k6_version": "k6 v2.4.0 (commit/dd9395906d, go1.27.3, linux/amd64)",
+  "dataset": "3 users, 10 requests",
+  "perf_users": "0",
+  "k6_exit": "0",
+  "log_level": "error,warn",
+  "host_mem_kb": "8216220",
+  "api_memory": "512M",
+  "api_cpus": "1.0",
+  "finished": "1796283882",
+  "started": "1796283870",
+  "api_url": "http://localhost:4000/api",
+  "host_cpus": "2",
+  "db_cpus": "2.0"
+}

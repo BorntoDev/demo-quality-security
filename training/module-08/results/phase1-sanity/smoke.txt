@@ -1,0 +1,56 @@
+
+         /\      Grafana   /‾‾/  
+    /\  /  \     |\  __   /  /   
+   /  \/    \    | |/ /  /   ‾‾\ 
+  /          \   |   (  |  (‾)  |
+ / __________ \  |_|\_\  \_____/ 
+
+
+     execution: local
+        script: /scripts/smoke.js
+        output: -
+
+     scenarios: (100.00%) 1 scenario, 1 max VUs, 10m30s max duration (incl. graceful stop):
+              * default: 1 iterations shared among 1 VUs (maxDuration: 10m0s, gracefulStop: 30s)
+
+
+
+  █ THRESHOLDS 
+
+    checks
+    ✓ 'rate==1.0' rate=100.00%
+
+    http_req_failed
+    ✓ 'rate==0' rate=0.00%
+
+
+  █ TOTAL RESULTS 
+
+    checks_total.......: 4       21.3985/s
+    checks_succeeded...: 100.00% 4 out of 4
+    checks_failed......: 0.00%   0 out of 4
+
+    ✓ login 200
+    ✓ list 200
+    ✓ detail 200
+    ✓ summary 200
+
+    HTTP
+    http_req_duration..............: avg=39.33ms min=8.45ms  med=13.7ms  max=121.48ms p(90)=89.39ms p(95)=105.43ms
+      { expected_response:true }...: avg=39.33ms min=8.45ms  med=13.7ms  max=121.48ms p(90)=89.39ms p(95)=105.43ms
+    http_req_failed................: 0.00%  0 out of 4
+    http_reqs......................: 4      21.3985/s
+
+    EXECUTION
+    iteration_duration.............: avg=39.66ms min=39.66ms med=39.66ms max=39.66ms  p(90)=39.66ms p(95)=39.66ms 
+    iterations.....................: 1      5.349625/s
+
+    NETWORK
+    data_received..................: 7.7 kB 41 kB/s
+    data_sent......................: 1.4 kB 7.7 kB/s
+
+
+
+
+running (00m00.2s), 0/1 VUs, 1 complete and 0 interrupted iterations
+default ✓ [ 100% ] 1 VUs  00m00.0s/10m0s  1/1 shared iters

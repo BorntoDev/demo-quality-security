@@ -1,0 +1,1 @@
+time="2026-12-03T07:39:23Z" level=error msg="Error: 500 VUs is above SAFETY_MAX_VUS=200 for the training machine\n\tat assertWithinLimits (file:///scripts/lib/config.js:108:11(25))\n\tat file:///scripts/load.js:71:19(130)\n" hint="script exception" source=stacktrace

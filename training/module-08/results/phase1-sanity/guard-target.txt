@@ -1,0 +1,1 @@
+time="2026-12-03T07:39:23Z" level=error msg="Error: Refusing to load-test \"example.com\". Only the local training environment is allowed (localhost, host.docker.internal, compose service names or a private IP).\n\tat assertLocalTarget (file:///scripts/lib/config.js:98:11(43))\n\tat file:///scripts/load.js:70:18(108)\n" hint="script exception" source=stacktrace

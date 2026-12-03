@@ -18,3 +18,18 @@
 `<timestamp>-comparison-*.md` = ตาราง Before / After (คอลัมน์แรก = baseline)
 
 **สถานะ:** `[PHASE-2]` — ยังไม่มีผล (Phase 1 เตรียม harness และ sanity-check เท่านั้น; Benchmark จะรันเมื่อเครื่องไม่มีงานอื่น)
+
+## `phase1-sanity/` — Phase 1 sanity runs (ไม่ใช่ Benchmark)
+
+ผลของการตรวจว่า Script รันได้ (≤ 2 VUs, ~10 วินาที) กับ stack `rms` ที่ใช้ร่วมกันในเครื่องเตรียมเอกสาร ขณะที่ Workstream อื่นรันงานอยู่
+(ข้อมูล demo seed, ไม่มี perf seed) — **ห้ามนำตัวเลขในโฟลเดอร์นี้ไปใช้เป็นผล Performance**
+
+| ไฟล์ | คำสั่ง |
+|---|---|
+| `smoke.txt` | `smoke.js` with `ENABLE_WRITE=false` (1 VU × 1 iteration) |
+| `load-sanity*.txt` | `load.js -e VUS=1 -e RAMP_UP=2s -e HOLD=6s -e RAMP_DOWN=2s --scenario …` (`load-sanity.txt` = ก่อนเพิ่ม tag `workload`) |
+| `stress-sanity.txt` | `stress.js` START_RATE=1, STEP_RATE=1, STEPS=2, STEP_DURATION=3s, MAX_VUS=2 |
+| `soak-sanity.txt` / `soak-abort.txt` | `soak.js` 1 VU 10 s / SOAK_DURATION=61m → abort เพราะ JWT หมดอายุก่อน (exit 108) |
+| `guard-target.txt` / `guard-vus.txt` | `API_URL=https://example.com/api` และ `VUS=500` → ปฏิเสธก่อนส่ง request (exit 107) |
+| `starter.txt` / `solution.txt` | Workshop starter (placeholder 1 VU 10 s) / solution (1 VU, HOLD=1s) |
+| `harness-sanity/` | `performance/bench/run.sh` กับ stack `rms` (MONITOR_PROJECT=rms, PG_CONTAINER=rms-postgres-1, 2 VUs, HOLD=8s) |

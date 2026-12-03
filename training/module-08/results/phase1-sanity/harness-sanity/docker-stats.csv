@@ -1,0 +1,13 @@
+ts,container,cpu_perc,mem_usage,mem_perc,net_io,block_io,pids
+1796283868,rms-web-1,0.00%,42.64MiB / 512MiB,8.33%,1.04kB / 20.5kB,0B / 0B,11
+1796283868,rms-api-1,0.00%,74.59MiB / 512MiB,14.57%,397kB / 574kB,0B / 0B,12
+1796283868,rms-postgres-1,0.01%,38.24MiB / 1GiB,3.73%,332kB / 314kB,0B / 0B,12
+1796283872,rms-web-1,0.00%,42.64MiB / 512MiB,8.33%,1.04kB / 20.5kB,0B / 0B,11
+1796283872,rms-api-1,1.69%,75.09MiB / 512MiB,14.67%,419kB / 612kB,0B / 0B,12
+1796283872,rms-postgres-1,0.83%,43.2MiB / 1GiB,4.22%,348kB / 331kB,0B / 0B,14
+1796283876,rms-web-1,0.00%,42.64MiB / 512MiB,8.33%,1.04kB / 20.5kB,0B / 0B,11
+1796283876,rms-api-1,1.68%,75.09MiB / 512MiB,14.67%,451kB / 668kB,0B / 0B,12
+1796283876,rms-postgres-1,0.48%,42.94MiB / 1GiB,4.19%,369kB / 349kB,0B / 0B,14
+1796283881,rms-web-1,0.00%,42.64MiB / 512MiB,8.33%,1.04kB / 20.5kB,0B / 0B,11
+1796283881,rms-api-1,0.09%,75.05MiB / 512MiB,14.66%,468kB / 697kB,0B / 0B,12
+1796283881,rms-postgres-1,0.54%,41.1MiB / 1GiB,4.01%,391kB / 364kB,0B / 0B,13

@@ -1,0 +1,111 @@
+{
+  "label": "harness-sanity",
+  "script": "load.js",
+  "args": "-e VUS=1 -e RAMP_UP=2s -e HOLD=8s -e RAMP_DOWN=1s --scenario list_requests,request_detail",
+  "k6Exit": 0,
+  "stack": {
+    "apiContainers": 0,
+    "loadBalancer": true,
+    "apiCpus": "1.0",
+    "apiMemory": "512M",
+    "dbCpus": "2.0",
+    "dbMemory": "1G",
+    "logLevel": "error,warn",
+    "dataset": "3 users, 10 requests",
+    "hostCpus": "2"
+  },
+  "window": {
+    "start": 1796283874,
+    "end": 1796283880,
+    "kind": "steady state (2 VUs)",
+    "seconds": 7
+  },
+  "reads": {
+    "count": 27,
+    "avg": 6.52,
+    "p50": 5.76,
+    "p90": 11.11,
+    "p95": 11.45,
+    "p99": 12.82,
+    "max": 13.29,
+    "rps": 3.9,
+    "errorRate": 0
+  },
+  "endpoints": {
+    "GET /requests": {
+      "count": 13,
+      "avg": 7.55,
+      "p50": 6.58,
+      "p90": 11.46,
+      "p95": 12.2,
+      "p99": 13.07,
+      "max": 13.29,
+      "rps": 1.9,
+      "errorRate": 0
+    },
+    "GET /requests/:id": {
+      "count": 14,
+      "avg": 5.57,
+      "p50": 4.94,
+      "p90": 6.79,
+      "p95": 8.28,
+      "p99": 10.37,
+      "max": 10.9,
+      "rps": 2,
+      "errorRate": 0
+    }
+  },
+  "levels": {},
+  "phases": {},
+  "resources": {
+    "containers": {
+      "rms-api-1": {
+        "cpuAvg": 1.7,
+        "cpuMax": 1.7,
+        "memAvgMiB": 75.1,
+        "memMaxMiB": 75.1
+      },
+      "rms-postgres-1": {
+        "cpuAvg": 0.5,
+        "cpuMax": 0.5,
+        "memAvgMiB": 42.9,
+        "memMaxMiB": 42.9
+      },
+      "rms-web-1": {
+        "cpuAvg": 0,
+        "cpuMax": 0,
+        "memAvgMiB": 42.6,
+        "memMaxMiB": 42.6
+      }
+    },
+    "apiTotal": {
+      "cpuAvg": 1.7,
+      "cpuMax": 1.7,
+      "memAvgMiB": 75.1
+    }
+  },
+  "host": {
+    "runQueueAvg": 0,
+    "userAvg": 5,
+    "systemAvg": 2.8,
+    "idleAvg": 91.3,
+    "ioWaitAvg": 0
+  },
+  "postgres": {
+    "connections": {
+      "totalAvg": 3,
+      "totalMax": 3,
+      "activeAvg": 0,
+      "activeMax": 0,
+      "lockWaitMax": 0
+    },
+    "database": {
+      "transactionsPerSecond": 5.2,
+      "cacheHitRatio": 0.9983,
+      "blocksReadFromDisk": 5,
+      "rowsReturnedPerSecond": 173.5,
+      "tempBytes": 0,
+      "deadlocks": 0
+    }
+  }
+}
