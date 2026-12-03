@@ -1,8 +1,12 @@
+// CASE 1 — Refactoring with Confidence (training/module-04/1_case_refactoring_with_tests.md)
+// CASE 2 — SonarQube issue on this file (training/module-04/2_case_sonarqube_read_issues.md)
 // AFTER — same behaviour (same tests), refactored in small steps:
 // named constants, intention-revealing names, guard clauses, one small function per idea.
 import type { SlaReport, SlaRequest } from './types';
 
 const MS_PER_HOUR = 60 * 60 * 1000;
+// 👉 ลองทำ (Case 2): เปลี่ยนบรรทัดถัดไปเป็น  export const REVIEW_SLA_HOURS = parseInt('48');
+//    npm test ยัง Pass แต่ SonarQube จะขึ้น issue ใหม่ typescript:S7773 → แล้วคืนค่าเดิม
 export const REVIEW_SLA_HOURS = 48;
 export const DUE_SOON_WINDOW_HOURS = 8;
 
@@ -19,6 +23,7 @@ function hoursBetween(from: Date, to: Date): number {
 
 function pendingSlaOf(request: SlaRequest, now: Date): PendingSla {
   const waitedHours = hoursBetween(request.createdAt, now);
+  // 👉 ลองทำ (Case 1): เปลี่ยน >= เป็น > แล้วรัน npm test → Fail 1 ข้อ (ขอบเขต 48 ชม.) แล้วแก้กลับ
   if (waitedHours >= REVIEW_SLA_HOURS) {
     return 'OVERDUE';
   }

@@ -10,7 +10,7 @@
 | [01](module-01/README.md) | Unit Testing | Business rules แบบ pure function + baseline unit tests (API / Web / Mobile) |
 | [02](module-02/README.md) | Dependency Injection, Mocking & Coverage | Controller → Service → Repository, `Clock`, `HttpClient`, MSW, `MockClient`, coverage scripts |
 | [03](module-03/README.md) | Frontend & Mobile Testing | RTL + MSW, Playwright, Flutter widget / integration test, **Before/After refactoring demo** |
-| [04](module-04/README.md) | Code Quality & Code Review | ESLint, `flutter analyze`, SonarQube properties, Merge Request template, code review checklist |
+| [04](module-04/) | Code Quality & Code Review | Hands-on Cases 1–6: Refactoring + tests, SonarQube (Community Build 26.11), Code review checklist, MR workshop RMS-142 (`workshop/start-workshop.sh`) |
 | [05](module-05/README.md) | Threat Modeling | Data flow diagram, trust boundaries, entry points, assets, existing controls |
 | [06](module-06/README.md) | Application Security | Secure coding practices ที่มีใน base app + แนวทางแยก vulnerable version |
 | [07](module-07/README.md) | DevSecOps | npm scripts มาตรฐานทุก app + `gitlab-ci.starter.yml` (โครง pipeline) |

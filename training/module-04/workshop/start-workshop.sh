@@ -1,21 +1,25 @@
 #!/usr/bin/env bash
-# Module 4 — Merge Request Workshop (RMS-142 "Overdue requests for admins")
+# Module 4 — Merge Request Workshop (RMS-142 "Overdue requests for admins"), Cases 4–6
 #
-# Creates the workshop branch in YOUR OWN clone. Nothing is pushed.
+# Creates workshop branches in YOUR OWN clone. Nothing is pushed.
 #
-#   bash training/module-04/workshop/start-workshop.sh             # starter branch (the MR to review)
-#   bash training/module-04/workshop/start-workshop.sh --solution  # reference solution branch (instructor)
-#   bash training/module-04/workshop/start-workshop.sh --check     # only check that both patches apply
+#   bash training/module-04/workshop/start-workshop.sh             # Case 4–5: the MR to review
+#   bash training/module-04/workshop/start-workshop.sh --tests     # Case 6: MR + regression tests (you fix the code)
+#   bash training/module-04/workshop/start-workshop.sh --solution  # Case 6: reference solution
+#   bash training/module-04/workshop/start-workshop.sh --check     # only check that all patches apply
 #
 # Branches:
-#   workshop/m04-overdue-requests            = current HEAD + starter commit
-#   workshop/m04-overdue-requests-solution   = starter branch + solution commit
+#   workshop/m04-overdue-requests            = current HEAD + MR commit (starter)
+#   workshop/m04-overdue-requests-fix        = starter + regression tests commit (fix the code here)
+#   workshop/m04-overdue-requests-solution   = starter + regression tests + solution commit
 set -euo pipefail
 
 STARTER_BRANCH="workshop/m04-overdue-requests"
+FIX_BRANCH="workshop/m04-overdue-requests-fix"
 SOLUTION_BRANCH="workshop/m04-overdue-requests-solution"
 HERE="$(cd "$(dirname "$0")" && pwd)"
 STARTER_PATCH="$HERE/overdue-requests.starter.patch"
+TESTS_PATCH="$HERE/overdue-requests.tests.patch"
 SOLUTION_PATCH="$HERE/overdue-requests.solution.patch"
 
 ROOT="$(git -C "$HERE" rev-parse --show-toplevel)"
@@ -44,26 +48,38 @@ commit_patch() {
     git commit --quiet --no-verify -m "$message"
 }
 
+new_branch_from_starter() {
+  local branch="$1"
+  require_clean_tree
+  branch_exists "$STARTER_BRANCH" || fail "Run this script without options first (Case 4)."
+  branch_exists "$branch" && fail "Branch $branch already exists (git branch -D $branch to recreate it)."
+  git switch --quiet -c "$branch" "$STARTER_BRANCH"
+  commit_patch "$TESTS_PATCH" "test(api): RMS-142 regression tests requested in review (Case 6)"
+}
+
 case "${1:-}" in
   --check)
     git apply --check "$STARTER_PATCH" && echo "[ok] starter patch applies to $(git rev-parse --short HEAD)"
     tmp="$(mktemp -d)"
     trap 'git worktree remove --force "$tmp" >/dev/null 2>&1 || true; rm -rf "$tmp"' EXIT
     git worktree add --quiet --detach "$tmp" HEAD
-    (cd "$tmp" && git apply "$STARTER_PATCH" && git apply --check "$SOLUTION_PATCH") \
-      && echo "[ok] solution patch applies on top of the starter"
+    (cd "$tmp" && git apply "$STARTER_PATCH" && git apply "$TESTS_PATCH" && git apply --check "$SOLUTION_PATCH") \
+      && echo "[ok] tests and solution patches apply on top of the starter"
+    ;;
+
+  --tests)
+    new_branch_from_starter "$FIX_BRANCH"
+    echo "[ok] Created $FIX_BRANCH (MR + regression tests). Fix the code here — see 6_case_mr_fix_and_verify.md"
+    echo "  cd apps/api && npm run test:e2e    # 6 tests of overdue-requests.e2e-spec.ts fail until the MR is fixed"
     ;;
 
   --solution)
-    require_clean_tree
-    branch_exists "$STARTER_BRANCH" || fail "Run this script without --solution first."
-    branch_exists "$SOLUTION_BRANCH" && fail "Branch $SOLUTION_BRANCH already exists (git branch -D $SOLUTION_BRANCH to recreate it)."
-    git switch --quiet -c "$SOLUTION_BRANCH" "$STARTER_BRANCH"
+    new_branch_from_starter "$SOLUTION_BRANCH"
     commit_patch "$SOLUTION_PATCH" "fix(api): address review comments on overdue requests (RMS-142)
 
-Training reference solution for Module 4. See training/module-04/solutions.md."
+Training reference solution for Module 4 (Case 6)."
     echo "[ok] Created $SOLUTION_BRANCH"
-    echo "  The fix:  git diff HEAD~1   (= git diff $STARTER_BRANCH..$SOLUTION_BRANCH)"
+    echo "  The fix:  git diff HEAD~1   (tests: git show HEAD~1)"
     ;;
 
   "")
@@ -77,14 +93,14 @@ Training reference solution for Module 4. See training/module-04/solutions.md."
 Training change for the Module 4 Merge Request Workshop — contains review findings on purpose."
     echo "[ok] Created $STARTER_BRANCH from $base (1 commit, nothing pushed)"
     echo
-    echo "Next steps (see training/module-04/workshop.md):"
-    echo "  git diff HEAD~1                            # the MR diff (or: git show HEAD)"
+    echo "Next steps (see training/module-04/4_case_mr_automated_checks.md):"
+    echo "  git show HEAD                              # the MR diff"
     echo "  (cd apps/api && npm run lint && npm test)  # automated checks"
     echo "  GitLab: git push -u origin $STARTER_BRANCH  # then open a Merge Request into $base"
     ;;
 
   -h|--help)
-    sed -n '2,12p' "$0"
+    sed -n '2,15p' "$0"
     ;;
 
   *)
