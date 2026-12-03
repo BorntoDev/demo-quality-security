@@ -29,12 +29,12 @@ docker run … (เหมือนข้อ 1) -Dsonar.projectKey=rms-m04-<ช�
 
 ## ลองทำ
 
-1. Baseline บน branch ที่ clone มา: `npm run lint` → **Pass** (ไม่มี error), SonarQube Summary → Quality Gate **Passed** (แท็บ Overall Code: Coverage 25.1%, 2 issues `S8786` เดิม)
+1. Baseline บน branch ที่ clone มา: `npm run lint` → **Pass** (ไม่มี error), SonarQube Summary → Quality Gate **Passed** (แท็บ Overall Code: Coverage 25.3% บน training branch, 2 issues `S8786` เดิม)
 2. `bash training/module-04/workshop/start-workshop.sh` → `[ok] Created workshop/m04-overdue-requests from <branch> (1 commit, nothing pushed)`
 3. เปิด MR
    - **GitLab Free** (ยังไม่ได้ทดสอบบน GitLab จริง): `git push -u origin workshop/m04-overdue-requests` → Create merge request → Template `Default` → วางข้อความจาก `workshop/mr-description.md`
    - **Local:** `git show HEAD` หรือดู commit ล่าสุดใน IDE คู่กับ `mr-description.md`
-4. `npm run typecheck && npm test` ใน `apps/api` → **Pass** `Tests  7 passed (7)` — Test เดิมผ่าน แต่ *ไม่มี Test ของ Feature ใหม่*
+4. `npm run typecheck && npm test` ใน `apps/api` → **Pass** `Tests  10 passed (10)` — Test เดิมผ่าน แต่ *ไม่มี Test ของ Feature ใหม่*
 5. `npm run lint` → **Fail**:
    ```text
    55:11  error  'limit' is assigned a value but never used  @typescript-eslint/no-unused-vars
@@ -49,7 +49,7 @@ docker run … (เหมือนข้อ 1) -Dsonar.projectKey=rms-m04-<ช�
 | ตรวจ | Baseline (ก่อน MR) | MR RMS-142 |
 |---|---|---|
 | `npm run lint` | 0 problems | **2 errors** |
-| `npm test` (API) | 7 passed | 7 passed |
+| `npm test` (API) | 10 passed | 10 passed |
 | Quality Gate (New Code) | Passed | **Failed** — 3 new issues |
 | Coverage on New Code | — | 0.0% (ถูกข้าม: New Lines to cover < 20) |
 
@@ -61,4 +61,4 @@ docker run … (เหมือนข้อ 1) -Dsonar.projectKey=rms-m04-<ช�
 - ถ้า New Code ว่าง / Gate ผ่านทั้งที่มี Issue: Baseline ถูกวิเคราะห์ *หลัง* สร้าง branch → `git switch <branch ที่ clone มา>`, `git branch -D workshop/m04-overdue-requests`, รัน script ใหม่ หรือใช้ `projectKey` ใหม่แล้วทำตามลำดับ
 - คืนค่าทั้งหมด (หลัง Case 6): `git switch <branch ที่ clone มา>` แล้ว `git branch -D workshop/m04-overdue-requests workshop/m04-overdue-requests-fix workshop/m04-overdue-requests-solution`
 
-> Verified ในการเตรียมงาน (cloud sandbox, SonarQube Community Build 26.11): ผลข้อ 2, 4, 5, 6 ตามที่แสดง · ขั้นตอน GitLab ยังไม่ได้ทดสอบบน GitLab จริง
+> Verified ในการเตรียมงาน (cloud sandbox, SonarQube Community Build 26.11): ผลข้อ 1, 2, 4, 5, 6 ตามที่แสดง (fresh clone ของ training/m04) · ขั้นตอน GitLab ยังไม่ได้ทดสอบบน GitLab จริง

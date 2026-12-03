@@ -22,7 +22,7 @@ git show HEAD                                                           # diff �
 3. ไล่ Checklist หมวด 1, 5, 6, 7, 8 กับ diff — เขียน Comment ≥ 5 ข้อใน `~/review-RMS-142.md` ทุกข้อมีป้ายและบอก *ปัญหา → ผลกระทบ → ข้อเสนอ*
    - GitLab (ยังไม่ได้ทดสอบบน GitLab จริง): Comment บนบรรทัดใน **Changes** → **Start a review** → **Submit review** · GitLab Free: Approve ได้แต่ไม่บังคับ
 4. ทดลอง "แก้แค่ที่เครื่องมือบอก" บน branch ของ MR (ไม่ commit): ใน `requests.service.ts` ลบ `const limit = 50;`, เปลี่ยน `parseInt(days ?? '3')` → `Number.parseInt(days ?? '3', 10)` และ `!=` → `!==`
-5. `npm run lint` → **Pass** (0 problems) · `npm test` → **Pass** 7 passed · Scan version 1.1.0 → Quality Gate **Passed** (New issues 0; Coverage 0.0% ยังถูกข้าม)
+5. `npm run lint` → **Pass** (0 problems) · `npm test` → **Pass** 10 passed · Scan version 1.1.0 → Quality Gate **Passed** (New issues 0; Coverage 0.0% ยังถูกข้าม)
 6. ถามตัวเอง: MR นี้พร้อม Merge แล้วหรือยัง? → ไปพิสูจน์ใน Case 6 (e2e ของ Requirement ยัง **Fail 6 ข้อ** บนโค้ดนี้)
 7. คืนค่า: `git checkout -- apps/api/src` (ต้องสะอาดก่อนรัน Case 6)
 
@@ -49,4 +49,4 @@ git show HEAD                                                           # diff �
 คำตัดสินที่คาดหวัง: **Request changes** — มี Blocking ด้าน Security, Business Logic, Error Handling, Performance และ Test
 คืนค่า: ข้อ 7 · ตารางเต็มว่าปัญหาแต่ละข้อควรถูกจับด้วย Human Review / Automated Analysis / Testing อยู่ใน `instructor-guide.md`
 
-> Verified ในการเตรียมงาน (cloud sandbox): ข้อ 5 (lint 0, 7 passed, Quality Gate Passed) และข้อ 6 (e2e 6 failed บนโค้ดเดียวกัน)
+> Verified ในการเตรียมงาน (cloud sandbox): ข้อ 5 (lint 0, 10 passed, Quality Gate Passed) และข้อ 6 (e2e 6 failed บนโค้ดเดียวกัน)
