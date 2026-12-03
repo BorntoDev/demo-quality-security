@@ -23,7 +23,7 @@ User สร้างคำร้อง → Admin อนุมัติ (Approve)
 │   ├── api/          NestJS API — src/{auth,requests,dashboard,health,...}, prisma/ (schema, migrations, seed)
 │   ├── web/          Next.js — src/{app,features,components,lib}, e2e/ (Playwright)
 │   └── mobile/       Flutter — lib/{core,features}, test/, integration_test/
-├── performance/      k6 smoke script, scale-out overlay (nginx load balancer)
+├── performance/      k6 scripts (smoke / load / stress / soak), benchmark harness (stack rms-perf: 4100 / 5532), scale-out overlay (nginx)
 ├── training/         เนื้อหาประกอบ Module 1–8 (+ Module 3 refactoring demo)
 ├── docs/             design-system.md
 ├── .gitlab/          Merge Request template
@@ -114,6 +114,7 @@ Android emulator ใช้ `http://10.0.2.2:4000/api` โดยอัตโน�
 | Unit / component test | `npm test` | `npm test` | `flutter test` |
 | Coverage | `npm run test:cov` | `npm run test:cov` | `flutter test --coverage` |
 | Integration / E2E | `npm run test:e2e` (ต้องมี DB + seed) | `npm run test:e2e` (ต้องรันระบบก่อน, ครั้งแรก `npx playwright install chromium`) | `flutter test integration_test -d <device>` |
+| Security regression | `npm run test:security` (ต้องมี DB + seed — Module 7) | — | — |
 | Build | `npm run build` | `npm run build` | `flutter build apk` / `flutter build web` |
 
 ### Database (`apps/api`)
