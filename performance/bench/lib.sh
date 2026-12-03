@@ -46,11 +46,14 @@ dc() {
   if [[ "$LB" == 1 ]]; then
     files+=(-f "$ROOT/performance/docker-compose.perf.yml")
   fi
-  $SUDO env \
+  if [[ -n "${API_IMAGE:-}" ]]; then
+    files+=(-f "$BENCH_DIR/compose.api-image.yml") # experiment image instead of rms-api:local
+  fi
+  $SUDO env API_IMAGE="${API_IMAGE:-}" \
     API_PORT="$PERF_API_PORT" POSTGRES_PORT="$PERF_DB_PORT" WEB_PORT="$PERF_WEB_PORT" \
     API_CPUS="$API_CPUS" API_MEMORY="$API_MEMORY" DB_CPUS="$DB_CPUS" DB_MEMORY="$DB_MEMORY" \
     LOG_LEVEL="$LOG_LEVEL" LOGIN_RATE_LIMIT_PER_MINUTE="$LOGIN_RATE_LIMIT_PER_MINUTE" \
-    JWT_EXPIRES_IN_SECONDS="$JWT_EXPIRES_IN_SECONDS" \
+    JWT_EXPIRES_IN_SECONDS="$JWT_EXPIRES_IN_SECONDS" DATABASE_POOL_MAX="${DATABASE_POOL_MAX:-10}" \
     docker compose --project-directory "$ROOT" -p "$PERF_PROJECT" "${files[@]}" "$@"
 }
 
