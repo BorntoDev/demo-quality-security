@@ -52,7 +52,7 @@ describe('RequestsService.getById — who may see a request', () => {
     await expect(service.getById(admin, 7)).resolves.toMatchObject({ code: 'REQ-0007' });
   });
 
-  // 👉 ลองทำ (Case 3): ใช้ diff ใน training/module-04/cases/case3-get-by-id.patch แล้วรันไฟล์นี้
+  // ลองทำ (Case 3): ใช้ diff ใน training/module-04/cases/case3-get-by-id.patch แล้วรันไฟล์นี้
   //    → test นี้ Fail เพราะ getById() ไม่ผ่าน findVisibleRequest() อีกต่อไป
   it("hides another user's request with 404 Not Found", async () => {
     await expect(service.getById(otherUser, 7)).rejects.toBeInstanceOf(NotFoundException);

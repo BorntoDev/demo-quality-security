@@ -4,7 +4,7 @@
 
 ## ไฟล์
 
-- `performance/k6/stress.js` — `👉 ลองทำ (Case 4)` ที่ `START_RATE` (ปรับด้วย `-e` ไม่ต้องแก้ไฟล์)
+- `performance/k6/stress.js` — `ลองทำ (Case 4)` ที่ `START_RATE` (ปรับด้วย `-e` ไม่ต้องแก้ไฟล์)
 
 ## รัน
 

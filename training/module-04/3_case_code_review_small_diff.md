@@ -5,7 +5,7 @@
 **ไฟล์:**
 - `training/module-04/cases/case3-get-by-id.patch` — diff ที่ต้อง Review ("Simplify `getById()`")
 - `apps/api/src/requests/requests.service.ts` — `getById()` และ `findVisibleRequest()`
-- `apps/api/src/requests/requests.service.visibility.spec.ts` — Test ที่ Reviewer ควรขอ (มี comment `👉 ลองทำ (Case 3)`)
+- `apps/api/src/requests/requests.service.visibility.spec.ts` — Test ที่ Reviewer ควรขอ (มี comment `ลองทำ (Case 3)`)
 - `training/module-04/code-review-checklist.md` (หมวด 7 Security, 8 Testing) และ `training/module-04/review-comments.md` (ป้าย + ตัวอย่าง Comment ดี / ไม่ดี)
 
 **รัน (ใน `apps/api`):**

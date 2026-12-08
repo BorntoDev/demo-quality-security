@@ -23,7 +23,7 @@ test('shows "Title is required" when title is empty', async () => {
   await user.click(screen.getByRole('button', { name: 'Submit request' }));
 
   // Assert
-  // 👉 ลองทำ (Case 1): แก้ข้อความเป็น 'Title is required!' → Fail (Unable to find an element with the text) → คืนค่า → Pass
+  // ลองทำ (Case 1): แก้ข้อความเป็น 'Title is required!' → Fail (Unable to find an element with the text) → คืนค่า → Pass
   expect(screen.getByText('Title is required')).toBeInTheDocument();
   expect(screen.queryByText('Description is required')).not.toBeInTheDocument();
 });
@@ -55,7 +55,7 @@ test('does not call onSubmit when form is invalid', async () => {
   await user.click(screen.getByRole('button', { name: 'Submit request' }));
 
   // Assert
-  // 👉 ลองทำ (Case 1): ลบ .trim() ของ title ใน ../validation.ts → Test นี้ Fail → ใส่ .trim() คืน → Pass
+  // ลองทำ (Case 1): ลบ .trim() ของ title ใน ../validation.ts → Test นี้ Fail → ใส่ .trim() คืน → Pass
   expect(screen.getByText('Title is required')).toBeInTheDocument();
   expect(mockOnSubmit).not.toHaveBeenCalled();
 });
@@ -73,7 +73,7 @@ test('calls onSubmit with form data when form is valid', async () => {
   await user.click(screen.getByRole('button', { name: 'Submit request' }));
 
   // Assert
-  // 👉 ลองทำ (Case 1): เปลี่ยน 1 เป็น 2 → Fail (expected "vi.fn()" to be called 2 times, but got 1 times) → คืนค่า
+  // ลองทำ (Case 1): เปลี่ยน 1 เป็น 2 → Fail (expected "vi.fn()" to be called 2 times, but got 1 times) → คืนค่า
   expect(mockOnSubmit).toHaveBeenCalledTimes(1);
   expect(mockOnSubmit).toHaveBeenCalledWith({
     title: 'New laptop',

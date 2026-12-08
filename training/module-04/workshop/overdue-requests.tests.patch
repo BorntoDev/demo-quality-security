@@ -13,7 +13,7 @@ index 0000000..8710b8a
 +// CASE 6 — Module 4: RMS-142 regression tests (training/module-04/6_case_mr_fix_and_verify.md)
 +// RMS-142 integration + security regression tests: real guards, ValidationPipe and database.
 +// Requires PostgreSQL + demo seed:  docker compose up -d postgres && npm run db:seed
-+// 👉 ลองทำ (Case 6): รัน `npm run test:e2e` บน MR (starter) → 6 tests ในไฟล์นี้ Fail
++// ลองทำ (Case 6): รัน `npm run test:e2e` บน MR (starter) → 6 tests ในไฟล์นี้ Fail
 +//    แล้วแก้โค้ดใน apps/api/src/requests/ ทีละข้อจนทั้งไฟล์ Pass (ไม่ต้องแก้ไฟล์นี้)
 +import { Test } from '@nestjs/testing';
 +import type { NestExpressApplication } from '@nestjs/platform-express';
@@ -55,7 +55,7 @@ index 0000000..8710b8a
 +    await app.close();
 +  });
 +
-+  // 👉 ลองทำ (Case 6): Security — Fail = "expected 403 "Forbidden", got 200 "OK""
++  // ลองทำ (Case 6): Security — Fail = "expected 403 "Forbidden", got 200 "OK""
 +  //    แก้: @Roles(Role.ADMIN) ที่ controller + ตรวจ role ใน service (เหมือน review())
 +  it('returns 403 for a USER — the review queue shows other people’s requests', async () => {
 +    const token = await login('user@example.com');
@@ -65,7 +65,7 @@ index 0000000..8710b8a
 +      .expect(403);
 +  });
 +
-+  // 👉 ลองทำ (Case 6): Error handling — Fail = "expected 400 "Bad Request", got 200 "OK""
++  // ลองทำ (Case 6): Error handling — Fail = "expected 400 "Bad Request", got 200 "OK""
 +  //    แก้: DTO สำหรับ days (@Type(() => Number) @IsInt @Min(1) @Max(30)) แบบ ListRequestsQueryDto
 +  it.each(['abc', '0', '31', '2.5'])('returns 400 when days=%s', async (days) => {
 +    const token = await login('admin@example.com');
@@ -78,7 +78,7 @@ index 0000000..8710b8a
 +    expect((response.body as { errors: Record<string, string> }).errors).toHaveProperty('days');
 +  });
 +
-+  // 👉 ลองทำ (Case 6): Business logic + Performance — Fail = "expected 'REJECTED' to be 'PENDING'"
++  // ลองทำ (Case 6): Business logic + Performance — Fail = "expected 'REJECTED' to be 'PENDING'"
 +  //    (หรือ "to be less than or equal to 50" เมื่อมี perf seed) แก้: query เฉพาะ PENDING,
 +  //    createdAt <= cutoff, เรียงเก่าก่อน และ take 50 ใน repository (ไม่โหลดทั้งตาราง)
 +  it('returns only PENDING requests that waited at least N days, oldest first', async () => {

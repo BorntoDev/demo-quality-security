@@ -43,8 +43,8 @@ test('disables Submit button while submitting', async () => {
   await user.click(screen.getByRole('button', { name: 'Submit request' }));
 
   // Assert: Promise ยัง Pending จึงอยู่ใน Loading State
-  // 👉 ลองทำ (Case 3): พิมพ์ 'Submitting...' (จุด 3 ตัว แทน …) → Fail (Unable to find an accessible element with the role "button" and name "Submitting...") → คืนค่า
-  // 👉 ลองทำ (Case 3): ใน ./create-request-form.tsx แก้ข้อความ 'Submitting…' เป็น 'Sending…' → Test นี้ Fail → แก้คืน → Pass
+  // ลองทำ (Case 3): พิมพ์ 'Submitting...' (จุด 3 ตัว แทน …) → Fail (Unable to find an accessible element with the role "button" and name "Submitting...") → คืนค่า
+  // ลองทำ (Case 3): ใน ./create-request-form.tsx แก้ข้อความ 'Submitting…' เป็น 'Sending…' → Test นี้ Fail → แก้คืน → Pass
   expect(screen.getByRole('button', { name: 'Submitting…' })).toBeDisabled();
   expect(screen.getByRole('textbox', { name: 'Title' })).toBeDisabled();
 
@@ -86,7 +86,7 @@ test('shows error message when onSubmit fails', async () => {
   await user.click(screen.getByRole('button', { name: 'Submit request' }));
 
   // Assert
-  // 👉 ลองทำ (Case 3): แก้ข้อความใน mockRejectedValue ด้านบนเป็น 'Server down' → Fail (toHaveTextContent) → คืนค่า
+  // ลองทำ (Case 3): แก้ข้อความใน mockRejectedValue ด้านบนเป็น 'Server down' → Fail (toHaveTextContent) → คืนค่า
   expect(await screen.findByRole('alert')).toHaveTextContent(
     'Something went wrong on our side. Please try again.'
   );
@@ -108,7 +108,7 @@ test('calls onSubmit only once when Submit is clicked repeatedly', async () => {
   await user.click(submitButton);
 
   // Assert
-  // 👉 ลองทำ (Case 3): เปลี่ยน 1 เป็น 2 → Fail (to be called 2 times, but got 1 times) = ปุ่ม Disabled กันการกดซ้ำได้จริง → คืนค่า
+  // ลองทำ (Case 3): เปลี่ยน 1 เป็น 2 → Fail (to be called 2 times, but got 1 times) = ปุ่ม Disabled กันการกดซ้ำได้จริง → คืนค่า
   expect(mockOnSubmit).toHaveBeenCalledTimes(1);
 
   deferred.resolve();

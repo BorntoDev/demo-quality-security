@@ -3,7 +3,7 @@
 **ทดสอบ / ทำอะไร:** วิเคราะห์ `examples/` ด้วย SonarQube อ่าน Measures (Cognitive Complexity) แล้วเพิ่มโค้ดที่ผิด Rule หนึ่งบรรทัด → เห็น **Issue ใหม่** และ Quality Gate **Failed** บน New Code → คืนค่า → **Passed** · ทดลองเปลี่ยน Quality Profile แล้วเห็นว่า Issue ขึ้นกับ "ชุด Rule" ไม่ใช่แค่โค้ด
 
 **ไฟล์:**
-- `training/module-04/examples/src/01-review-sla/after.ts` — comment `👉 ลองทำ (Case 2)` อยู่เหนือ `export const REVIEW_SLA_HOURS = 48;`
+- `training/module-04/examples/src/01-review-sla/after.ts` — comment `ลองทำ (Case 2)` อยู่เหนือ `export const REVIEW_SLA_HOURS = 48;`
 - `sonar-project.properties` (root) — config ของทั้ง RMS (ใช้ใน Case 4)
 
 ## เตรียม SonarQube (ครั้งเดียว — ผู้สอนเปิดเครื่องเดียวให้ทั้งห้องได้)
@@ -43,7 +43,7 @@ docker run --rm $SCANNER_NETWORK -v "$PWD:$PWD" -w "$PWD" -e SONAR_HOST_URL -e S
 
 1. รัน Scan ครั้งแรก → http://localhost:9000 → project ของคุณ: **0 issues** (Profile *Sonar way core*)
 2. **Measures → Complexity → Cognitive Complexity**: `01-review-sla/before.ts` = **32**, `after.ts` = **4** (Cyclomatic กลับเพิ่ม 13 → 17 เพราะมีฟังก์ชันมากขึ้น — Cognitive วัดความอ่านยาก, Cyclomatic วัดจำนวนเส้นทาง)
-3. ใน `after.ts` ตรง `👉 ลองทำ (Case 2)` เปลี่ยนเป็น `export const REVIEW_SLA_HOURS = parseInt('48');` → `npm run test:cov` → ยัง **Pass** `Tests  40 passed (40)`
+3. ใน `after.ts` ตรง `ลองทำ (Case 2)` เปลี่ยนเป็น `export const REVIEW_SLA_HOURS = parseInt('48');` → `npm run test:cov` → ยัง **Pass** `Tests  40 passed (40)`
 4. Scan อีกครั้ง → Issue ใหม่ 1 รายการ และ Quality Gate **Failed**:
    ```text
    typescript:S7773  src/01-review-sla/after.ts:10  Prefer `Number.parseInt` over `parseInt`.

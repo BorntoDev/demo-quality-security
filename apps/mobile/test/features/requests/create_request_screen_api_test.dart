@@ -50,8 +50,8 @@ void main() {
     await tapButton(tester, 'Submit request');
 
     // Assert: Future ยังไม่ Complete จึงอยู่ใน Loading State
-    // 👉 ลองทำ (Case 6): พิมพ์ 'Submitting...' (จุด 3 ตัว แทน …) → Fail (Found 0 widgets with text "Submitting...") → คืนค่า
-    // 👉 ลองทำ (Case 6): ใน create_request_screen.dart เปลี่ยน onPressed: _isSubmitting ? null : _submit เป็น onPressed: _submit → Fail (enabled) → แก้คืน
+    // ลองทำ (Case 6): พิมพ์ 'Submitting...' (จุด 3 ตัว แทน …) → Fail (Found 0 widgets with text "Submitting...") → คืนค่า
+    // ลองทำ (Case 6): ใน create_request_screen.dart เปลี่ยน onPressed: _isSubmitting ? null : _submit เป็น onPressed: _submit → Fail (enabled) → แก้คืน
     expect(find.text('Submitting…'), findsOneWidget);
     expect(buttonWithLabel(tester, 'Submitting…').enabled, isFalse);
   });
@@ -89,7 +89,7 @@ void main() {
     await tester.pump(); // Rebuild หลัง Future Complete ด้วย Error
 
     // Assert
-    // 👉 ลองทำ (Case 6): ลบบรรทัด MessageBanner.error(_error!) ใน create_request_screen.dart → Fail → ใส่คืน
+    // ลองทำ (Case 6): ลบบรรทัด MessageBanner.error(_error!) ใน create_request_screen.dart → Fail → ใส่คืน
     expect(find.text(ApiException.serverMessage), findsOneWidget);
     expect(buttonWithLabel(tester, 'Submit request').enabled, isTrue);
   });
@@ -107,7 +107,7 @@ void main() {
     await tapButton(tester, 'Submitting…');
 
     // Assert
-    // 👉 ลองทำ (Case 6): ใน create_request_screen.dart ลบ `if (_isSubmitting) return;` และเปลี่ยน onPressed เป็น _submit → Fail (length 2) → แก้คืน
+    // ลองทำ (Case 6): ใน create_request_screen.dart ลบ `if (_isSubmitting) return;` และเปลี่ยน onPressed เป็น _submit → Fail (length 2) → แก้คืน
     expect(repository.createCalls, hasLength(1));
   });
 

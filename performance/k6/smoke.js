@@ -41,7 +41,7 @@ export default function ({ token }) {
 
   group('GET /requests', () => {
     const response = http.get(`${API}/requests?page=1&pageSize=20`, params);
-    // 👉 ลองทำ (Case 1): เปลี่ยน 200 เป็น 201 แล้วรันใหม่ → ✗ list 200 และ exit code 99 → เปลี่ยนกลับเป็น 200
+    // ลองทำ (Case 1): เปลี่ยน 200 เป็น 201 แล้วรันใหม่ → check 'list 200' Fail และ exit code 99 → เปลี่ยนกลับเป็น 200
     check(response, { 'list 200': (r) => r.status === 200 });
     firstId = response.json('data.0.id');
   });

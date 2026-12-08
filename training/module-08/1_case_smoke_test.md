@@ -23,7 +23,7 @@ alias k6='docker run --rm -i -v "$PWD:/repo" -w /repo -e API_URL=http://host.doc
 
 ## ไฟล์
 
-- `performance/k6/smoke.js` (มีบรรทัด `👉 ลองทำ (Case 1)` เตรียมไว้)
+- `performance/k6/smoke.js` (มีบรรทัด `ลองทำ (Case 1)` เตรียมไว้)
 
 ## รัน
 
@@ -39,7 +39,7 @@ echo $?        # exit code
    ✓ 'rate==1.0' rate=100.00%
    ✓ login 200   ✓ list 200   ✓ detail 200   ✓ create 201   ✓ summary 200
    ```
-2. เปิด `smoke.js` ที่บรรทัด `👉 ลองทำ (Case 1)` แก้ `r.status === 200` ของ `'list 200'` เป็น `=== 201` แล้วรันอีกครั้ง → **Fail**, exit code `99`
+2. เปิด `smoke.js` ที่บรรทัด `ลองทำ (Case 1)` แก้ `r.status === 200` ของ `'list 200'` เป็น `=== 201` แล้วรันอีกครั้ง → **Fail**, exit code `99`
    ```text
    ✗ 'rate==1.0' rate=80.00%
    ✗ list 200

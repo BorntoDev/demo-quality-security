@@ -4,7 +4,7 @@
 
 **ไฟล์:**
 - `training/module-04/examples/src/01-review-sla/before.ts` — Long Method, Magic Number (`172800000`), `if` ซ้อน 4 ชั้น, ชื่อ `a`/`b`/`t`/`d`
-- `training/module-04/examples/src/01-review-sla/after.ts` — Named Constant, Guard Clause, ฟังก์ชันเล็ก (มี comment `👉 ลองทำ (Case 1)`)
+- `training/module-04/examples/src/01-review-sla/after.ts` — Named Constant, Guard Clause, ฟังก์ชันเล็ก (มี comment `ลองทำ (Case 1)`)
 - `training/module-04/examples/src/01-review-sla/review-sla.test.ts` — `describe.each([before, after])` รัน test เดียวกันกับทั้งสองเวอร์ชัน
 
 **รัน:**
@@ -18,7 +18,7 @@ npm test
 
 1. `npm test` → **Pass**: `Tests  40 passed (40)` (3 ตัวอย่าง × 2 เวอร์ชัน)
 2. เปิด `before.ts` นับ Smell ก่อน แล้วเปิด `after.ts` เทียบ — สังเกตว่า Test ไม่ได้เรียกฟังก์ชันภายในอย่าง `pendingSlaOf()` เลย
-3. ใน `after.ts` ตรง comment `👉 ลองทำ (Case 1)` เปลี่ยน `if (waitedHours >= REVIEW_SLA_HOURS) {` เป็น `>` แล้ว `npm test` → **Fail**:
+3. ใน `after.ts` ตรง comment `ลองทำ (Case 1)` เปลี่ยน `if (waitedHours >= REVIEW_SLA_HOURS) {` เป็น `>` แล้ว `npm test` → **Fail**:
    ```text
    × classifies pending requests at the SLA boundaries (40 h = due soon, 48 h = overdue)
    AssertionError: expected { onTrack: 1, dueSoon: 3, …(5) } to match object { onTrack: 1, dueSoon: 2, overdue: 2 }

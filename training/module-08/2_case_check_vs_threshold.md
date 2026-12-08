@@ -4,7 +4,7 @@
 
 ## ไฟล์
 
-- `training/module-08/starter/list-requests.js` — มี TODO 1–3 และ `👉 ลองทำ (Case 2)`
+- `training/module-08/starter/list-requests.js` — มี TODO 1–3 และ `ลองทำ (Case 2)`
 - เฉลย: `training/module-08/solution/list-requests.js`
 
 ## รัน
@@ -28,7 +28,7 @@ k6 run -e VUS=5 -e HOLD=20s training/module-08/solution/list-requests.js   # เ
    ✓ 'rate<0.01' rate=0.00%
    ✓ status is 200   ✓ body has data[]
    ```
-4. แก้ `'p(95)<500'` เป็น `'p(95)<1'` (บรรทัด `👉 ลองทำ (Case 2)`) แล้วรัน → **Fail**, exit code `99`
+4. แก้ `'p(95)<500'` เป็น `'p(95)<1'` (บรรทัด `ลองทำ (Case 2)`) แล้วรัน → **Fail**, exit code `99`
    ```text
    ✗ 'p(95)<1' p(95)=45.27ms
    level=error msg="thresholds on metrics 'http_req_duration' have been crossed"

@@ -1,5 +1,5 @@
 // CASE 8 — Flutter integration_test: Login ผ่าน API จริง แล้วตรวจว่าเห็น Dashboard
-// ⚠️ Assertion ด้านล่างเป็น False Positive โดยตั้งใจ — ขั้นตอนแก้: training/module-03/8_case_e2e_flutter_integration_test.md
+// หมายเหตุ: Assertion ด้านล่างเป็น False Positive โดยตั้งใจ — ขั้นตอนแก้: training/module-03/8_case_e2e_flutter_integration_test.md
 //
 // Integration test skeleton (Module 3) — runs the real app against the real API.
 //
@@ -42,7 +42,7 @@ void main() {
     await tester.tap(find.text('Log in'));
     await tester.pumpAndSettle();
 
-    // 👉 ลองทำ (Case 8): รันด้วย --dart-define=E2E_PASSWORD=wrong → ยัง Pass! เพราะหน้า Login ก็มีหัวข้อ 'Welcome back'
+    // ลองทำ (Case 8): รันด้วย --dart-define=E2E_PASSWORD=wrong → ยัง Pass! เพราะหน้า Login ก็มีหัวข้อ 'Welcome back'
     //    → เปลี่ยนเป็น Assertion ที่เจาะจง (ดูเฉลยใน Case 8) → Password ผิด = Fail, Password ถูก = Pass
     expect(find.textContaining('Welcome back'), findsOneWidget);
   });

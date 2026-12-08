@@ -5,7 +5,7 @@
 
 **ไฟล์**
 
-- `apps/api/src/common/middleware/request-logger.middleware.ts` — บรรทัดที่ Semgrep แจ้ง (มีคอมเมนต์ `CASE 1` / `👉 ลองทำ (Case 1)`)
+- `apps/api/src/common/middleware/request-logger.middleware.ts` — บรรทัดที่ Semgrep แจ้ง (มีคอมเมนต์ `CASE 1` / `ลองทำ (Case 1)`)
 - `training/module-07/security/semgrep/rms-rules.yml` — 5 กฎของ RMS (+ ตัวอย่างโค้ดที่ไม่ปลอดภัย `rms-rules.ts`, `rms-rules.tsx` ใช้ทดสอบกฎเท่านั้น)
 
 **รัน** (จาก Root ของ Repository, ต้องมี Docker)
@@ -29,7 +29,7 @@ Report: `training/module-07/security-reports/local/semgrep.json`, `gl-sast-repor
 
 2. เปิดไฟล์ middleware ที่บรรทัด 28 — Rule สงสัยว่า Key ใน `[...]` มาจากผู้ใช้ แต่ `REQUEST_ID_HEADER` คือค่าคงที่ `'x-request-id'`
    → **False Positive** (Semgrep ให้ Confidence LOW เองด้วย)
-3. แทนบรรทัด `👉 ลองทำ (Case 1)` ด้วยเหตุผล + `// nosemgrep: <rule-id>` (ระบุ Rule ID เสมอ — `nosemgrep` เปล่า ๆ จะปิดทุก Rule ในบรรทัดนั้น)
+3. แทนบรรทัด `ลองทำ (Case 1)` ด้วยเหตุผล + `// nosemgrep: <rule-id>` (ระบุ Rule ID เสมอ — `nosemgrep` เปล่า ๆ จะปิดทุก Rule ในบรรทัดนั้น)
 4. รันใหม่ → **Pass** (exit 0): ` • Findings: 0 (0 blocking)`
 5. (ลองต่อ) ดูว่ากฎของ RMS จับโค้ดที่ไม่ปลอดภัยได้: สแกนไฟล์ตัวอย่างของกฎ → `Findings: 7 (7 blocking)` เช่น
    `rms-prisma-raw-query-with-interpolation` ที่ `$queryRawUnsafe(\`… ${search} …\`)` และ `rms-jwt-secret-hardcoded`

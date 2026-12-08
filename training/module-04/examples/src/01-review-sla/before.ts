@@ -1,5 +1,5 @@
 // CASE 1 — Refactoring with Confidence (training/module-04/1_case_refactoring_with_tests.md)
-// 👉 ลองทำ (Case 1): นับ Smell ในไฟล์นี้ก่อนเปิด after.ts — Magic Number, ชื่อตัวแปร, if ซ้อน
+// ลองทำ (Case 1): นับ Smell ในไฟล์นี้ก่อนเปิด after.ts — Magic Number, ชื่อตัวแปร, if ซ้อน
 // BEFORE — works and passes every test, but is hard to read and risky to change.
 // Smells: Long Method, Magic Numbers, Deeply Nested Conditions, Unclear Naming, High Complexity
 import type { SlaReport, SlaRequest } from './types';

@@ -5,7 +5,7 @@
 
 **ไฟล์**
 
-- `training/module-07/security/zap/baseline-rules.tsv` — Policy ของ RMS (มีคอมเมนต์ `CASE 2` / `👉 ลองทำ (Case 2)` เหนือ Rule 10038)
+- `training/module-07/security/zap/baseline-rules.tsv` — Policy ของ RMS (มีคอมเมนต์ `CASE 2` / `ลองทำ (Case 2)` เหนือ Rule 10038)
 - `apps/web/next.config.ts` — Security Headers ของ Web (ยังไม่มี Content-Security-Policy)
 
 **รัน** — เริ่มระบบตาม README หลักก่อน (`docker compose up -d --build` + seed) แล้ว:

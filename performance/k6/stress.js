@@ -32,7 +32,7 @@ import {
 } from './lib/config.js';
 import * as rms from './lib/rms.js';
 
-// 👉 ลองทำ (Case 4): ปรับขั้นด้วย -e START_RATE / STEP_RATE / STEPS / STEP_DURATION แล้วหา load_level แรกที่ขึ้น ✗
+// ลองทำ (Case 4): ปรับขั้นด้วย -e START_RATE / STEP_RATE / STEPS / STEP_DURATION แล้วหา load_level แรกที่ threshold Fail
 const START_RATE = envNumber('START_RATE', 20);
 const STEP_RATE = envNumber('STEP_RATE', 20);
 const STEPS = envNumber('STEPS', 6);

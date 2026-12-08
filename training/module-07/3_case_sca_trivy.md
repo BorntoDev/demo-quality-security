@@ -5,7 +5,7 @@ Prisma พัง — Job `sca:trivy` ใน Pipeline (Case 5) ใช้คำส
 
 **ไฟล์**
 
-- `apps/api/package.json`, `apps/api/package-lock.json` — ที่แก้ (JSON ใส่คอมเมนต์ไม่ได้ จึงไม่มี `👉` ในไฟล์นี้)
+- `apps/api/package.json`, `apps/api/package-lock.json` — ที่แก้ (JSON ใส่คอมเมนต์ไม่ได้ จึงไม่มีคอมเมนต์ `ลองทำ` ในไฟล์นี้)
 - `training/module-07/security/trivy/trivyignore.example.yaml` — ตัวอย่าง Risk Acceptance ที่มีวันหมดอายุ (มีคอมเมนต์ `CASE 3`)
 
 **รัน**

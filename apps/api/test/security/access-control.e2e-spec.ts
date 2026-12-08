@@ -81,7 +81,7 @@ describe('Security regression: access control', () => {
       const hidden = await request(t.server)
         .get(`/api/requests/${victims.id}`)
         .set(bearer(otherUser))
-        // 👉 ลองทำ (Case 4): เปลี่ยนเป็น .expect(403) แล้วรัน → Fail: API ตอบ 404 (ตรวจจาก source ก่อนเขียน test)
+        // ลองทำ (Case 4): เปลี่ยนเป็น .expect(403) แล้วรัน → Fail: API ตอบ 404 (ตรวจจาก source ก่อนเขียน test)
         .expect(404);
       const missing = await request(t.server)
         .get('/api/requests/2147483647')

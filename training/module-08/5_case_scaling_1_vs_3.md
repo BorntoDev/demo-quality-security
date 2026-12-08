@@ -4,7 +4,7 @@
 
 ## ไฟล์
 
-- `performance/docker-compose.perf.yml` — overlay: `api-lb` (NGINX) + `--scale api=N` (`👉 ลองทำ (Case 5)`)
+- `performance/docker-compose.perf.yml` — overlay: `api-lb` (NGINX) + `--scale api=N` (`ลองทำ (Case 5)`)
 - `performance/nginx/nginx.conf` — round robin, resolve ชื่อ `api` ใหม่ทุก 5 วินาที
 - `performance/bench/` — `stack.sh` (perf stack แยก: compose project `rms-perf`, API :4100, DB :5532), `run.sh`, `summarize.mjs`
 

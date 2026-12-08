@@ -28,7 +28,7 @@ export const options = {
   // Training acceptance criteria (example values for this course) — NOT a production SLA.
   // A failed threshold makes `k6 run` exit with code 99, so CI can fail the job.
   thresholds: {
-    // 👉 ลองทำ (Case 2): เปลี่ยน 'p(95)<500' เป็น 'p(95)<1' → ✗ p(95)<1 และ exit code 99 → เปลี่ยนกลับ
+    // ลองทำ (Case 2): เปลี่ยน 'p(95)<500' เป็น 'p(95)<1' → threshold p(95)<1 Fail และ exit code 99 → เปลี่ยนกลับ
     http_req_duration: ['p(95)<500', 'p(99)<1000'],
     http_req_failed: ['rate<0.01'],
     checks: ['rate>0.99'],

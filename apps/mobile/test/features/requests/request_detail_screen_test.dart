@@ -41,7 +41,7 @@ void main() {
   // 2) Admin ต้องเห็นปุ่มเมื่อ Request เป็น Pending
   testWidgets('Admin sees Approve and Reject buttons when request is pending', (tester) async {
     // Arrange
-    // 👉 ลองทำ (Case 5): เปลี่ยน RequestStatus.pending เป็น RequestStatus.approved → Fail (Found 0 widgets with text "Approve") → คืนค่า
+    // ลองทำ (Case 5): เปลี่ยน RequestStatus.pending เป็น RequestStatus.approved → Fail (Found 0 widgets with text "Approve") → คืนค่า
     await pumpDetail(tester, adminAccount, RequestStatus.pending);
 
     // Assert
@@ -50,7 +50,7 @@ void main() {
   });
 
   // 3) Admin ต้องไม่เห็นปุ่มเมื่อ Request ถูกดำเนินการแล้ว
-  // 👉 ลองทำ (Case 5): ลบ `&& request.status == RequestStatus.pending` ใน canReview (request_rules.dart) → 2 Tests นี้ Fail → ใส่คืน
+  // ลองทำ (Case 5): ลบ `&& request.status == RequestStatus.pending` ใน canReview (request_rules.dart) → 2 Tests นี้ Fail → ใส่คืน
   for (final status in [RequestStatus.approved, RequestStatus.rejected]) {
     testWidgets('Admin does not see Approve and Reject buttons when status is ${status.label}', (
       tester,

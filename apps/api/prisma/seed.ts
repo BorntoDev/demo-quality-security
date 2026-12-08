@@ -5,7 +5,7 @@
  *   npm run db:reset    — drop everything, re-apply migrations, then seed
  *
  * Demo accounts share the password from SEED_DEMO_PASSWORD (.env).
- * ⚠️  LOCAL DEVELOPMENT ONLY — never run this against a real environment.
+ * WARNING: LOCAL DEVELOPMENT ONLY — never run this against a real environment.
  */
 import bcrypt from 'bcryptjs';
 import type { RequestStatus, Role } from '../src/generated/prisma/enums.js';
@@ -179,7 +179,7 @@ async function main(): Promise<void> {
     }
 
     const totalRequests = await prisma.request.count();
-    console.log('✔ Seed completed (local development only)');
+    console.log('Seed completed (local development only)');
     console.table(
       DEMO_USERS.map((user) => ({
         email: user.email,
@@ -194,6 +194,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  console.error('✖ Seed failed:', error instanceof Error ? error.message : error);
+  console.error('Seed failed:', error instanceof Error ? error.message : error);
   process.exitCode = 1;
 });

@@ -42,7 +42,7 @@ void main() {
     await tapSubmit(tester);
 
     // Assert
-    // 👉 ลองทำ (Case 4): แก้ข้อความเป็น 'Title is required!' → Fail (Expected: exactly one matching candidate / Actual: _TextWidgetFinder:<Found 0 widgets ...>) → คืนค่า → Pass
+    // ลองทำ (Case 4): แก้ข้อความเป็น 'Title is required!' → Fail (Expected: exactly one matching candidate / Actual: _TextWidgetFinder:<Found 0 widgets ...>) → คืนค่า → Pass
     expect(find.text('Title is required'), findsOneWidget);
     expect(find.text('Description is required'), findsNothing);
   });
@@ -72,7 +72,7 @@ void main() {
     await tapSubmit(tester);
 
     // Assert
-    // 👉 ลองทำ (Case 4): ลบ .trim() ใน validateTitle (lib/features/requests/domain/request_rules.dart) → Test นี้ Fail → ใส่คืน → Pass
+    // ลองทำ (Case 4): ลบ .trim() ใน validateTitle (lib/features/requests/domain/request_rules.dart) → Test นี้ Fail → ใส่คืน → Pass
     expect(find.text('Title is required'), findsOneWidget);
     expect(repository.createCalls, isEmpty);
   });

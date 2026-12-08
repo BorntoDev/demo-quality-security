@@ -9,7 +9,7 @@ abstract final class RequestLimits {
 }
 
 abstract final class ValidationMessages {
-  // 👉 ลองทำ (Case 4): แก้เป็น 'Title is needed' → create_request_screen_validation_test.dart Fail → แก้คืน
+  // ลองทำ (Case 4): แก้เป็น 'Title is needed' → create_request_screen_validation_test.dart Fail → แก้คืน
   static const titleRequired = 'Title is required';
   static const titleTooLong = 'Title must be at most ${RequestLimits.titleMaxLength} characters';
   static const descriptionRequired = 'Description is required';
@@ -24,7 +24,7 @@ abstract final class ValidationMessages {
 // Whitespace-only input counts as empty.
 
 String? validateTitle(String? value) {
-  // 👉 ลองทำ (Case 4): ลบ .trim() → Test whitespace-only Fail → ใส่คืน
+  // ลองทำ (Case 4): ลบ .trim() → Test whitespace-only Fail → ใส่คืน
   final title = value?.trim() ?? '';
   if (title.isEmpty) return ValidationMessages.titleRequired;
   if (title.length > RequestLimits.titleMaxLength) return ValidationMessages.titleTooLong;
@@ -51,6 +51,6 @@ String? validateRejectionReason(String? value) {
 
 /// Approve / Reject is shown only to admins for pending requests.
 /// UX only — the API enforces the same rule.
-// 👉 ลองทำ (Case 5): ลบ `&& request.status == RequestStatus.pending` → request_detail_screen_test.dart Fail → ใส่คืน
+// ลองทำ (Case 5): ลบ `&& request.status == RequestStatus.pending` → request_detail_screen_test.dart Fail → ใส่คืน
 bool canReview(AppUser user, RequestItem request) =>
     user.isAdmin && request.status == RequestStatus.pending;

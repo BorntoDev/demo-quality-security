@@ -4,7 +4,7 @@
 
 ## ไฟล์
 
-- `performance/k6/load.js` — `👉 ลองทำ (Case 3)` ที่ `VUS` และ `p95` (ไม่ต้องแก้ไฟล์ ใช้ `-e`)
+- `performance/k6/load.js` — `ลองทำ (Case 3)` ที่ `VUS` และ `p95` (ไม่ต้องแก้ไฟล์ ใช้ `-e`)
 - `performance/k6/lib/rms.js` — 4 API calls + checks · `performance/k6/lib/config.js` — ค่า Env ทั้งหมด
 
 ## รัน

@@ -3,7 +3,7 @@
 **ทดสอบ / ทำอะไร:** Review MR RMS-142 ตาม Requirement และ Checklist แล้วเขียน Comment ที่มีป้าย — จากนั้นทดลอง "แก้แค่ที่เครื่องมือบอก" เพื่อดูว่า Quality Gate เขียวได้ทั้งที่ MR ยังไม่พร้อม Merge
 
 **ไฟล์:**
-- `training/module-04/workshop/review-RMS-142.md` — แบบฟอร์ม Review (มี comment `👉 ลองทำ (Case 5)` ทุกหมวด)
+- `training/module-04/workshop/review-RMS-142.md` — แบบฟอร์ม Review (มี comment `ลองทำ (Case 5)` ทุกหมวด)
 - `training/module-04/workshop/requirement.md`, `workshop/mr-description.md`
 - โค้ดของ MR: `apps/api/src/requests/requests.controller.ts`, `requests.service.ts`, `requests.repository.ts` (branch `workshop/m04-overdue-requests` จาก Case 4)
 - `training/module-04/code-review-checklist.md`, `training/module-04/review-comments.md`

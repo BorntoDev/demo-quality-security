@@ -39,7 +39,7 @@ test.each(['PENDING', 'APPROVED', 'REJECTED'] as const)(
 // 2) Admin ต้องเห็นปุ่มเมื่อ Request เป็น Pending
 test('Admin sees Approve and Reject buttons when request is pending', async () => {
   // Arrange
-  // 👉 ลองทำ (Case 2): เปลี่ยน 'PENDING' เป็น 'APPROVED' → Fail (Unable to find an accessible element with the role "button" and name "Approve") → คืนค่า
+  // ลองทำ (Case 2): เปลี่ยน 'PENDING' เป็น 'APPROVED' → Fail (Unable to find an accessible element with the role "button" and name "Approve") → คืนค่า
   await renderDetail(adminAccount, 'PENDING');
 
   // Assert
@@ -48,7 +48,7 @@ test('Admin sees Approve and Reject buttons when request is pending', async () =
 });
 
 // 3) Admin ต้องไม่เห็นปุ่มเมื่อ Request ถูกดำเนินการแล้ว
-// 👉 ลองทำ (Case 2): ลบ `&& request.status === 'PENDING'` ใน ../permissions.ts → 2 Tests นี้ Fail → ใส่คืน → Pass
+// ลองทำ (Case 2): ลบ `&& request.status === 'PENDING'` ใน ../permissions.ts → 2 Tests นี้ Fail → ใส่คืน → Pass
 test.each(['APPROVED', 'REJECTED'] as const)(
   'Admin does not see Approve and Reject buttons when status is %s',
   async (status) => {

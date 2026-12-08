@@ -12,7 +12,7 @@
 
 **Hands-on Cases ของผู้เรียน** (ทำเองได้หลังเลิกเรียน — แต่ละไฟล์มี ทดสอบ / ไฟล์ / รัน / ลองทำ / ผลที่ควรเห็น / เฉลย):
 
-| Case | ใช้ใน Section | ไฟล์ที่ผู้เรียนแก้ (มีคอมเมนต์ `👉 ลองทำ`) |
+| Case | ใช้ใน Section | ไฟล์ที่ผู้เรียนแก้ (มีคอมเมนต์ `ลองทำ`) |
 |---|---|---|
 | [`1_case_sast_semgrep.md`](1_case_sast_semgrep.md) | 7.2 | `apps/api/src/common/middleware/request-logger.middleware.ts` |
 | [`2_case_dast_zap_baseline.md`](2_case_dast_zap_baseline.md) | 7.2 | `security/zap/baseline-rules.tsv` |

@@ -3,7 +3,7 @@
 **ทดสอบ / ทำอะไร:** เริ่มจาก **Fail** — Regression test ตาม Requirement (ที่ Reviewer ขอใน Case 5) Fail 6 ข้อบน MR → แก้โค้ด → **Pass** ทั้ง Test, Lint และ SonarQube Quality Gate แล้วตัดสินว่าพร้อม Merge หรือยัง
 
 **ไฟล์:**
-- `apps/api/test/overdue-requests.e2e-spec.ts` — e2e test ของ RMS-142 (มาจาก `workshop/overdue-requests.tests.patch`, มี comment `👉 ลองทำ (Case 6)` บอกว่าแต่ละ test จับอะไรและควรแก้ที่ไหน — **ไม่ต้องแก้ไฟล์นี้**)
+- `apps/api/test/overdue-requests.e2e-spec.ts` — e2e test ของ RMS-142 (มาจาก `workshop/overdue-requests.tests.patch`, มี comment `ลองทำ (Case 6)` บอกว่าแต่ละ test จับอะไรและควรแก้ที่ไหน — **ไม่ต้องแก้ไฟล์นี้**)
 - ไฟล์ที่ต้องแก้: `apps/api/src/requests/requests.controller.ts`, `requests.service.ts`, `requests.repository.ts` (+ DTO ใหม่ใน `dto/`)
 - เฉลย: `training/module-04/workshop/overdue-requests.solution.patch`
 
@@ -32,7 +32,7 @@ npm run test:cov && npm run lint:report   # แล้ว Scan version 1.1.0 ต�
    Tests  6 failed | 4 passed (10)
    ```
    (ถ้า database มี perf seed ข้อสุดท้ายจะ Fail ด้วย `expected 7409 to be less than or equal to 50`)
-3. แก้ทีละ test ตาม comment `👉 ลองทำ (Case 6)` ในไฟล์ e2e — รัน `npm run test:e2e` ซ้ำหลังแก้แต่ละเรื่อง
+3. แก้ทีละ test ตาม comment `ลองทำ (Case 6)` ในไฟล์ e2e — รัน `npm run test:e2e` ซ้ำหลังแก้แต่ละเรื่อง
    - 403 → `@Roles(Role.ADMIN)` ที่ controller + ตรวจ role ใน service
    - 400 → DTO `days` (`@Type(() => Number) @IsInt() @Min(1) @Max(30)`, default 3) และใช้ `@Query() query: …Dto`
    - เฉพาะ PENDING / เก่าก่อน / ≤ 50 → query ใน repository: `where status = PENDING AND createdAt <= cutoff`, `orderBy createdAt asc`, `take 50`

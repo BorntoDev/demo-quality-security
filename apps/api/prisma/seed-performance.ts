@@ -7,7 +7,7 @@
  * - Creates users perf-user-001@example.com … (password = SEED_DEMO_PASSWORD)
  * - Re-running replaces the previous performance data (demo accounts are untouched)
  * - Uses a fixed random seed, so every run produces the same dataset
- * ⚠️  LOCAL DEVELOPMENT ONLY.
+ * WARNING: LOCAL DEVELOPMENT ONLY.
  */
 import bcrypt from 'bcryptjs';
 import { parseArgs } from 'node:util';
@@ -123,7 +123,7 @@ async function main(): Promise<void> {
 
     const seconds = ((Date.now() - startedAt) / 1000).toFixed(1);
     console.log(
-      `\n✔ Performance data ready: ${options.users} users, ${options.requests} requests (${seconds}s)`,
+      `\nPerformance data ready: ${options.users} users, ${options.requests} requests (${seconds}s)`,
     );
     console.log(`  Login as ${PERF_EMAIL_PREFIX}001@example.com with SEED_DEMO_PASSWORD`);
   } finally {
@@ -132,6 +132,6 @@ async function main(): Promise<void> {
 }
 
 main().catch((error: unknown) => {
-  console.error('\n✖ Performance seed failed:', error instanceof Error ? error.message : error);
+  console.error('\nPerformance seed failed:', error instanceof Error ? error.message : error);
   process.exitCode = 1;
 });

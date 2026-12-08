@@ -13,7 +13,7 @@ services:
   api:
     ports: !reset []
 
-  # 👉 ลองทำ (Case 5): --scale api=3 → nginx กระจาย Request ไป 3 replicas (ดู Header X-Upstream)
+  # ลองทำ (Case 5): --scale api=3 → nginx กระจาย Request ไป 3 replicas (ดู Header X-Upstream)
   api-lb:
     image: nginx:1.29-alpine
     volumes:

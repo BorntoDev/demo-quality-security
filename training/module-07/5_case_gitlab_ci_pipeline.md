@@ -7,7 +7,7 @@ Fail แล้วแก้จนผ่าน — รวม Case 1–4 ไว้�
 
 **ไฟล์**
 
-- `training/module-07/pipelines/gitlab-ci.starter.yml` — จุดเริ่ม (มี `CASE 5` และ `👉 ลองทำ (Case 5, ขั้นที่ N)` ตรงที่ต้องเพิ่ม)
+- `training/module-07/pipelines/gitlab-ci.starter.yml` — จุดเริ่ม (มี `CASE 5` และ `ลองทำ (Case 5, ขั้นที่ N)` ตรงที่ต้องเพิ่ม)
 - `training/module-07/pipelines/gitlab-ci.reference.yml` — เฉลยทั้งไฟล์
 - `training/module-07/workshop/patches/*.patch` — MR ที่ทำให้ Fail และ Patch แก้
 
@@ -27,7 +27,7 @@ training/module-07/scripts/run-local-pipeline.sh          # ทุก Job ขอ
 
 ## ลองทำ (ขั้นที่ 1–8)
 
-1. **เพิ่ม / ปรับ CI Job** — ทำตาม `👉 ขั้นที่ 1` ใน `.gitlab-ci.yml`: ให้ `api:unit` มี `coverage:` Regex (`Lines : xx%`),
+1. **เพิ่ม / ปรับ CI Job** — ทำตาม `ลองทำ (Case 5, ขั้นที่ 1)` ใน `.gitlab-ci.yml`: ให้ `api:unit` มี `coverage:` Regex (`Lines : xx%`),
    `artifacts:reports:junit` และ `coverage_report` (Cobertura) แล้วเพิ่ม `web:test` (`npm run test:cov` ใน `apps/web`)
 2. **รัน Lint และ Test ผ่าน GitLab CI** — Push แล้วเปิด Build → Pipelines: Stage `lint` / `test`, แท็บ **Tests**, Coverage ของ Job
 3. **Integrate SonarQube** — เพิ่ม `sonarqube` (`sonar-scanner -Dsonar.qualitygate.wait=true`) และตั้ง CI/CD Variables

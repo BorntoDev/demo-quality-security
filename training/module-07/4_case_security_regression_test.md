@@ -6,8 +6,8 @@
 
 **ไฟล์**
 
-- `apps/api/src/requests/requests.service.ts` — `findVisibleRequest()` (มีคอมเมนต์ `CASE 4` / `👉 ลองทำ (Case 4)`)
-- `apps/api/test/security/access-control.e2e-spec.ts` — `[SEC-AUTHZ-02]` (มี `👉 ลองทำ (Case 4)` ที่ `.expect(404)`)
+- `apps/api/src/requests/requests.service.ts` — `findVisibleRequest()` (มีคอมเมนต์ `CASE 4` / `ลองทำ (Case 4)`)
+- `apps/api/test/security/access-control.e2e-spec.ts` — `[SEC-AUTHZ-02]` (มี `ลองทำ (Case 4)` ที่ `.expect(404)`)
 - `apps/api/test/security/README.md` — รายการ ID ทั้งหมด (SEC-AUTHN / AUTHZ / WF / INPUT / INFO) และวิธีเพิ่ม Test ใหม่
 
 **รัน** — ใช้ PostgreSQL ชั่วคราวบน Docker (Private Network) **ไม่แตะฐานข้อมูลของห้องเรียน**:
@@ -31,7 +31,7 @@ TESTS=test/security training/module-07/scripts/run-security-regression.sh  # เ
 ## ลองทำ
 
 1. รัน `TESTS=test/security …/run-security-regression.sh` → **Pass**: `Tests  33 passed (33)`, `==> exit code 0`
-2. ใน `requests.service.ts` ทำตาม `👉 ลองทำ (Case 4)`: ลบ `|| !canViewRequest(actor, request)` (เหลือ `if (!request) {`)
+2. ใน `requests.service.ts` ทำตาม `ลองทำ (Case 4)`: ลบ `|| !canViewRequest(actor, request)` (เหลือ `if (!request) {`)
 3. รันใหม่ → **Fail** (exit 1):
 
    ```text
@@ -43,7 +43,7 @@ TESTS=test/security training/module-07/scripts/run-security-regression.sh  # เ
    บน `training/m07` Unit Test (`npm test`, 7 Tests) ไม่จับกรณีนี้ — Unit Test ของ `canViewRequest()` ยังผ่าน เพราะฟังก์ชันไม่ได้เปลี่ยน แค่ไม่ถูกเรียก
    (บน branch รวม `training/modules-4-7-8` Module 4 เพิ่ม `requests.service.visibility.spec.ts` ซึ่งจับได้ด้วย: Unit `1 failed | 9 passed`)
 4. คืนค่า (`git checkout -- apps/api/src/requests/requests.service.ts`) → รันใหม่ → **Pass**
-5. ลองสมมติ Status ผิด: ใน `access-control.e2e-spec.ts` เปลี่ยน `.expect(404)` ตาม `👉` เป็น `.expect(403)` → รัน → **Fail**:
+5. ลองสมมติ Status ผิด: ใน `access-control.e2e-spec.ts` เปลี่ยน `.expect(404)` ตามคอมเมนต์ `ลองทำ` เป็น `.expect(403)` → รัน → **Fail**:
    `Error: expected 403 "Forbidden", got 404 "Not Found"` — RMS ตั้งใจตอบ 404 เพื่อไม่บอกว่า ID นั้นมีอยู่จริง → คืนค่า
 6. (ลองต่อ) Patch แบบ MR จริง: `git apply training/module-07/workshop/patches/mr-a-request-detail-shortcut.patch`
    (`getById()` ข้าม `findVisibleRequest()` — บน `training/m07` Lint, Typecheck, Unit Test ยังผ่าน) → `SEC-AUTHZ-02` Fail แบบเดียวกัน → `git apply -R …`

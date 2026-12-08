@@ -7,7 +7,7 @@
 | **โค้ดที่ถูกทดสอบ** | `create-request-form.tsx` (UI) · `apps/web/src/features/requests/validation.ts` (กฎ + ข้อความ Error) |
 | **รัน** | `cd apps/web && npx vitest run create-request-form.validation` |
 
-> ครั้งแรกต้องติดตั้งก่อน: `cd apps/web && npm ci` (Node 24+) — บรรทัดที่ให้แก้มีคอมเมนต์ `// 👉 ลองทำ (Case 1)` กำกับไว้แล้ว
+> ครั้งแรกต้องติดตั้งก่อน: `cd apps/web && npm ci` (Node 24+) — บรรทัดที่ให้แก้มีคอมเมนต์ `// ลองทำ (Case 1)` กำกับไว้แล้ว
 
 ## ลองทำ
 
