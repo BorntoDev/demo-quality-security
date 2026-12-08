@@ -7,7 +7,7 @@
 - `training/module-04/workshop/mr-description.md` — คำอธิบาย MR ที่ผู้เขียนกรอกตาม `.gitlab/merge_request_templates/Default.md`
 - `training/module-04/workshop/start-workshop.sh` + `overdue-requests.starter.patch` — สร้าง branch `workshop/m04-overdue-requests` (+26 บรรทัดใน `apps/api/src/requests/`)
 
-**ต้องมีก่อน:** Node 24 + `npm ci` ใน `apps/api` · working tree สะอาด อยู่บน branch ที่ clone มา (มี `training/module-04/`) · (ถ้าจะ Scan) SonarQube + token + `projectKey` ของตัวเอง ตาม Case 2
+**ต้องมีก่อน:** Node 24 + `npm ci` ใน `apps/api` · working tree สะอาด อยู่บน branch ของตัวเอง · (ถ้าจะ Scan) SonarQube + token + `projectKey` ของตัวเอง ตาม Case 2
 
 **รัน:**
 ```bash
@@ -29,7 +29,7 @@ docker run … (เหมือนข้อ 1) -Dsonar.projectKey=rms-m04-<ช�
 
 ## ลองทำ
 
-1. Baseline บน branch ที่ clone มา: `npm run lint` → **Pass** (ไม่มี error), SonarQube Summary → Quality Gate **Passed** (แท็บ Overall Code: Coverage 25.3% บน training branch, 2 issues `S8786` เดิม)
+1. Baseline บน branch ของตัวเอง: `npm run lint` → **Pass** (ไม่มี error), SonarQube Summary → Quality Gate **Passed** (แท็บ Overall Code: Coverage 27.9%, 2 issues `S8786` เดิม)
 2. `bash training/module-04/workshop/start-workshop.sh` → `[ok] Created workshop/m04-overdue-requests from <branch> (1 commit, nothing pushed)`
 3. เปิด MR
    - **GitLab Free** (ยังไม่ได้ทดสอบบน GitLab จริง): `git push -u origin workshop/m04-overdue-requests` → Create merge request → Template `Default` → วางข้อความจาก `workshop/mr-description.md`
@@ -58,7 +58,7 @@ docker run … (เหมือนข้อ 1) -Dsonar.projectKey=rms-m04-<ช�
 ## เฉลย / คืนค่า
 
 - เครื่องมือเจอ 3 เรื่อง (บรรทัด 55, 56, 60 ของ `requests.service.ts`) — ปัญหาที่เหลือต้องหาด้วยคนใน Case 5
-- ถ้า New Code ว่าง / Gate ผ่านทั้งที่มี Issue: Baseline ถูกวิเคราะห์ *หลัง* สร้าง branch → `git switch <branch ที่ clone มา>`, `git branch -D workshop/m04-overdue-requests`, รัน script ใหม่ หรือใช้ `projectKey` ใหม่แล้วทำตามลำดับ
-- คืนค่าทั้งหมด (หลัง Case 6): `git switch <branch ที่ clone มา>` แล้ว `git branch -D workshop/m04-overdue-requests workshop/m04-overdue-requests-fix workshop/m04-overdue-requests-solution`
+- ถ้า New Code ว่าง / Gate ผ่านทั้งที่มี Issue: Baseline ถูกวิเคราะห์ *หลัง* สร้าง branch → `git switch <branch ของตัวเอง>`, `git branch -D workshop/m04-overdue-requests`, รัน script ใหม่ หรือใช้ `projectKey` ใหม่แล้วทำตามลำดับ
+- คืนค่าทั้งหมด (หลัง Case 6): `git switch <branch ของตัวเอง>` แล้ว `git branch -D workshop/m04-overdue-requests workshop/m04-overdue-requests-fix workshop/m04-overdue-requests-solution`
 
-> Verified ในการเตรียมงาน (cloud sandbox, SonarQube Community Build 26.11): ผลข้อ 1, 2, 4, 5, 6 ตามที่แสดง (fresh clone ของ training/m04) · ขั้นตอน GitLab ยังไม่ได้ทดสอบบน GitLab จริง
+> ขั้นตอน GitLab ยังไม่ได้ทดสอบบน GitLab จริง

@@ -3,7 +3,7 @@
 #
 # Status: NOT VERIFIED ON A REAL GITLAB INSTANCE. The YAML was checked against
 # GitLab's CI JSON schema and with gitlab-ci-local, and every job's commands were
-# run in the same images in a sandbox — see training/module-07/pipelines/README.md.
+# run in the same images locally — see training/module-07/pipelines/README.md.
 #
 # Use: copy to the repository root as .gitlab-ci.yml (in your workshop branch).
 # Targets GitLab Free: no Ultimate-only feature (Security tab, MR security widget,

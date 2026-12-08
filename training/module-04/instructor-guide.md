@@ -1,6 +1,6 @@
 # Module 4 — Instructor Guide (1 ชม. 15 นาที)
 
-> Verified = รันจริงใน cloud sandbox ของการเตรียมงาน (ไม่ใช่เครื่องผู้สอน) · Proposed = เตรียมไว้ ยังไม่ได้รัน · Not verified on GitLab = ไม่มี GitLab instance ตอนเตรียม
+> Verified = ทดสอบแล้วตามขั้นตอนในเอกสาร · Proposed = เตรียมไว้ ยังไม่ได้รัน · Not verified on GitLab = ยังไม่ได้ทดสอบบน GitLab จริง
 
 ## ลำดับการสอน
 
@@ -13,7 +13,7 @@
 
 ## เตรียมก่อนวันสอน
 
-- [ ] Branch ที่มี `training/module-04/` (training branch ไม่ใช่ `main`) อยู่ใน repo ที่ผู้เรียน clone
+- [ ] `main` ของ repo ที่ผู้เรียน clone มี `training/module-04/` แล้ว
 - [ ] ผู้เรียน: `apps/api` → `npm install`; PostgreSQL + `npm run db:seed` (สำหรับ e2e) — ส่งให้ทำก่อนวันเรียน
 - [ ] `examples/`: `npm install && npm test` → 40 passed (ไม่ต้องใช้ database)
 - [ ] SonarQube ตาม [Case 2](2_case_sonarqube_read_issues.md) — image `sonarqube:26.11.0.134175-community` + scanner `sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0` (pull ล่วงหน้า) เปิดล่วงหน้า ≥ 10 นาที (start ~1–2 นาที), RAM ≥ 2 GB ว่าง
@@ -36,7 +36,7 @@
 ## 4.2 SonarQube (15 นาที)
 
 1. **Static Analysis (2 นาที)** — วิเคราะห์ source โดยไม่รันโปรแกรม; ESLint/`tsc`/`flutter analyze` อยู่ใน editor แล้ว SonarQube รวมผล + coverage + duplication + history
-2. **อ่าน Report (5 นาที)** — **Demo** project `request-management-system`: Summary → Overall Code (Security / Reliability / Maintainability, Coverage 25.1%, Duplications 0.0%) → Issues → เปิด `S8786` ใน `apps/web/src/features/auth/validation.ts` → แท็บ *Why is this an issue?*
+2. **อ่าน Report (5 นาที)** — **Demo** project `request-management-system`: Summary → Overall Code (Security / Reliability / Maintainability, Coverage 27.9%, Duplications 0.0%) → Issues → เปิด `S8786` ใน `apps/web/src/features/auth/validation.ts` → แท็บ *Why is this an issue?*
    - คำถามชวนคิด: issue เดียวกันใน `apps/web/src/lib/backend.ts` (regex กับค่า `API_URL` จาก env) เสี่ยงเท่ากันไหม? → การ triage: Fix / Accept / False positive ต้องใช้ context
 3. **Metrics (3 นาที)** — Measures → Coverage (ไฟล์ไหน 0%), Cognitive vs Cyclomatic Complexity (`rms-m04-examples`: SLA before 32 → after 4), Duplications (God Class before 22 บรรทัด)
 4. **Quality Profile vs Quality Gate (2 นาที)** — Profile = กฎที่ใช้ตรวจ (core → 0 issues, extended → 6 issues ในโค้ดเดียวกัน); Gate = เงื่อนไขผ่าน/ไม่ผ่าน (Sonar way: 4 เงื่อนไขบน New Code)
@@ -72,7 +72,7 @@ H = Human Review · A = Automated Analysis (ESLint / `tsc` / SonarQube) · T = T
 | 1 | USER เรียก `/api/requests/overdue` ได้ และเห็นคำร้องของทุกคน (ไม่มี `@Roles(ADMIN)`, Service ไม่รับ `actor`) | Security — Broken Access Control / Information Disclosure | `requests.controller.ts:57`, `requests.service.ts:54` | **Yes** | No | **Yes** e2e USER → 403 | เครื่องมือไม่รู้ว่าข้อมูลนี้ของ ADMIN เท่านั้น (เป็นกฎธุรกิจของ RMS ไม่ใช่ pattern); Community Build ไม่มี taint analysis และนี่ก็ไม่ใช่ injection — คนต้องเทียบกับ AC4 + checklist §7 แล้ว **ล็อกด้วย security regression test** (Module 7) |
 | 2 | REJECTED ถูกนับเป็น overdue (`status != 'APPROVED'`) | Business Logic Bug | `requests.service.ts:60` | **Yes** | บางส่วน — ESLint `eqeqeq` ชี้บรรทัดนี้แต่เรื่อง `!=` ไม่ใช่เรื่องสถานะ | **Yes** unit / e2e "เฉพาะ PENDING" | ถูกต้องทาง syntax ทุกอย่าง — ผิดเพราะไม่ตรง requirement; ต้องอ่าน AC1 หรือมี test ที่เขียนจาก requirement |
 | 3 | `days` ไม่ validate: `abc` → 200 + `[]`, `0`/ลบ → ทุกรายการ, `2.5` → 2, `31` ผ่าน | Missing Error Handling / Input Validation | `requests.controller.ts:58`, `requests.service.ts:56` | **Yes** | บางส่วน — Sonar `S7773` แนะนำ `Number.parseInt` (ไม่เกี่ยวกับ validation) | **Yes** e2e 400 cases | เครื่องมือไม่รู้ช่วงค่าที่ถูกต้อง (1–30) และ "200 + list ว่าง" ไม่ใช่ error ที่ runtime เห็น — test ขอบเขตจับได้แน่นอนที่สุด |
-| 4 | โหลดคำร้องทั้งตาราง (ทุกสถานะ ทุก user + include) แล้ว filter/sort ใน JS, ไม่มี limit | Performance | `requests.repository.ts:56`, `requests.service.ts:57–67` | **Yes** | บางส่วน — ESLint/Sonar ชี้ `limit` ที่ไม่ได้ใช้ (อาการ ไม่ใช่สาเหตุ) | Yes performance test (Module 8) | Unit test ใช้ mock / e2e ใช้ข้อมูล 10 แถวจึงเร็วเสมอ — คนที่รู้ขนาดข้อมูลจริงและ index (`@@index([status, createdAt])`) เห็นได้ทันที; วัดจริง 10,000 แถว: ~7,300 items / 2.8 MB / median 0.17–0.28 s vs 50 items / 18 KB / ~0.02 s |
+| 4 | โหลดคำร้องทั้งตาราง (ทุกสถานะ ทุก user + include) แล้ว filter/sort ใน JS, ไม่มี limit | Performance | `requests.repository.ts:56`, `requests.service.ts:57–67` | **Yes** | บางส่วน — ESLint/Sonar ชี้ `limit` ที่ไม่ได้ใช้ (อาการ ไม่ใช่สาเหตุ) | Yes performance test (Module 8) | Unit test ใช้ mock / e2e ใช้ข้อมูล 10 แถวจึงเร็วเสมอ — คนที่รู้ขนาดข้อมูลจริงและ index (`@@index([status, createdAt])`) เห็นได้ทันที; วัดกับ 10,000 แถว: ~7,300 items / 2.8 MB / median 0.17–0.28 s vs 50 items / 18 KB / ~0.02 s |
 | 5 | ไม่มี Test ของ feature ใหม่ (`// TODO: add unit tests`) | Missing Test Coverage | ทั้ง MR | **Yes** | บางส่วน — Sonar coverage on New Code 0.0% **แต่เงื่อนไขถูกข้าม** (11 lines to cover < 20) | — | Quality Gate ไม่ fail เรื่องนี้ใน MR เล็ก → คนต้องถามหา test (checklist §8); ใน MR ที่ใหญ่กว่า Gate จะจับได้ |
 | 6 | `Date.now()` แทน `Clock` ที่ inject | Design / Testability | `requests.service.ts:61` | **Yes** | No | (เขียน test ยาก) | Pattern ของโปรเจกต์ (Module 2) — เครื่องมือไม่รู้ convention นี้ |
 | 7 | Magic number `86400000`, ชื่อ `d`/`r`/`res`/`all`, `if` ซ้อน, comment ทวนโค้ด | Code Smell | `requests.service.ts:53–66` | **Yes** | No ใน Sonar way core (`S109` magic number ไม่อยู่ใน built-in profile) | No | เรื่องความอ่านง่าย — คนตัดสิน (Suggestion/Nitpick) |
@@ -92,7 +92,7 @@ H = Human Review · A = Automated Analysis (ESLint / `tsc` / SonarQube) · T = T
 ### Reset หลัง Workshop
 
 ```bash
-git switch <branch ที่ clone มา>     # branch ที่มี training/module-04/ (ไม่จำเป็นต้องเป็น main)
+git switch <branch ของตัวเอง>
 git branch -D workshop/m04-overdue-requests workshop/m04-overdue-requests-fix workshop/m04-overdue-requests-solution
 ```
 
@@ -101,7 +101,7 @@ SonarQube: ลบ project ของผู้เรียนที่ **Administr
 ## Known Issues / Prerequisites สำหรับวันสอน
 
 - SonarQube Community Build ใช้ **embedded H2** (มีแถบเตือนสีเหลืองบนทุกหน้า) — พอสำหรับอบรม แต่ upgrade version ไม่ได้; ถ้าต้องการเก็บข้อมูลยาว ใช้ PostgreSQL ตามเอกสาร SonarQube
-- Elasticsearch ใน SonarQube ไม่ยอมเริ่มถ้า disk ว่าง < 10% ของ disk ทั้งหมด (เจอใน sandbox) — ทางแก้ชั่วคราวสำหรับเครื่องอบรม: `-e SONAR_SEARCH_JAVAADDITIONALOPTS="-Dcluster.routing.allocation.disk.threshold_enabled=false"` (ไม่ใช้กับ production)
+- Elasticsearch ใน SonarQube ไม่ยอมเริ่มถ้า disk ว่าง < 10% ของ disk ทั้งหมด — ทางแก้ชั่วคราวสำหรับเครื่องอบรม: `-e SONAR_SEARCH_JAVAADDITIONALOPTS="-Dcluster.routing.allocation.disk.threshold_enabled=false"` (ไม่ใช้กับ production)
 - Linux: `vm.max_map_count` ต้อง ≥ 262144
 - Screenshot ในเอกสารสอนมาจาก SonarQube Community Build **26.11** — version อื่นหน้าตาอาจต่าง (ชื่อ Profile, MQR mode, "Security Hotspots — Deprecated")
 - ลำดับสำคัญ: baseline analysis **ก่อน** สร้าง branch ของ workshop (New Code ใช้วันที่ใน git blame)

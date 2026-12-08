@@ -35,15 +35,15 @@
 **เครื่องผู้สอน / ห้องเรียน**
 
 - [ ] `docker compose up -d --build` + seed (README หลัก) — web :3000, api :4000 สำหรับ DAST และ demo
-- [ ] Pre-pull images (ขนาดจริงใน sandbox): `node:24-alpine` (244 MB), `postgres:18-alpine` (434 MB), `semgrep/semgrep:1.187.0` (1.6 GB),
+- [ ] Pre-pull images (ขนาดโดยประมาณ): `node:24-alpine` (244 MB), `postgres:18-alpine` (434 MB), `semgrep/semgrep:1.187.0` (1.6 GB),
       `aquasec/trivy:0.77.0` (276 MB) + Trivy DB (~1.8 GB หลังแตกไฟล์ ใน `~/.cache/trivy`), `zaproxy/zap-stable:2.17.1` (3.5 GB),
       `sonarsource/sonar-scanner-cli:12.5` (1.4 GB)
 - [ ] Network ที่ต้องเปิด: registry.npmjs.org, semgrep.dev (`p/default` — ไม่มีให้ใช้ `OFFLINE=1`), mirror.gcr.io (Trivy DB),
       fonts.googleapis.com (`next build` ใช้ `next/font/google` — **build ไม่ผ่านถ้า offline**), Docker Hub
 - [ ] SonarQube จาก Module 4 รันอยู่ และมี analysis token สำหรับผู้เรียน
 - [ ] รัน `training/module-07/scripts/run-local-pipeline.sh` หนึ่งรอบ — ผลที่คาด: ทุก job ผ่าน ยกเว้น `sast:semgrep` และ `sca:trivy` (finding จริง)
-- [ ] ตรวจว่า finding ยังเหมือนเดิม: scanner DB อัปเดตตลอด — ถ้า `effect` CVE หายไป (เช่น Prisma ออก version ใหม่) ให้เล่าจากผลใน
-      `security-reports/` (วันที่ 2026-12-03) และใช้ MR scenario A เป็นตัวหลักของขั้นที่ 5 (Case 5)
+- [ ] ตรวจว่า finding ยังเหมือนเดิม: scanner DB อัปเดตตลอด — ถ้า `effect` CVE หายไป (เช่น Prisma ออก version ใหม่) ให้เล่าจากผลที่เก็บไว้ใน
+      `security-reports/` และใช้ MR scenario A เป็นตัวหลักของขั้นที่ 5 (Case 5)
 
 ## 7.1 DevSecOps Fundamentals (10 นาที)
 
@@ -115,7 +115,7 @@ open training/module-07/security-reports/dast/zap-web.html
 | Base app ทำให้ SAST / SCA fail | ตั้งใจเก็บไว้เป็นโจทย์ Workshop — fix อยู่ใน `workshop/patches/fix-*.patch` (เสนอให้ merge เข้า main หลังจบคอร์ส) |
 | Finding เปลี่ยนตามเวลา | Semgrep registry และ Trivy DB อัปเดตตลอด — pin version ของ image แล้ว แต่ rules / DB ไม่ pin |
 | Community Build | ไม่มี branch / MR analysis: analysis ของ MR ทับผลของ project หลัก — ใช้ project แยกต่อผู้เรียน หรือรัน sonar เฉพาะ default branch |
-| Race test | `[SEC-WF-01]` แบบ concurrent จับ guard ที่หายไปได้ไม่ทุกครั้ง (3/5 ใน sandbox) — จึงมี test แบบ deterministic คู่กัน |
+| Race test | `[SEC-WF-01]` แบบ concurrent จับ guard ที่หายไปได้ไม่ทุกครั้ง (3/5 รอบที่ลอง) — จึงมี test แบบ deterministic คู่กัน |
 | ZAP baseline ไม่ login | เห็นเฉพาะหน้า public (`/login`) — authenticated scan เป็น Supplementary |
 | `next build` ต้องใช้ internet | `next/font/google` ดาวน์โหลด font ตอน build |
 | Flutter image | ไม่มี `ghcr.io/cirruslabs/flutter:3.50.1` (2026-12-03: `stable` = 3.44.0) — job mobile จึงติดตั้งจาก archive + ตรวจ SHA-256 (**Proposed**) |

@@ -27,4 +27,4 @@
 - `git diff -- apps/web` ต้องว่าง
 
 ---
-ผลด้านบนมาจากการรันจริงใน Cloud sandbox ของผู้จัดทำ · ก่อนหน้า: [Case 1](1_case_web_form_validation.md) · ถัดไป: [Case 3](3_case_web_mock_api_async.md)
+ก่อนหน้า: [Case 1](1_case_web_form_validation.md) · ถัดไป: [Case 3](3_case_web_mock_api_async.md)

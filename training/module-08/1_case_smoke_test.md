@@ -59,5 +59,3 @@ echo $?        # exit code
 - คืน `r.status === 200` (หรือ `git checkout -- performance/k6/smoke.js`)
 - Smoke สร้างคำร้อง 1 รายการทุกครั้ง (`POST /requests`) — ข้ามได้ด้วย `-e ENABLE_WRITE=false`
 - ปัญหาที่พบบ่อย: `HTTP 401` = ยังไม่ seed / รหัสผ่านไม่ตรง `SEED_DEMO_PASSWORD` (`-e USER_PASSWORD=…`); `connection refused` ใน Docker บน macOS/Windows = ลืม `API_URL=http://host.docker.internal:4000/api`
-
-*ตรวจแล้ว 3 ธ.ค. 2026 กับ perf stack แยก (`API_URL=http://localhost:4100/api`, ข้อมูลเดียวกัน) — ขั้น 1–3 ได้ exit code 0 → 99 → 0 ตามข้างบน*

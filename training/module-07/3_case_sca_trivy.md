@@ -39,14 +39,14 @@ training/module-07/scripts/run-sca.sh          # trivy fs → trivy-sca.json แ
 5. **ทางเลือก B — ยอมรับความเสี่ยงชั่วคราว:** `IGNOREFILE=training/module-07/security/trivy/trivyignore.example.yaml training/module-07/scripts/run-sca.sh`
    → exit 0 จนถึง `expired_at: 2027-01-31` หลังจากนั้น Gate จะ Fail อีกครั้ง
 6. อย่าใช้ `npm audit fix --force`: `npm audit` เห็น Advisory เดียวกัน (3 high) แต่จะ **Downgrade** เป็น `prisma@6.12.0` (Breaking Change)
-   — ผลจริง: `training/module-07/security-reports/sca/npm-audit-api.txt`
+   — ผลที่เก็บไว้: `training/module-07/security-reports/sca/npm-audit-api.txt`
 
 ## ผลที่ควรเห็น
 
-| ขั้น | ผล (รันจริงใน Cloud Sandbox 2026-12-03, Trivy 0.77.0) |
+| ขั้น | ผล (Trivy 0.77.0) |
 |---|---|
 | 1 | API: HIGH 1 · Web, Mobile (`pubspec.lock`): 0 · exit 1 |
-| 4 | exit 0 · `npm audit` 0 vulnerabilities · API typecheck, Unit 7 และ E2E ผ่าน, `prisma migrate status` ใช้ได้ |
+| 4 | exit 0 · `npm audit` 0 vulnerabilities · API typecheck, Unit Test และ E2E ผ่าน, `prisma migrate status` ใช้ได้ |
 | 5 | exit 0 |
 
 ## เฉลย / คืนค่า

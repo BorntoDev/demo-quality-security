@@ -52,7 +52,7 @@ npm run test:cov && npm run lint:report   # แล้ว Scan version 1.1.0 ต�
 | Quality Gate (New Code) | **Failed** — 3 new issues | **Passed** | **Passed** — Coverage 83.3% |
 | `GET /api/requests/overdue` (perf seed 10,000) | 7,336 items (รวม REJECTED 1,486), 2.8 MB, median 0.17–0.28 s | (query เดิม) | 50 items, 18 KB, median ~0.02 s |
 
-ตัวเลขเวลามาจาก cloud sandbox ของการเตรียมงาน (`node dist/main.js`, 7 ครั้ง × 2 รอบ) ใช้เทียบเชิงลำดับขนาดเท่านั้น — การวัดจริงอยู่ใน Module 8
+ตัวเลขเวลาวัดจาก `node dist/main.js` (7 ครั้ง × 2 รอบ) ใช้เทียบเชิงลำดับขนาดเท่านั้น — การวัด Performance อยู่ใน Module 8
 
 ## เฉลย / คืนค่า
 
@@ -81,6 +81,6 @@ findPendingCreatedBefore(cutoff: Date, limit: number): Promise<RequestWithUsers[
 
 ทำไมตรวจสิทธิ์ทั้ง `@Roles()` และใน Service: RMS ตรวจซ้ำใน Service ทุก method (comment หัว `RequestsService`) — ถ้ามีผู้เรียก Service ทางอื่น สิทธิ์ยังถูกบังคับ
 
-คืนค่า: `git switch <branch ที่ clone มา>` แล้ว `git branch -D workshop/m04-overdue-requests workshop/m04-overdue-requests-fix workshop/m04-overdue-requests-solution` · SonarQube: ลบ project ของตัวเองที่ Administration → Projects
+คืนค่า: `git switch <branch ของตัวเอง>` แล้ว `git branch -D workshop/m04-overdue-requests workshop/m04-overdue-requests-fix workshop/m04-overdue-requests-solution` · SonarQube: ลบ project ของตัวเองที่ Administration → Projects
 
-> Verified ในการเตรียมงาน (cloud sandbox, PostgreSQL 18 + demo seed, SonarQube Community Build 26.11): ข้อ 1, 2, 4, 5, 6 ตามผลที่แสดง · ขั้นตอน GitLab ยังไม่ได้ทดสอบบน GitLab จริง
+> ขั้นตอน GitLab ยังไม่ได้ทดสอบบน GitLab จริง

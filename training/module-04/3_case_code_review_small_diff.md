@@ -42,5 +42,3 @@ npm test && npm run lint && npm run typecheck
 ป้ายที่ใช้ใน Module นี้: **[Blocking]** ต้องแก้ก่อน Merge · **[Suggestion]** ดีขึ้นได้ ไม่ขวาง · **[Question]** ถามเพื่อเข้าใจ · **[Nitpick]** เรื่องเล็ก — ตัวอย่างดี / ไม่ดีครบใน `review-comments.md`
 
 คืนค่า: ข้อ 6 (`git apply -R …`) — `git status` ต้องไม่มี `apps/api/src/requests/requests.service.ts` ค้าง
-
-> Verified ในการเตรียมงาน (cloud sandbox): ข้อ 1, 3, 5, 6 ตามผลที่แสดง

@@ -46,4 +46,4 @@ expect(find.text('Welcome back, Uma'), findsOneWidget);
 - ถ้าแก้ `app_test.dart` ตามเฉลยในเครื่องตัวเอง ให้คืนค่าด้วย `git checkout -- apps/mobile/integration_test/app_test.dart` (ต้นฉบับเก็บ False Positive ไว้ให้รุ่นต่อไปได้ลอง)
 
 ---
-ผลด้านบนมาจากการรันจริงใน Cloud sandbox ของผู้จัดทำ ด้วย `-d flutter-tester` และ `API_BASE_URL=http://127.0.0.1:4000/api` กับระบบที่ Seed แล้ว (ยังไม่ได้รันบน Android Emulator / iOS Simulator) · ก่อนหน้า: [Case 7](7_case_e2e_playwright.md)
+ผลด้านบนใช้ `-d flutter-tester` และ `API_BASE_URL=http://127.0.0.1:4000/api` กับระบบที่ Seed แล้ว (ยังไม่ได้ทดสอบบน Android Emulator / iOS Simulator) · ก่อนหน้า: [Case 7](7_case_e2e_playwright.md)

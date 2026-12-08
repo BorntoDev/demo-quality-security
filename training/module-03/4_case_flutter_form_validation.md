@@ -29,4 +29,4 @@
 - `git diff -- apps/mobile` ต้องว่าง
 
 ---
-ผลด้านบนมาจากการรันจริงใน Cloud sandbox ของผู้จัดทำ (Flutter 3.50.1) · ก่อนหน้า: [Case 3](3_case_web_mock_api_async.md) · ถัดไป: [Case 5](5_case_flutter_conditional_rendering.md)
+ผลด้านบนใช้ Flutter 3.50.1 · ก่อนหน้า: [Case 3](3_case_web_mock_api_async.md) · ถัดไป: [Case 5](5_case_flutter_conditional_rendering.md)

@@ -1,6 +1,6 @@
 # Module 8 — Instructor Guide (Performance Testing, 75 นาที)
 
-> ตัวเลขทั้งหมดมาจาก [`results/`](results) (วัดจริง 3 ธ.ค. 2026, cloud sandbox 2 vCPU, รอบเดียวต่อแบบ) — **ไม่ได้วัด (Proposed)** = ยังไม่มีผล ห้ามประมาณเอง
+> ตัวเลขทั้งหมดมาจาก [`results/`](results) (เครื่อง 2 vCPU, รอบเดียวต่อแบบ) — **ไม่ได้วัด (Proposed)** = ยังไม่มีผล ห้ามประมาณเอง
 
 ## 0. ไฟล์ในโมดูลนี้ (Branch training — ไม่ใช่ `main`)
 
@@ -11,9 +11,9 @@
 | [`3_case_load_test.md`](3_case_load_test.md) | เพิ่ม VUs ทีละระดับ, worksheet, monitoring, อ่าน bottleneck |
 | [`4_case_stress_find_the_knee.md`](4_case_stress_find_the_knee.md) | Stress แบบขั้นบันได หา knee จาก `load_level` |
 | [`5_case_scaling_1_vs_3.md`](5_case_scaling_1_vs_3.md) | 1 vs 3 instances หลัง NGINX บน perf stack แยก + ตาราง Before / After |
-| [`experiments/`](experiments/README.md) · [`results/`](results/README.md) | Optimization patches (ยังไม่ได้วัด) · ผลวัดจริง |
+| [`experiments/`](experiments/README.md) · [`results/`](results/README.md) | Optimization patches (ยังไม่ได้วัด) · ผล Benchmark |
 
-ทุก Case ตรวจแล้วกับ perf stack แยก (:4100) วันที่ 3 ธ.ค. 2026 (ผลจริงอยู่ท้ายแต่ละไฟล์) · ไม่ได้วัด (Proposed): `compare.sh` เต็มชุด
+ไม่ได้วัด (Proposed): `compare.sh` เต็มชุด
 (control 3 × 0.33 CPU, REPEAT=2), `ACTOR=admin`, experiments, write scenario ภายใต้ Load
 
 ## 1. หลักความปลอดภัย (บอกผู้เรียนตั้งแต่ต้นคาบ)
@@ -31,7 +31,7 @@
 |---|---|---|
 | 1 | Build image ของ stack ปกติ | `docker compose up -d --build` และ `docker compose run --rm api-tools npm run db:seed` |
 | 2 | Pull image ที่ใช้ (กัน Wi-Fi ห้องเรียนช้า) | `docker pull grafana/k6:2.4.0 nginx:1.29-alpine` |
-| 3 | Seed ข้อมูล Performance | `docker compose run --rm api-tools npm run db:seed:perf -- --users 200 --requests 100000` (ในเครื่องเตรียมเอกสาร: 22.9 วินาที สำหรับ perf seed, ทั้ง `stack.sh seed` 29 วินาที) |
+| 3 | Seed ข้อมูล Performance | `docker compose run --rm api-tools npm run db:seed:perf -- --users 200 --requests 100000` (เครื่อง 2 vCPU: 22.9 วินาที สำหรับ perf seed, ทั้ง `stack.sh seed` 29 วินาที) |
 | 4 | Smoke test | `k6 run performance/k6/smoke.js` → ทุก check ผ่าน, exit code 0 |
 | 5 | วัดผลสำหรับ 8.5 ล่วงหน้า (ห้ามรันระหว่างคาบ — ใช้เวลา ~30–40 นาที) | `performance/bench/compare.sh` บนเครื่องที่ว่าง → `training/module-08/results/` |
 | 6 | เปิดไฟล์ผล + Diagram ไว้ในแท็บ | `results/*-comparison-*.md`, Doc หัวข้อ 8.5 |
@@ -99,12 +99,12 @@ cat training/module-08/results/*-comparison-user-lb1-vs-lb3eq.md
 - `ACTOR=admin` ทำงานหนักที่ PostgreSQL ต่อ request → เพิ่ม API replica ไม่ช่วย (อาจแย่ลงเพราะ query พร้อมกันมากขึ้น) — เป็นกรณีศึกษา "Scaling ไม่ช่วยเมื่อ DB เป็นคอขวด"
 - RAM 7.7 GB ไม่ใช่ข้อจำกัด (API 512M/instance, DB 1G; ข้อมูล 100k แถวอยู่ใน `shared_buffers` → Disk I/O ต่ำ)
 
-**ระดับ Load (ค่าตั้งต้น — ปรับตาม knee ที่วัดได้บนเครื่องที่ใช้จริง; ผลวัดของเครื่องเตรียมเอกสารอยู่ในข้อ 9)**
+**ระดับ Load (ค่าตั้งต้น — ปรับตาม knee ที่วัดได้บนเครื่องที่ใช้จริง; ผลวัดของเครื่อง 2 vCPU อยู่ในข้อ 9)**
 
 | ใช้กับ | ระดับ | เหตุผล |
 |---|---|---|
 | Workshop (closed model, `THINK_TIME=0.5`) | `VUS` = 5 → 10 → 20 → 40 → 80 | เพิ่มเป็นเท่าตัว; ถ้า Response Time เล็กมาก RPS ≈ VUs / 0.5 s = 10 → 160 req/s ครอบช่วงที่เครื่องทั่วไปเริ่มอิ่มตัว |
-| Stress (open model) | `ACTOR=user`: 50 → 400 req/s (step 50); `ACTOR=admin`: 10 → 80 req/s (step 10) — วัดจริงแล้วเฉพาะ `ACTOR=user` 50 → 350 req/s: knee ระหว่าง 100–150 req/s | ให้ช่วงครอบทั้งก่อนและหลังจุดที่ P95 เกิน criteria |
+| Stress (open model) | `ACTOR=user`: 50 → 400 req/s (step 50); `ACTOR=admin`: 10 → 80 req/s (step 10) — วัดแล้วเฉพาะ `ACTOR=user` 50 → 350 req/s: knee ระหว่าง 100–150 req/s | ให้ช่วงครอบทั้งก่อนและหลังจุดที่ P95 เกิน criteria |
 | Before / After (8.5) | VUs ที่ทำให้ baseline (1 instance) **เลยจุด knee เล็กน้อย** (~1.2–1.5× ของ RPS สูงสุดที่ baseline ทำได้), `THINK_TIME=0.2`, HOLD 2 นาที × 2 รอบ | ถ้า Load ต่ำกว่าความสามารถของ baseline ทั้งสองแบบจะได้ RPS เท่ากัน — เปรียบเทียบไม่ได้ |
 
 สูตรช่วยเลือก VUs (Interactive Response Time Law): **RPS ≈ VUs / (Response Time + Think Time)**
@@ -181,7 +181,7 @@ performance/bench/stack.sh reset               # seed ใหม่ (ลบคำ
 performance/bench/stack.sh down                # ลบ container + volume ทั้งหมด
 ```
 
-## 9. ผล Benchmark ที่ใช้สอน (วัดจริง 3 ธ.ค. 2026, cloud sandbox 2 vCPU / 7.7 GB, k6 อยู่เครื่องเดียวกัน, รอบเดียวต่อแบบ)
+## 9. ผล Benchmark ที่ใช้สอน (เครื่อง 2 vCPU / 7.7 GB, k6 อยู่เครื่องเดียวกัน, รอบเดียวต่อแบบ)
 
 | ผล | ไฟล์ | สรุป |
 |---|---|---|

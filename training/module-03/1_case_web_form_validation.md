@@ -47,4 +47,4 @@ cd training/module-03/refactoring-demo && npm install && npm test   # 4 passed, 
 ลำดับ: รัน (ผ่าน) → เปิด Before/After เทียบกัน → เอา `.skip` ออกจาก Anti-pattern แล้วรันอีกครั้ง (After Fail) → คุยกันว่าทำไม Behaviour test จึงทนต่อ Refactoring
 
 ---
-ผลด้านบนมาจากการรันจริงใน Cloud sandbox ของผู้จัดทำ (Vitest 4.1, Node 22) · ถัดไป: [Case 2](2_case_web_conditional_rendering.md)
+ผลด้านบนใช้ Vitest 4.1, Node 22 · ถัดไป: [Case 2](2_case_web_conditional_rendering.md)

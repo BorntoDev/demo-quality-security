@@ -43,4 +43,4 @@ cd apps/web && npx playwright install chromium
 | `net::ERR_CONNECTION_REFUSED` | ระบบยังไม่รัน — `docker compose ps` |
 
 ---
-ผลด้านบนมาจากการรันจริงใน Cloud sandbox ของผู้จัดทำ (Playwright 1.65 กับระบบที่ Seed แล้ว) · ก่อนหน้า: [Case 6](6_case_flutter_mock_service_async.md) · ถัดไป: [Case 8](8_case_e2e_flutter_integration_test.md)
+ผลด้านบนใช้ Playwright 1.65 กับระบบที่ Seed แล้ว · ก่อนหน้า: [Case 6](6_case_flutter_mock_service_async.md) · ถัดไป: [Case 8](8_case_e2e_flutter_integration_test.md)

@@ -25,4 +25,4 @@
 - `git diff -- apps/mobile` ต้องว่าง
 
 ---
-ผลด้านบนมาจากการรันจริงใน Cloud sandbox ของผู้จัดทำ (Flutter 3.50.1) · ก่อนหน้า: [Case 4](4_case_flutter_form_validation.md) · ถัดไป: [Case 6](6_case_flutter_mock_service_async.md)
+ผลด้านบนใช้ Flutter 3.50.1 · ก่อนหน้า: [Case 4](4_case_flutter_form_validation.md) · ถัดไป: [Case 6](6_case_flutter_mock_service_async.md)

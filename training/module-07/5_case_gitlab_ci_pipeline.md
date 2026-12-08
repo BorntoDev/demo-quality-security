@@ -49,12 +49,12 @@ training/module-07/scripts/run-local-pipeline.sh          # ทุก Job ขอ
 
 ## ผลที่ควรเห็น
 
-| ขั้น | Blocking Job ที่ Fail | หลักฐาน (Cloud Sandbox 2026-12-03 — `gitlab-ci-local` / Local Scripts ไม่ใช่ GitLab) |
+| ขั้น | Blocking Job ที่ Fail | หลักฐาน (`gitlab-ci-local` / Local Scripts — ไม่ใช่ GitLab จริง) |
 |---|---|---|
-| Starter | — | `--list`: `api:lint`, `web:lint`, `api:unit` · `api:unit` PASS (7 passed) |
-| 2 | — | Reference: `api:unit` 7 passed, Coverage จาก Regex 16.71% · `web:test` 12 passed, 28.62% |
+| Starter | — | `--list`: `api:lint`, `web:lint`, `api:unit` · `api:unit` PASS (10 passed) |
+| 2 | — | Reference: `api:unit` 10 passed, Coverage จาก Regex 17.3% · `web:test` 27 passed, 31.17% |
 | 4 | `sast:semgrep`, `sca:trivy` | `Findings: 1 (1 blocking)` ที่ `request-logger.middleware.ts:28` · `effect … HIGH` |
-| 5 | + `api:security-regression` (+ `api:unit` บน branch รวม) | `[SEC-AUTHZ-02] expected 404 "Not Found", got 200 "OK"` · บน `training/m07` Lint / Unit ยังผ่าน; บน `training/modules-4-7-8` Unit Test `requests.service.visibility.spec.ts` (Module 4) Fail ด้วย |
+| 5 | + `api:security-regression`, `api:unit` | `[SEC-AUTHZ-02] expected 404 "Not Found", got 200 "OK"` · Unit Test `requests.service.visibility.spec.ts` (Module 4) Fail ด้วย (1 failed, 9 passed) · Lint ยังผ่าน |
 | 3 (Gate ทดลอง Coverage < 80%) | `sonarqube` | `QUALITY GATE STATUS: FAILED` → `EXECUTION FAILURE` (exit 3) |
 | 7–8 | — | `sast:semgrep` PASS (0 Findings), `sca:trivy` PASS, Security Regression 37 passed |
 

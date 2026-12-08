@@ -35,7 +35,7 @@ performance/bench/stack.sh down                                          # ล�
 
 ## ผลที่ควรเห็น
 
-**ผลอ้างอิง (เครื่องเตรียมเอกสาร 2 vCPU, เครื่องว่าง, HOLD 2 นาที, รอบเดียวต่อแบบ)** — `results/20261203-comparison-user-lb1-vs-lb3-vus40.md`
+**ผลอ้างอิง (เครื่อง 2 vCPU, เครื่องว่าง, HOLD 2 นาที, รอบเดียวต่อแบบ)** — `results/20261203-comparison-user-lb1-vs-lb3-vus40.md`
 
 | Metric | Before (1 Instance) | After (3 Instances) | Difference |
 |---|---|---|---|
@@ -52,9 +52,6 @@ performance/bench/stack.sh down                                          # ล�
 
 ## เฉลย / คืนค่า
 
-- ข้อ 3: เครื่องเตรียมเอกสารมี 2 core — limit 3.0 ใช้ไม่ได้จริง ต้องดู CPU ที่ **ใช้จริง** (`docker stats`) ไม่ใช่ limit; รอบเปรียบเทียบที่ให้ 3 instances ใช้ CPU รวมเท่า baseline (`API_CPUS=0.33`) **ยังไม่ได้วัด** (เตรียมไว้ใน `performance/bench/compare.sh`)
+- ข้อ 3: เครื่องที่ใช้วัดมี 2 core — limit 3.0 ใช้ไม่ได้จริง ต้องดู CPU ที่ **ใช้จริง** (`docker stats`) ไม่ใช่ limit; รอบเปรียบเทียบที่ให้ 3 instances ใช้ CPU รวมเท่า baseline (`API_CPUS=0.33`) **ยังไม่ได้วัด** (เตรียมไว้ใน `performance/bench/compare.sh`)
 - คืนค่า: `performance/bench/stack.sh down` (ลบ container + volume ของ perf stack) · stack ปกติไม่ถูกแตะ
 - Optimization อื่น (index, connection pool, pagination, log level): แผน + patch ใน `training/module-08/experiments/` — ยังไม่ได้วัด
-
-*ตรวจแล้ว 3 ธ.ค. 2026 (HOLD 60s, 40 VUs) ขณะเครื่องมีงานอื่น (load average 6–15, host idle 1–3%): lb-check 4/4/4 ตามข้างบน; After ช้ากว่า Before
-(P95 241.83 → 313.91 ms, 145.7 → 131.9 req/s, API memory 94.3 → 257.7 MiB) — ยืนยันบทเรียนเดียวกันแต่ตัวเลขถูกรบกวน ใช้ตารางเครื่องว่างด้านบนเป็นค่าอ้างอิง*

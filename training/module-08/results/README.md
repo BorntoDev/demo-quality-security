@@ -1,7 +1,7 @@
 # Module 8 — Benchmark Results
 
-ผลในโฟลเดอร์นี้มาจาก `performance/bench/run.sh` / `compare.sh` เท่านั้น (ห้ามแก้ตัวเลขด้วยมือ) และวัดใน
-**cloud sandbox ของการเตรียมเอกสาร (2 vCPU / 7.7 GB, k6 รันบนเครื่องเดียวกัน)** — ไม่ใช่เครื่องของผู้สอนหรือ Production
+ผลในโฟลเดอร์นี้มาจาก `performance/bench/run.sh` / `compare.sh` เท่านั้น (ห้ามแก้ตัวเลขด้วยมือ) และวัดบน
+**เครื่อง 2 vCPU / 7.7 GB (k6 รันบนเครื่องเดียวกัน)** — ไม่ใช่ Production
 
 | ไฟล์ในแต่ละ `<timestamp>-<label>/` | เนื้อหา |
 |---|---|
@@ -17,7 +17,7 @@
 
 `<timestamp>-comparison-*.md` = ตาราง Before / After (คอลัมน์แรก = baseline)
 
-**สถานะ (3 ธ.ค. 2026):** วัดจริงแล้ว 3 รอบ (รอบเดียวต่อแบบ, ทุกรอบบันทึก load average ก่อนรันไว้ใน instructor-guide ข้อ 9)
+**สถานะ:** วัดแล้ว 3 รอบ (รอบเดียวต่อแบบ, ทุกรอบบันทึก load average ก่อนรันไว้ใน instructor-guide ข้อ 9)
 
 | Directory | Run |
 |---|---|
@@ -30,7 +30,7 @@
 
 ## `phase1-sanity/` — Phase 1 sanity runs (ไม่ใช่ Benchmark)
 
-ผลของการตรวจว่า Script รันได้ (≤ 2 VUs, ~10 วินาที) กับ stack `rms` ที่ใช้ร่วมกันในเครื่องเตรียมเอกสาร ขณะที่ Workstream อื่นรันงานอยู่
+ผลของการตรวจว่า Script รันได้ (≤ 2 VUs, ~10 วินาที) กับ stack `rms` ที่ใช้ร่วมกับงานอื่นในเครื่องเดียวกัน
 (ข้อมูล demo seed, ไม่มี perf seed) — **ห้ามนำตัวเลขในโฟลเดอร์นี้ไปใช้เป็นผล Performance**
 
 | ไฟล์ | คำสั่ง |
@@ -43,7 +43,7 @@
 | `starter.txt` / `solution.txt` | Workshop starter (placeholder 1 VU 10 s) / solution (1 VU, HOLD=1s) |
 | `harness-sanity/` | `performance/bench/run.sh` กับ stack `rms` (MONITOR_PROJECT=rms, PG_CONTAINER=rms-postgres-1, 2 VUs, HOLD=8s) |
 
-## `case-verification/` — การตรวจ Hands-on Cases (3 ธ.ค. 2026, perf stack แยก :4100)
+## `case-verification/` — การตรวจ Hands-on Cases (perf stack แยก :4100)
 
-Output จริงของการตรวจ Case 1–5 (`c1-*` … `c5-*`) ขณะที่เครื่องมีงานอื่นรันอยู่ (load average 4–15) — ใช้ยืนยันว่าแต่ละ Case
+Output ของการตรวจ Case 1–5 (`c1-*` … `c5-*`) ขณะที่เครื่องมีงานอื่นรันอยู่ (load average 4–15) — ใช้ยืนยันว่าแต่ละ Case
 ได้ Pass / Fail ตามที่เขียนไว้ **ไม่ใช่ Benchmark** (ตัวเลขอ้างอิงคือผลเครื่องว่างด้านบน)

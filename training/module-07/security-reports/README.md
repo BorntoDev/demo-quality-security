@@ -1,8 +1,7 @@
-# Module 7 — Security Reports (ผลการสแกนจริง)
+# Module 7 — Security Reports (ผลการสแกนที่เก็บไว้)
 
-ผลทั้งหมดในโฟลเดอร์นี้มาจากการรัน **จริง** วันที่ **2026-12-03** ใน cloud sandbox ที่ใช้เตรียมคอร์ส
-(Ubuntu 24.04, 2 vCPU / 7.7 GB แชร์กับงานอื่น) กับ RMS commit `d20ca9f` + ไฟล์ของ Module 7 บน branch `training/m07`
-(training branch — **ไม่ใช่ main**) — ไม่ใช่ผลจากเครื่องของผู้สอน ตัวเลขในห้องเรียนอาจต่างได้ถ้า database ของ scanner อัปเดต
+ผลในโฟลเดอร์นี้เป็นผลสแกน RMS commit `d20ca9f` + ไฟล์ของ Module 7 (Ubuntu 24.04, 2 vCPU / 7.7 GB)
+— ตัวเลขในห้องเรียนอาจต่างได้ถ้า database ของ scanner อัปเดต
 
 DAST สแกนเฉพาะ RMS local training stack (`http://localhost:3000`, `http://localhost:4000`) ด้วย ZAP **baseline**
 (spider + passive rules — ไม่ส่ง attack payload)
@@ -23,7 +22,7 @@ SARIF (`semgrep --sarif-output`) ไม่ได้เก็บไว้เพ�
 
 | # | ประเภท | Finding | Severity (เครื่องมือ) | Triage | Remediation | สถานะใน repo |
 |---|---|---|---|---|---|---|
-| 1 | SAST | `javascript.express.security.audit.remote-property-injection` ที่ `apps/api/src/common/middleware/request-logger.middleware.ts:26` (`request.headers[REQUEST_ID_HEADER] = requestId;`) | ERROR (blocking), confidence LOW | **False positive** — key คือค่าคงที่ `'x-request-id'` ไม่ใช่ input ของผู้ใช้ (บน training branch ปัจจุบันอยู่บรรทัด 28 เพราะมีคอมเมนต์ `CASE 1`) | ระบุเหตุผลแล้วใส่ `// nosemgrep: <rule-id>` บรรทัดก่อนหน้า → review ใน MR | ยังไม่แก้ใน `apps/` (ใช้ใน Workshop) — patch: `workshop/patches/fix-sast-triage-false-positive.patch` |
+| 1 | SAST | `javascript.express.security.audit.remote-property-injection` ที่ `apps/api/src/common/middleware/request-logger.middleware.ts:26` (`request.headers[REQUEST_ID_HEADER] = requestId;`) | ERROR (blocking), confidence LOW | **False positive** — key คือค่าคงที่ `'x-request-id'` ไม่ใช่ input ของผู้ใช้ (บน `main` อยู่บรรทัด 28 เพราะมีคอมเมนต์ `CASE 1`) | ระบุเหตุผลแล้วใส่ `// nosemgrep: <rule-id>` บรรทัดก่อนหน้า → review ใน MR | ยังไม่แก้ใน `apps/` (ใช้ใน Workshop) — patch: `workshop/patches/fix-sast-triage-false-positive.patch` |
 | 2 | SCA | `effect` 3.20.0 — **CVE-2026-121707** / GHSA-7589-6fvf-x4pw, ReDoS ใน `Schema.TemplateLiteral` (CWE-1333) | **HIGH**, CVSS v4.0 **8.7** `AV:N/AC:L/AT:N/PR:N/UI:N/VC:N/VI:N/VA:H/SC:N/SI:N/SA:N` | **True positive** (มี package จริง) แต่ exploitability ใน RMS ต่ำ: มาจาก `prisma` → `@prisma/config` (pin `effect` = 3.20.0) ใช้ตอน Prisma CLI (generate / migrate / seed) ไม่ได้ decode input ของผู้ใช้ | `overrides: { "effect": "3.22.1" }` ใน `apps/api/package.json` (ไม่ต้อง downgrade Prisma อย่างที่ `npm audit fix --force` เสนอ) — ทดสอบแล้ว: `npm audit` 0, typecheck ผ่าน, unit 7 + e2e 36 ผ่าน | ยังไม่แก้ใน `apps/` (ใช้ใน Workshop) — patch: `workshop/patches/fix-sca-effect-override.patch` |
 | 3 | DAST (web) | ZAP 10038 **Content Security Policy (CSP) Header Not Set** ที่ `/`, `/login` (4 instances) | **Medium** (confidence High), CWE-693 | True positive — `next.config.ts` ตั้ง X-Frame-Options / nosniff / Referrer-Policy / Permissions-Policy แต่ยังไม่มี CSP | เพิ่ม CSP (Next.js แนะนำแบบ nonce ผ่าน middleware) แล้วสแกนซ้ำ — **Proposed**, ยังไม่ได้ทดลอง | Known issue — policy: WARN |
 | 4 | DAST (web) | ZAP 10024 **Sensitive Information in URL** — spider ส่งฟอร์ม login เป็น `GET /login?email=…&password=ZAP` | Informational (confidence Medium), CWE-598 | True positive ระดับต่ำ — `<form>` ใน `login-form.tsx` ไม่มี `method="post"`: ถ้า submit ก่อน JavaScript hydrate เสร็จ browser จะส่ง password ทาง URL (ติด history / log) | เพิ่ม `method="post"` ให้ฟอร์ม — **Proposed** | Known issue — policy: WARN |
@@ -58,5 +57,5 @@ SARIF (`semgrep --sarif-output`) ไม่ได้เก็บไว้เพ�
   `JWT_SECRET` / `SEED_DEMO_PASSWORD` สุ่มใหม่ทุกครั้ง)
 - `regression/mr-a-failure.txt`: เมื่อ apply `workshop/patches/mr-a-request-detail-shortcut.patch` — lint, typecheck, unit test
   (7) **ยังผ่าน** มีเพียง `[SEC-AUTHZ-02]` ที่ fail: `expected 404 "Not Found", got 200 "OK"`
-- Mutation check เพิ่มเติม (sandbox): ปิด `forbidNonWhitelisted` → `[SEC-INPUT-01]` fail · ลบ `status: PENDING` ออกจาก
+- Mutation check เพิ่มเติม: ปิด `forbidNonWhitelisted` → `[SEC-INPUT-01]` fail · ลบ `status: PENDING` ออกจาก
   `applyReview()` → test แบบ deterministic ใน `[SEC-WF-01]` fail ทุกครั้ง (test แบบ concurrent fail 3 ใน 5 ครั้ง — race test เป็น probabilistic)

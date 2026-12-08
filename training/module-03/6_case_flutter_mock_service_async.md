@@ -30,4 +30,4 @@
 - `git diff -- apps/mobile` ต้องว่าง
 
 ---
-ผลด้านบนมาจากการรันจริงใน Cloud sandbox ของผู้จัดทำ (Flutter 3.50.1) · ก่อนหน้า: [Case 5](5_case_flutter_conditional_rendering.md) · ถัดไป: [Case 7](7_case_e2e_playwright.md)
+ผลด้านบนใช้ Flutter 3.50.1 · ก่อนหน้า: [Case 5](5_case_flutter_conditional_rendering.md) · ถัดไป: [Case 7](7_case_e2e_playwright.md)

@@ -44,5 +44,3 @@ Test ของ God Class 10 ข้อไม่ต้องแก้เลยต�
 
 - เฉลยของทุกตัวอย่างคือไฟล์ `after.ts` / `03-god-class/after/`
 - คืนค่า: `git checkout -- training/module-04/examples/src` แล้ว `npm test` → 40 passed
-
-> Verified ในการเตรียมงาน (cloud sandbox, Node 24, Vitest 4.1.12): ผลข้อ 1, 3, 4 ตามที่แสดงด้านบน

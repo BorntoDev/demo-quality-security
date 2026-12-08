@@ -14,7 +14,7 @@ PERF_DB_PORT="${PERF_DB_PORT:-5532}"     # postgres on the host (psql / GUI tool
 PERF_WEB_PORT="${PERF_WEB_PORT:-3100}"   # web is not started; compose still interpolates the value
 API_URL="${API_URL:-http://localhost:${PERF_API_PORT}/api}"
 
-# Prefix for docker when it needs root, e.g. SUDO="sudo -n" (cloud sandbox). Empty on Docker Desktop.
+# Prefix for docker when it needs root, e.g. SUDO="sudo -n" on a Linux host. Empty on Docker Desktop.
 SUDO="${SUDO:-}"
 K6_IMAGE="${K6_IMAGE:-grafana/k6:2.4.0}"
 RESULTS_DIR="${RESULTS_DIR:-$ROOT/training/module-08/results}"

@@ -41,9 +41,9 @@ Report: `training/module-07/security-reports/local/semgrep.json`, `gl-sast-repor
 
 ## ผลที่ควรเห็น
 
-| ขั้น | ผล (รันจริงใน Cloud Sandbox 2026-12-03, Semgrep 1.187.0) |
+| ขั้น | ผล (Semgrep 1.187.0) |
 |---|---|
-| 1 | 296 Rules, 229 ไฟล์ (เฉพาะไฟล์ที่ Track ใน Git), 1 Finding, exit 1 |
+| 1 | 296 Rules (สแกนเฉพาะไฟล์ที่ Track ใน Git), 1 Finding, exit 1 |
 | 4 | 0 Findings, exit 0 |
 | `OFFLINE=1` | 5 Rules, 0 Findings, exit 0 |
 | 5 | 7 Findings ในไฟล์ตัวอย่าง (`semgrep --test` ของกฎทั้ง 5: `5/5: ✓ All tests passed`) |

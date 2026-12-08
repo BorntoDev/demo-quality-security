@@ -48,5 +48,3 @@ git show HEAD                                                           # diff �
 
 คำตัดสินที่คาดหวัง: **Request changes** — มี Blocking ด้าน Security, Business Logic, Error Handling, Performance และ Test
 คืนค่า: ข้อ 7 · ตารางเต็มว่าปัญหาแต่ละข้อควรถูกจับด้วย Human Review / Automated Analysis / Testing อยู่ใน `instructor-guide.md`
-
-> Verified ในการเตรียมงาน (cloud sandbox): ข้อ 5 (lint 0, 10 passed, Quality Gate Passed) และข้อ 6 (e2e 6 failed บนโค้ดเดียวกัน)

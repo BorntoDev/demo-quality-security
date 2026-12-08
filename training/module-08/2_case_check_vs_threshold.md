@@ -21,7 +21,7 @@ k6 run -e VUS=5 -e HOLD=20s training/module-08/solution/list-requests.js   # เ
    - **TODO 1** `startVUs: 0` + Stages: ramp 15s → hold 1m → ramp down 10s
    - **TODO 2** `thresholds`: `http_req_duration: ['p(95)<500', 'p(99)<1000']`, `http_req_failed: ['rate<0.01']`, `checks: ['rate>0.99']`
    - **TODO 3** `check(response, { 'status is 200': …, 'body has data[]': (r) => Array.isArray(r.json('data')) })`
-3. รันอีกครั้ง → **Pass** (ผลจริงของเฉลย, 5 VUs, HOLD 20s):
+3. รันอีกครั้ง → **Pass** (เฉลย, 5 VUs, HOLD 20s):
    ```text
    ✓ 'p(95)<500' p(95)=47.55ms
    ✓ 'p(99)<1000' p(99)=94.76ms
@@ -51,5 +51,3 @@ k6 run -e VUS=5 -e HOLD=20s training/module-08/solution/list-requests.js   # เ
 
 - เฉลยเต็ม: `training/module-08/solution/list-requests.js` · คืนค่า: `git checkout -- training/module-08/starter/list-requests.js`
 - จุดที่มักผิด: ลืม `tags: { name }` ทำให้ URL ที่มี id แยก Metric ทุก id; Login ใน default function → `429`
-
-*ตรวจแล้ว 3 ธ.ค. 2026 กับ perf stack แยก (:4100): Starter exit 0 (ไม่มี thresholds), เฉลย exit 0, `p(95)<1` exit 99 ตามข้างบน*

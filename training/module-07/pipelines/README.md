@@ -1,6 +1,6 @@
 # Module 7 — GitLab CI Pipelines
 
-> **Not verified on a real GitLab instance.** ไม่มี GitLab / GitLab Runner ให้ใช้ตอนเตรียมคอร์ส — ตรวจได้เท่าที่ทำได้โดยไม่มี GitLab
+> **Not verified on a real GitLab instance.** ยังไม่ได้ทดสอบกับ GitLab / GitLab Runner จริง — ตรวจได้เท่าที่ทำได้โดยไม่มี GitLab
 > (ตาราง "Verification" ด้านล่าง) ผลจาก gitlab-ci-local / local scripts **ไม่ใช่** ผลของ GitLab pipeline
 
 | ไฟล์ | ใช้เมื่อ |
@@ -70,9 +70,9 @@ mobile:analyze*   mobile:test*                              * rules: changes in 
 |---|---|---|
 | YAML syntax + schema | `check-jsonschema --schemafile ci.json` (schema จาก gitlab.com `master`, 2026-12-03) | starter ✓, reference ✓ (ทดลองใส่ key ผิด → schema จับได้) |
 | Jobs / rules / needs | `gitlab-ci-local --list` | ไม่มี variables: 13 jobs (ไม่มี sonarqube, dast) · ตั้ง `SONAR_*`, `DAST_TARGET_URL`: 15 jobs |
-| รัน job จริงใน image เดียวกัน | `gitlab-ci-local <job>` (Docker) | ผ่าน: api/web lint + typecheck, api:unit (coverage regex 16.71%), web:test (28.62%), api:build, web:build, sonarqube (QG PASSED และ FAILED เมื่อใช้ gate ทดลอง), dast:zap-baseline · **fail ตามที่คาด**: sast:semgrep (1 finding), sca:trivy (HIGH 1) → หลัง apply fix patches ผ่านทั้งคู่ |
-| `api:security-regression` | `../scripts/run-security-regression.sh` (script เดียวกับ job, postgres alias บน private network) | 37 passed — gitlab-ci-local รัน job นี้ใน sandbox ไม่ได้เพราะ network ของ services ไม่มี internet สำหรับ `npm ci` |
-| `mobile:*` | `flutter analyze` / `flutter test --coverage` ด้วย Flutter 3.50.1 ในเครื่อง | No issues / 7 passed — ขั้นติดตั้ง Flutter จาก archive + `sha256sum -c` เป็น **Proposed** (ไม่ได้ดาวน์โหลด 1 GB ใน sandbox) |
+| รัน job จริงใน image เดียวกัน | `gitlab-ci-local <job>` (Docker) | ผ่าน: api/web lint + typecheck, api:unit, web:test (coverage regex อ่านค่า `Lines` ได้), api:build, web:build, sonarqube (QG PASSED และ FAILED เมื่อใช้ gate ทดลอง), dast:zap-baseline · **fail ตามที่คาด**: sast:semgrep (1 finding), sca:trivy (HIGH 1) → หลัง apply fix patches ผ่านทั้งคู่ |
+| `api:security-regression` | `../scripts/run-security-regression.sh` (script เดียวกับ job, postgres alias บน private network) | 37 passed — gitlab-ci-local รัน job นี้ไม่ได้เพราะ network ของ services ไม่มี internet สำหรับ `npm ci` |
+| `mobile:*` | `flutter analyze` / `flutter test --coverage` ด้วย Flutter 3.50.1 ในเครื่อง | No issues / tests ผ่าน — ขั้นติดตั้ง Flutter จาก archive + `sha256sum -c` เป็น **Proposed** (ยังไม่ได้ทดสอบการดาวน์โหลด 1 GB) |
 | JUnit / Cobertura upload, MR widget, merge check | ต้องใช้ GitLab จริง | **Not verified on GitLab** |
 
 หลักฐาน: [`../security-reports/pipeline/`](../security-reports/pipeline/)

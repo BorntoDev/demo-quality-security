@@ -69,5 +69,3 @@ docker run --rm $SCANNER_NETWORK -v "$PWD:$PWD" -w "$PWD" -e SONAR_HOST_URL -e S
 
 - ข้อ 4: แก้ด้วย `Number.parseInt('48', 10)` หรือดีที่สุดคือคืนค่าคงที่ `48` เหมือนเดิม
 - คืนค่า: `git checkout -- training/module-04/examples/src/01-review-sla/after.ts` · Profile กลับเป็น *Sonar way core* · ลบ project ทดลองที่ Administration → Projects
-
-> Verified ในการเตรียมงาน (cloud sandbox, SonarQube Community Build 26.11): ข้อ 1–5 ตามผลที่แสดง (project `rms-m04-case2`), ข้อ 6 กับ project `rms-m04-examples`

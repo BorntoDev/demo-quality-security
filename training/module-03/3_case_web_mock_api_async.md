@@ -31,4 +31,4 @@
 - `git diff -- apps/web` ต้องว่าง
 
 ---
-ผลด้านบนมาจากการรันจริงใน Cloud sandbox ของผู้จัดทำ · ก่อนหน้า: [Case 2](2_case_web_conditional_rendering.md) · ถัดไป: [Case 4](4_case_flutter_form_validation.md)
+ก่อนหน้า: [Case 2](2_case_web_conditional_rendering.md) · ถัดไป: [Case 4](4_case_flutter_form_validation.md)

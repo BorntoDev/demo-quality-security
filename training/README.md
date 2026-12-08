@@ -2,7 +2,7 @@
 
 โฟลเดอร์นี้เก็บเนื้อหาประกอบการสอน 8 Modules โดยใช้ Request Management System (`apps/`) เป็นระบบตัวอย่าง
 
-> **Branch `training/modules-4-7-8`:** Module 4, 7 และ 8 มี Workshop, Instructor Guide และ Reference Solution ครบแล้ว (ดูแต่ละโฟลเดอร์)
+> **Module 4, 7 และ 8** มี Workshop, Instructor Guide และ Reference Solution ครบแล้ว (ดูแต่ละโฟลเดอร์)
 >
 > **Phase 1** เตรียมเฉพาะ "จุดเชื่อม" ระหว่างโค้ดกับเนื้อหาการสอน: ชี้ตำแหน่งโค้ดที่ใช้สอน, เตรียม tool/config และ baseline test
 > ยังไม่มี Lab Solutions, Complete Test Suite, Vulnerable Application และ Complete CI Pipeline
@@ -16,7 +16,7 @@
 | [05](module-05/README.md) | Threat Modeling | Data flow diagram, trust boundaries, entry points, assets, existing controls |
 | [06](module-06/README.md) | Application Security | Secure coding practices ที่มีใน base app + แนวทางแยก vulnerable version |
 | [07](module-07/) | DevSecOps | Hands-on Cases `1_case_…` – `5_case_…` (SAST, DAST, SCA, security regression test, GitLab CI pipeline), `apps/api/test/security/`, pipelines + scripts + real scan reports |
-| [08](module-08/) | Performance Testing | **Case 1–5** (`1_case_smoke_test.md` … `5_case_scaling_1_vs_3.md`), k6 smoke / load / stress / soak (`performance/k6/`), benchmark harness (`performance/bench/`), ผล Before/After ที่วัดจริง (`results/`), instructor guide |
+| [08](module-08/) | Performance Testing | **Case 1–5** (`1_case_smoke_test.md` … `5_case_scaling_1_vs_3.md`), k6 smoke / load / stress / soak (`performance/k6/`), benchmark harness (`performance/bench/`), ผล Before/After (`results/`), instructor guide |
 
 ## เตรียมเครื่องก่อนเรียน
 

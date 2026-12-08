@@ -25,7 +25,7 @@ docker compose exec postgres psql -U rms -d request_management \
 
 ## ลองทำ
 
-1. รัน `VUS=10` → Pass (ผลจริง, HOLD 30s): `{ workload:read } p(95)=30.92ms`, exit code `0`
+1. รัน `VUS=10` → Pass (HOLD 30s): `{ workload:read } p(95)=30.92ms`, exit code `0`
 2. รันระดับ 20 / 40 / 80 แล้วจดลงตาราง (อ่านบรรทัด `{ workload:read }` และ `http_reqs`)
 
    | VUs | RPS | P95 (ms) | P99 (ms) | Error % | API CPU % | DB CPU % | DB connections (active / total) |
@@ -46,7 +46,7 @@ docker compose exec postgres psql -U rms -d request_management \
 
 - ช่วงแรก **RPS เพิ่มตาม VUs** (RPS ≈ VUs ÷ (Response Time + Think Time 0.5 s)) แล้วถึงจุดหนึ่ง **RPS หยุดเพิ่มแต่ P95 พุ่ง** = อิ่มตัว (ระดับขึ้นกับเครื่อง)
 - Error Rate มักยัง 0% — k6 รอ Response ก่อนส่งต่อ ความช้าจึงไปอยู่ที่ Latency
-- DB connections `active` ไม่เกิน ~10 ต่อ API instance (connection pool ของ node-postgres `max` = 10) — ผลจริงระหว่างรัน 40 VUs: `active 1, idle 10`
+- DB connections `active` ไม่เกิน ~10 ต่อ API instance (connection pool ของ node-postgres `max` = 10) — ตัวอย่างระหว่างรัน 40 VUs: `active 1, idle 10`
 
 | สิ่งที่เห็น | ความหมาย |
 |---|---|
@@ -56,7 +56,7 @@ docker compose exec postgres psql -U rms -d request_management \
 | PostgreSQL CPU สูง หรือ `active` ชน 10 | Database / connection pool เป็นคอขวด |
 | CPU ทั้งเครื่องเต็ม (รวม k6) | เครื่องทั้งเครื่องเป็นคอขวด |
 
-**ผลอ้างอิง (เครื่องเตรียมเอกสาร 2 vCPU, เครื่องว่าง, ช่วง Hold 2 นาที):** 40 VUs, Think Time 0.2 s → 186.3 req/s, avg 13.47 ms, P95 48.76 ms,
+**ผลอ้างอิง (เครื่อง 2 vCPU, เครื่องว่าง, ช่วง Hold 2 นาที):** 40 VUs, Think Time 0.2 s → 186.3 req/s, avg 13.47 ms, P95 48.76 ms,
 P99 107.42 ms, Error 0% — `results/20261203-155644-before-lb1-user-vus40/digest.md`
 
 ## เฉลย / คืนค่า
@@ -66,6 +66,3 @@ P99 107.42 ms, Error 0% — `results/20261203-155644-before-lb1-user-vus40/diges
 - รูปแบบข้อสรุป: *"จาก 20 → 40 VUs RPS เพิ่มเพียง __% แต่ P95 เพิ่มจาก __ เป็น __ ms ขณะที่ API CPU __% และ postgres __% → คอขวดคือ ____"*
 - ไม่ต้องแก้ไฟล์จึงไม่ต้องคืนค่า · ถ้าเปิด `-e ENABLE_WRITE=true` ให้ reset ข้อมูลด้วย `db:seed:perf` อีกครั้ง
 - `HTTP 429` ตอน login = รันติดกันเกิน 20 login/นาที → รอ 1 นาที หรือลด `PERF_USERS`
-
-*ตรวจแล้ว 3 ธ.ค. 2026 กับ perf stack แยก (:4100) ขณะเครื่องมีงานอื่น (load average ~5): VUS=10 exit 0, VUS=40 + `P95_MS=20` exit 99 ตามข้างบน
-— ตัวเลขช่วงตรวจนี้ใช้ดูรูปแบบเท่านั้น ตัวเลขอ้างอิงคือผลเครื่องว่างด้านบน · ระดับ 20 และ 80 VUs ไม่ได้รันในการตรวจรอบนี้*

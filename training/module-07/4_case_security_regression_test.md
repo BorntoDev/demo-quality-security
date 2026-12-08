@@ -40,17 +40,17 @@ TESTS=test/security training/module-07/scripts/run-security-regression.sh  # เ
          Tests  1 failed | 32 passed (33)
    ```
 
-   บน `training/m07` Unit Test (`npm test`, 7 Tests) ไม่จับกรณีนี้ — Unit Test ของ `canViewRequest()` ยังผ่าน เพราะฟังก์ชันไม่ได้เปลี่ยน แค่ไม่ถูกเรียก
-   (บน branch รวม `training/modules-4-7-8` Module 4 เพิ่ม `requests.service.visibility.spec.ts` ซึ่งจับได้ด้วย: Unit `1 failed | 9 passed`)
+   Unit Test ของ Module 4 (`requests.service.visibility.spec.ts`) จับได้ด้วย: Unit `1 failed | 9 passed` — ส่วน Unit Test ของ
+   `canViewRequest()` เองยังผ่าน เพราะฟังก์ชันไม่ได้เปลี่ยน แค่ไม่ถูกเรียก
 4. คืนค่า (`git checkout -- apps/api/src/requests/requests.service.ts`) → รันใหม่ → **Pass**
 5. ลองสมมติ Status ผิด: ใน `access-control.e2e-spec.ts` เปลี่ยน `.expect(404)` ตามคอมเมนต์ `ลองทำ` เป็น `.expect(403)` → รัน → **Fail**:
    `Error: expected 403 "Forbidden", got 404 "Not Found"` — RMS ตั้งใจตอบ 404 เพื่อไม่บอกว่า ID นั้นมีอยู่จริง → คืนค่า
 6. (ลองต่อ) Patch แบบ MR จริง: `git apply training/module-07/workshop/patches/mr-a-request-detail-shortcut.patch`
-   (`getById()` ข้าม `findVisibleRequest()` — บน `training/m07` Lint, Typecheck, Unit Test ยังผ่าน) → `SEC-AUTHZ-02` Fail แบบเดียวกัน → `git apply -R …`
+   (`getById()` ข้าม `findVisibleRequest()` — Lint, Typecheck ยังผ่าน แต่ Unit Test ของ Module 4 Fail: `1 failed | 9 passed`) → `SEC-AUTHZ-02` Fail แบบเดียวกัน → `git apply -R …`
 
 ## ผลที่ควรเห็น
 
-| ขั้น | ผล (รันจริงใน Cloud Sandbox 2026-12-03) |
+| ขั้น | ผล |
 |---|---|
 | 1 / 4 | 33 passed, exit 0 (ทั้ง Suite รวม smoke: 37 passed) |
 | 3 | 1 failed: `expected 404 "Not Found", got 200 "OK"`, exit 1 |
