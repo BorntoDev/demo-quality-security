@@ -29,8 +29,9 @@ npm run test:cov && npm run lint:report   # แล้ว Scan version 1.1.0 ต�
    Error: expected 403 "Forbidden", got 200 "OK"
    Error: expected 400 "Bad Request", got 200 "OK"
    AssertionError: expected 'REJECTED' to be 'PENDING'
-   Tests  6 failed | 4 passed (10)
+   Tests  6 failed | 37 passed (43)
    ```
+   (6 ข้อที่ Fail อยู่ใน `overdue-requests.e2e-spec.ts` ทั้งหมด ส่วน 37 ข้อที่ผ่านคือ e2e เดิมของ API)
    (ถ้า database มี perf seed ข้อสุดท้ายจะ Fail ด้วย `expected 7409 to be less than or equal to 50`)
 3. แก้ทีละ test ตาม comment `ลองทำ (Case 6)` ในไฟล์ e2e — รัน `npm run test:e2e` ซ้ำหลังแก้แต่ละเรื่อง
    - 403 → `@Roles(Role.ADMIN)` ที่ controller + ตรวจ role ใน service
@@ -38,7 +39,7 @@ npm run test:cov && npm run lint:report   # แล้ว Scan version 1.1.0 ต�
    - เฉพาะ PENDING / เก่าก่อน / ≤ 50 → query ใน repository: `where status = PENDING AND createdAt <= cutoff`, `orderBy createdAt asc`, `take 50`
    - ใช้ `this.clock.now()` แทน `Date.now()` และเพิ่ม unit test ของ service / rule ใหม่ (Coverage on New Code)
 4. หมดเวลา / อยากเทียบ: `git stash` แล้ว `bash training/module-04/workshop/start-workshop.sh --solution` → `git diff HEAD~1` คือการแก้ทั้งหมด
-5. บน branch ที่แก้เสร็จ (หรือ branch เฉลย) → **Pass**: `npm run test:e2e` → `Tests  10 passed (10)` · `npm test` → `Tests  14 passed (14)` (เฉลย) · `npm run lint` → 0 problems
+5. บน branch ที่แก้เสร็จ (หรือ branch เฉลย) → **Pass**: `npm run test:e2e` → `Tests  43 passed (43)` · `npm test` → `Tests  14 passed (14)` (เฉลย) · `npm run lint` → 0 problems
 6. Scan version 1.1.0 → Quality Gate **Passed**: New issues 0, Coverage **83.3%** บน 10 New Lines to cover, Duplications 0.0%
 7. ตรวจความพร้อมก่อน Merge (Checklist หมวด 10): Blocking ถูกแก้และ Thread resolve · Test + Lint + Gate ผ่านหลังการแก้ครั้งล่าสุด · Approve (GitLab Free: ไม่บังคับ — ทีมตกลงกติกาเอง) → ตัดสิน Merge / Request changes (**ไม่ต้อง merge จริง**)
 
@@ -48,7 +49,7 @@ npm run test:cov && npm run lint:report   # แล้ว Scan version 1.1.0 ต�
 |---|---|---|---|
 | `npm run lint` | **2 errors** | 0 | 0 |
 | `npm test` (unit) | 10 passed | 10 passed | 14 passed |
-| `npm run test:e2e` | **6 failed** / 4 passed | **6 failed** / 4 passed | 10 passed |
+| `npm run test:e2e` | **6 failed** / 37 passed | **6 failed** / 37 passed | 43 passed |
 | Quality Gate (New Code) | **Failed** — 3 new issues | **Passed** | **Passed** — Coverage 83.3% |
 | `GET /api/requests/overdue` (perf seed 10,000) | 7,336 items (รวม REJECTED 1,486), 2.8 MB, median 0.17–0.28 s | (query เดิม) | 50 items, 18 KB, median ~0.02 s |
 
