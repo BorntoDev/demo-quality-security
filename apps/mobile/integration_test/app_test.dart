@@ -1,13 +1,9 @@
-// CASE 8 — Flutter integration_test: Login ผ่าน API จริง แล้วตรวจว่าเห็น Dashboard
-// หมายเหตุ: Assertion ด้านล่างเป็น False Positive โดยตั้งใจ — ขั้นตอนแก้: training/module-03/8_case_e2e_flutter_integration_test.md
+// CASE 8 — Flutter integration_test: เปิดแอปจริง Login ผ่าน API จริง แล้วต้องเห็น Dashboard
+// ขั้นตอน: training/module-03/8_case_e2e_flutter_integration_test.md
 //
-// Integration test skeleton (Module 3) — runs the real app against the real API.
-//
-//   docker compose up -d && docker compose run --rm api-tools npm run db:seed
-//   flutter test integration_test -d <device-id> \
-//     --dart-define=API_BASE_URL=http://10.0.2.2:4000/api   # Android emulator
-//
-// Workshop flow to add: create request -> log out -> log in as admin -> approve -> verify.
+// เตรียม: ระบบต้องรันและ Seed แล้ว (ดู Case 7)
+// รัน (ใน apps/mobile):
+//   flutter test integration_test/app_test.dart -d flutter-tester --dart-define=API_BASE_URL=http://127.0.0.1:4000/api
 import 'package:flutter_test/flutter_test.dart';
 import 'package:integration_test/integration_test.dart';
 import 'package:material_ui/material_ui.dart';
@@ -42,8 +38,10 @@ void main() {
     await tester.tap(find.text('Log in'));
     await tester.pumpAndSettle();
 
-    // ลองทำ (Case 8): รันด้วย --dart-define=E2E_PASSWORD=wrong → ยัง Pass! เพราะหน้า Login ก็มีหัวข้อ 'Welcome back'
-    //    → เปลี่ยนเป็น Assertion ที่เจาะจง (ดูเฉลยใน Case 8) → Password ผิด = Fail, Password ถูก = Pass
-    expect(find.textContaining('Welcome back'), findsOneWidget);
+    // Assert: ต้องอยู่ที่ Dashboard จริง
+    // 1) หัวข้อ 'Welcome back' ของหน้า Login ต้องหายไป  2) ต้องเห็นข้อความบน Dashboard ของ user@example.com (Seed)
+    // ลองทำ (Case 8): รันด้วย --dart-define=E2E_PASSWORD=wrong-password → Fail ที่บรรทัดนี้ → รันใหม่ด้วยรหัสถูก → Pass
+    expect(find.text('Welcome back'), findsNothing);
+    expect(find.text('Welcome back, Uma'), findsOneWidget);
   });
 }
