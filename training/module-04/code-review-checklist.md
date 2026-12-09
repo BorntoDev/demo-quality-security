@@ -2,10 +2,9 @@
 
 ใช้ระหว่าง Review Merge Request — ไม่จำเป็นต้องครบทุกข้อในทุก MR ให้เลือกหมวดที่ MR นั้นแตะ
 ข้อที่มีป้าย `[Auto]` ส่วนใหญ่ถูกตรวจด้วยเครื่องมืออยู่แล้ว (ESLint / `tsc` / `flutter analyze` / Test / SonarQube) — **ดูผลของเครื่องมือก่อน** แล้วใช้เวลาของคนกับข้อที่เครื่องมือตรวจไม่ได้
-วิธีเขียน Comment และการติดป้าย Blocking / Suggestion / Question / Nitpick ดูที่ [`review-comments.md`](review-comments.md)
 
 ## 0. ก่อนเริ่มอ่าน Code
-- [ ] อ่าน Requirement / Acceptance Criteria ของ Issue ที่ MR อ้างถึง (เช่น `Closes RMS-142`)
+- [ ] อ่าน Requirement / Acceptance Criteria ของ Issue ที่ MR อ้างถึง (เช่น `Closes #123`)
 - [ ] MR description บอกว่าเปลี่ยนอะไร ทำไม และทดสอบอย่างไร — **ตรวจว่า checkbox ที่ติ๊กไว้เป็นจริง**
 - [ ] `[Auto]` Lint, typecheck, test และ SonarQube Quality Gate ผ่าน (หรือรู้ว่าทำไมไม่ผ่าน)
 - [ ] ขนาด MR พอดีกับการ Review (แนะนำ < 400 บรรทัด) ถ้าใหญ่เกินให้ขอแยก MR

@@ -12,7 +12,7 @@
 | [01](module-01/README.md) | Unit Testing | Business rules แบบ pure function + baseline unit tests (API / Web / Mobile) |
 | [02](module-02/README.md) | Dependency Injection, Mocking & Coverage | Controller → Service → Repository, `Clock`, `HttpClient`, MSW, `MockClient`, coverage scripts |
 | [03](module-03/) | Frontend & Mobile Testing | **Case 1–8** (`1_case_web_form_validation.md` … `8_case_e2e_flutter_integration_test.md`): RTL + MSW, Flutter widget test, Playwright, Flutter integration test, Before/After refactoring demo |
-| [04](module-04/) | Code Quality & Code Review | Hands-on Cases 1–6: Refactoring + tests, SonarQube (Community Build 26.11), Code review checklist, MR workshop RMS-142 (`workshop/start-workshop.sh`) |
+| [04](module-04/) | Code Quality & Code Review | Hands-on Cases 1–2: Refactoring + tests, SonarQube (Community Build 26.11) — ทุกคน Scan RMS ในเครื่องตัวเองแล้วอ่านผล, Code review checklist |
 | [05](module-05/README.md) | Threat Modeling | Data flow diagram, trust boundaries, entry points, assets, existing controls |
 | [06](module-06/README.md) | Application Security | Secure coding practices ที่มีใน base app + แนวทางแยก vulnerable version |
 | [07](module-07/) | DevSecOps | Hands-on Cases `1_case_…` – `5_case_…` (SAST, DAST, SCA, security regression test, GitLab CI pipeline), `apps/api/test/security/`, pipelines + scripts + real scan reports |

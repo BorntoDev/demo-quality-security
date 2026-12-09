@@ -1,12 +1,13 @@
-# Case 2 — SonarQube: run an analysis, read an issue, see a new issue fail the gate (4.2 SonarQube)
+# Case 2 — SonarQube: Scan RMS ในเครื่องตัวเองแล้วอ่านผล (4.2 SonarQube)
 
-**ทดสอบ / ทำอะไร:** วิเคราะห์ `examples/` ด้วย SonarQube อ่าน Measures (Cognitive Complexity) แล้วเพิ่มโค้ดที่ผิด Rule หนึ่งบรรทัด → เห็น **Issue ใหม่** และ Quality Gate **Failed** บน New Code → คืนค่า → **Passed** · ทดลองเปลี่ยน Quality Profile แล้วเห็นว่า Issue ขึ้นกับ "ชุด Rule" ไม่ใช่แค่โค้ด
+**ทดสอบ / ทำอะไร:** ทุกคนเปิด SonarQube ในเครื่องตัวเอง → รัน Test เก็บ Report → Scan ทั้ง RMS จาก Root ของ Repo → อ่านหน้า Summary (เกรด A–E) แล้วเปิด Issue `typescript:S8786` มา Triage — ผู้สอนทำไปพร้อมกันบนจอ
 
 **ไฟล์:**
-- `training/module-04/examples/src/01-review-sla/after.ts` — comment `ลองทำ (Case 2)` อยู่เหนือ `export const REVIEW_SLA_HOURS = 48;`
-- `sonar-project.properties` (root) — config ของทั้ง RMS (ใช้ใน Case 4)
+- `sonar-project.properties` (root) — config ของทั้ง RMS: projectKey `request-management-system`, path ของ Coverage (`lcov.info`) และ ESLint report
+- `apps/web/src/features/auth/validation.ts` — `EMAIL_PATTERN` (Issue `S8786` จุดที่ 1)
+- `apps/web/src/lib/backend.ts` — `backendUrl()` (Issue `S8786` จุดที่ 2)
 
-## เตรียม SonarQube (ครั้งเดียว — ผู้สอนเปิดเครื่องเดียวให้ทั้งห้องได้)
+## เตรียมก่อนวันเรียน (แจ้งผู้เรียน)
 
 | | ค่าที่ตรวจแล้ว |
 |---|---|
@@ -15,57 +16,97 @@
 | Default | Quality Profile TS/JS **Sonar way core** · Quality Gate **Sonar way** |
 
 ```bash
-docker run -d --name rms-sonarqube -p 9000:9000 \
-  -v rms-sonarqube-data:/opt/sonarqube/data -v rms-sonarqube-extensions:/opt/sonarqube/extensions \
-  sonarqube:26.11.0.134175-community
-# รอ http://localhost:9000/api/system/status → "UP" แล้ว login admin/admin (ระบบบังคับเปลี่ยนรหัส)
-# My Account → Security → Generate Token แล้ว:
-export SONAR_TOKEN=<token ของคุณ>                       # ห้าม commit token
-export SONAR_HOST_URL=http://localhost:9000 SCANNER_NETWORK="--network host"           # Linux
-# export SONAR_HOST_URL=http://host.docker.internal:9000 SCANNER_NETWORK=""          # macOS / Windows (ยังไม่ได้ทดสอบ)
+# ติดตั้ง Docker Desktop (Linux: Docker Engine) · RAM ว่าง ~2 GB
+docker pull sonarqube:26.11.0.134175-community
+docker pull sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0
+sudo sysctl -w vm.max_map_count=262144     # Linux เท่านั้น
+npm run setup                              # ที่ Root: ติดตั้ง dependency ของ apps/api และ apps/web
 ```
 
-ใช้ RAM ~2 GB · Linux ต้อง `sudo sysctl -w vm.max_map_count=262144` · Community Build **ไม่รองรับ** Dart/Flutter (ใช้ `flutter analyze`), Branch และ Merge Request analysis (scanner หยุดด้วย *"Developer Edition or above is required"*) — การต่อ GitLab CI อยู่ใน Module 7
-
-**รัน (ใน `training/module-04/examples`):**
-```bash
-npm install && npm run test:cov       # coverage/lcov.info จาก test จริง
-docker run --rm $SCANNER_NETWORK -v "$PWD:$PWD" -w "$PWD" -e SONAR_HOST_URL -e SONAR_TOKEN \
-  sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0 \
-  -Dsonar.projectKey=rms-m04-<ชื่อ>-examples -Dsonar.sources=src -Dsonar.tests=src \
-  -Dsonar.test.inclusions='src/**/*.test.ts' -Dsonar.exclusions='src/**/*.test.ts' \
-  -Dsonar.javascript.lcov.reportPaths=coverage/lcov.info
-```
-
-ต้อง Mount ด้วย **path เดิม** (`-v "$PWD:$PWD" -w "$PWD"`) — ถ้าใช้ `/usr/src` scan ยังผ่าน แต่ Issue จาก ESLint (ไฟล์ `reports/eslint.json` ที่เก็บ absolute path) จะหายทั้งหมด
+Community Build **ไม่รองรับ** Dart/Flutter (ใช้ `flutter analyze`), Branch และ Merge Request analysis (scanner หยุดด้วย *"Developer Edition or above is required"*) — การต่อ GitLab CI อยู่ใน Module 7
 
 ## ลองทำ
 
-1. รัน Scan ครั้งแรก → http://localhost:9000 → project ของคุณ: **0 issues** (Profile *Sonar way core*)
-2. **Measures → Complexity → Cognitive Complexity**: `01-review-sla/before.ts` = **32**, `after.ts` = **4** (Cyclomatic กลับเพิ่ม 13 → 17 เพราะมีฟังก์ชันมากขึ้น — Cognitive วัดความอ่านยาก, Cyclomatic วัดจำนวนเส้นทาง)
-3. ใน `after.ts` ตรง `ลองทำ (Case 2)` เปลี่ยนเป็น `export const REVIEW_SLA_HOURS = parseInt('48');` → `npm run test:cov` → ยัง **Pass** `Tests  40 passed (40)`
-4. Scan อีกครั้ง → Issue ใหม่ 1 รายการ และ Quality Gate **Failed**:
-   ```text
-   typescript:S7773  src/01-review-sla/after.ts:10  Prefer `Number.parseInt` over `parseInt`.
-   Impact: Reliability / Medium, Maintainability / Low
-   Quality Gate: Failed — new_violations = 1 (บรรทัดที่แก้แต่ยังไม่ commit นับเป็น New Code)
+1. **เปิด SonarQube** (เปิด Docker Desktop ก่อน รอจนขึ้น Running) — ทำตั้งแต่ต้น Module 4 พอถึง 4.2 Server จะพร้อมแล้ว
+   ```bash
+   docker run -d --name rms-sonarqube -p 9000:9000 sonarqube:26.11.0.134175-community
    ```
-   เปิด Issue แล้วอ่านทีละส่วน: Rule key → Impact → Effort → แท็บ *Why is this an issue?* / *How can I fix it?*
-5. คืนค่าเป็น `= 48;` → `npm run test:cov` → Scan → **0 open issues**, Quality Gate **Passed** (SonarQube ปิด Issue ให้เอง)
-6. (ทำเพิ่ม) Project Settings → Quality Profiles → TypeScript = **Sonar way extended** → Scan ซ้ำ → **6 issues** (`S3776` Cognitive Complexity 32 ใน `before.ts` + `S7781` × 5 ใน `02-csv-export/before.ts`) ทั้งที่โค้ดเหมือนเดิม
+   รอ 1–2 นาที (http://localhost:9000/api/system/status เป็น `UP`) → เปิด http://localhost:9000 → Login `admin` / `admin` → ระบบบังคับตั้งรหัสใหม่
+   อยากเก็บข้อมูลไว้แม้ลบ Container: เพิ่ม `-v rms-sonarqube-data:/opt/sonarqube/data -v rms-sonarqube-extensions:/opt/sonarqube/extensions`
+2. **สร้าง Token ของตัวเอง** — http://localhost:9000 → My Account → Security → Generate Token แล้ว
+   ```bash
+   export SONAR_TOKEN=<your-token>   # ห้าม commit token · export อยู่แค่ Terminal นั้น
+   ```
+3. **รัน Test เก็บ Report** (ที่ Root ของ Repo) — SonarQube ไม่รัน Test เอง แค่อ่านไฟล์ Report
+   ```bash
+   (cd apps/api && npm run test:cov && npm run lint:report)
+   (cd apps/web && npm run test:cov && npm run lint:report)
+   ```
+   ได้ `coverage/lcov.info` + `reports/eslint.json` ของแต่ละ App — ถ้าข้ามข้อนี้ Scan ยังรันได้ แต่ Coverage จะไม่ตรงกับผลด้านล่าง
+4. **Scan** — ต้องรันที่ Root ของ Repo (โฟลเดอร์ที่มี `sonar-project.properties`)
+   ```bash
+   # Linux
+   docker run --rm --network host -v "$PWD:$PWD" -w "$PWD" -e SONAR_HOST_URL=http://localhost:9000 -e SONAR_TOKEN sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0
+
+   # macOS / Windows (WSL)
+   docker run --rm -v "$PWD:$PWD" -w "$PWD" -e SONAR_HOST_URL=http://host.docker.internal:9000 -e SONAR_TOKEN sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0
+   ```
+   - ไม่ต้องใส่ `-Dsonar.projectKey` — Scanner อ่านจาก `sonar-project.properties` · ทุกคนใช้ Server ของตัวเองจึงไม่ชนกัน
+   - ขึ้น `ERROR You must define the following mandatory properties: sonar.projectKey` (และ `Project root configuration file: NONE`) = รันผิดโฟลเดอร์ → `cd` กลับ Root แล้วรันใหม่
+   - ต้อง Mount ด้วย **path เดิม** (`-v "$PWD:$PWD" -w "$PWD"`) — ถ้าใช้ `/usr/src` Scan ยังผ่าน แต่ Issue จาก ESLint (`reports/eslint.json` เก็บ absolute path) จะหายทั้งหมด
+   - macOS (Apple Silicon): ต่อ Server ผ่าน `host.docker.internal` ได้ · ขึ้น `WARNING: The requested image's platform (linux/amd64) does not match ...` ไม่เป็นไร (image เป็น amd64 Docker จำลองให้) · Windows (WSL): ยังไม่ได้ทดสอบ
+5. **ดูผล** — http://localhost:9000 → Project **Request Management System (Training)** → Summary → แท็บ Overall Code แล้วไล่อ่านทีละช่อง (ตาราง "ผลที่ควรเห็น") → แท็บ Issues → เปิด `S8786` → แท็บ *Where is the issue?* / *Why is this an issue?* / *How can I fix it?*
+6. **ปิดเมื่อเลิกใช้**
+   ```bash
+   docker stop rms-sonarqube    # หยุด Server (ข้อมูลยังอยู่)
+   docker start rms-sonarqube   # เปิดอีกครั้ง
+   docker rm -f rms-sonarqube   # ลบทิ้ง (ข้อมูลหาย ถ้าไม่ได้ใส่ Volume)
+   ```
+   แล้วค่อยปิด Docker Desktop
 
 ## ผลที่ควรเห็น
 
-| | Quality Profile | Quality Gate |
+หน้า Summary ของ RMS `main` (Overall Code) — 4.4k Lines of code (ไม่นับบรรทัดว่าง / Comment) จากทั้งหมด 5.3k บรรทัด
+
+| ช่อง | วัดอะไร | ค่าของ RMS | เกรดคิดยังไง |
+|---|---|---|---|
+| Security | ช่องโหว่ที่ถูกโจมตีได้ | 0 issues · **A** | ตาม Issue ที่ร้ายแรงที่สุดที่ยังเปิด: ไม่มี (หรือแค่ Info) = A · Low = B · Medium = C · High = D · Blocker = E |
+| Reliability | Bug ที่ทำให้ระบบทำงานผิด | 2 issues · **C** | เกณฑ์เดียวกับ Security — มี `S8786` ระดับ Medium 2 จุดจึงได้ C |
+| Maintainability | Code ที่แก้ / ดูแลยาก | 0 issues · **A** | Technical Debt Ratio = เวลาแก้ ÷ เวลาเขียนใหม่ (30 นาที/บรรทัด): A ≤ 5% · B < 10% · C < 20% · D < 50% · E ≥ 50% |
+| Accepted issues | Issue ที่ทีมเลือกไม่แก้ (ต้องเขียนเหตุผล) | 0 | ไม่มีเกรด |
+| Coverage | % Code ที่ Test วิ่งผ่าน (บรรทัด + เงื่อนไข) — นำเข้าจาก lcov | 27.9% (972 lines to cover) | ไม่มีเกรด |
+| Duplications | % บรรทัดที่ซ้ำ | 0.0% (5.3k lines) | ไม่มีเกรด |
+| Security Hotspots | Code เสี่ยงที่ต้องให้คนรีวิว (ป้าย *Deprecated* = Sonar กำลังย้ายไปเป็น Security Issue) | 0 · **A** | ตาม % ที่รีวิวแล้ว: A ≥ 80% · B ≥ 70% · C ≥ 50% · D ≥ 30% · E < 30% |
+
+Quality Gate **Sonar way** ตั้งเกณฑ์บน New Code: ไม่มี Issue ใหม่ · Hotspot รีวิวครบ · Coverage ≥ 80% · Duplications ≤ 3%
+
+สถานะ Issue: **Open** → แก้แล้ว Scan ใหม่ SonarQube ปิดเอง · **Accepted** (ยอมรับความเสี่ยง ต้องเขียนเหตุผล) · **False positive** (Rule ตีความผิด)
+
+## Triage `S8786` (Regex backtracking)
+
+Rule เดียวกันเจอ 2 จุด แต่ตัดสินใจไม่เหมือนกัน — ต้องดูบริบท
+
+| จุด | Input มาจาก | ตัดสินใจ |
 |---|---|---|
-| คืออะไร | ชุด Rule ที่ใช้ตรวจ (แยกตามภาษา) | เงื่อนไขผ่าน / ไม่ผ่านของทั้ง Project |
-| ผลลัพธ์ | Issues | Passed / Failed |
-| Built-in (26.11, TS) | **Sonar way core** (default, 199 rules), extended (252), comprehensive (440), Sonar agentic AI (376) | **Sonar way**: New Code มี 0 issues, Hotspots reviewed, Coverage ≥ 80%, Duplications ≤ 3% |
-| ในเคสนี้ | core 0 → extended 6 issues (ข้อ 6) | 1 new issue → Failed (ข้อ 4) |
+| `EMAIL_PATTERN` ใน `validation.ts` (ฟอร์ม Login ฝั่ง Browser — API ตรวจซ้ำด้วย `@IsEmail`) | ผู้ใช้พิมพ์ | **แก้** |
+| `backendUrl()` ใน `backend.ts` | `process.env.API_URL` ที่ทีมตั้งเอง หรือค่าคงที่ | **Accept** พร้อมเหตุผล หรือแก้ก็ได้ |
 
-อ่านหน้า Summary: Quality Gate → Security / Reliability / Maintainability (Issue + Rating A–E) → Coverage (Line + Condition, นำเข้าจาก lcov — SonarQube ไม่รัน Test เอง) → Duplications · สถานะ Issue: **Open** → แก้แล้วปิดเอง, **Accepted** (ยอมรับความเสี่ยง ต้องเขียนเหตุผล), **False positive** · Triage ต้องดูบริบท: RMS `main` มี `S8786` (Regex backtracking) 2 จุด — `EMAIL_PATTERN` รับ Input ผู้ใช้ (ควรแก้) ส่วน `backendUrl()` ใช้ `API_URL` ที่ทีมคุม (อาจ Accept)
+ทำไมช้า: `/^[^\s@]+@[^\s@]+\.[^\s@]+$/` — ส่วนหลัง `@` กินจุดได้ Regex จึงลองทุกจุดเป็นตัวคั่น เวลาโตแบบกำลังสองตามความยาวข้อความ (วัดใน Node 22 กับ `a@` + จุด n ตัว + `@`: 10,000 ตัว 235 ms · 40,000 ตัว 2.2 วินาที) · `/\/+$/` ไม่ล็อกจุดเริ่ม จึงลองเริ่มจาก `/` ทุกตัว (40,000 ตัว ~1.1 วินาที)
 
-## เฉลย / คืนค่า
+วิธีแก้ (ถ้าผู้เรียนถาม):
 
-- ข้อ 4: แก้ด้วย `Number.parseInt('48', 10)` หรือดีที่สุดคือคืนค่าคงที่ `48` เหมือนเดิม
-- คืนค่า: `git checkout -- training/module-04/examples/src/01-review-sla/after.ts` · Profile กลับเป็น *Sonar way core* · ลบ project ทดลองที่ Administration → Projects
+```ts
+// validation.ts — ห้ามส่วนก่อนจุดแรกของโดเมนมี '.' → จับคู่ได้ทางเดียว
+const EMAIL_PATTERN = /^[^\s@]+@[^\s@.]+\.[^\s@]+$/;
+
+// backend.ts — ไม่ใช้ Regex
+function trimTrailingSlashes(url: string): string {
+  let end = url.length;
+  while (end > 0 && url[end - 1] === '/') end--;
+  return url.slice(0, end);
+}
+```
+
+`EMAIL_PATTERN` ใหม่ให้ผลต่างจากเดิมเฉพาะเมื่อโดเมนขึ้นต้นด้วยจุด (เช่น `a@..com`) — เทียบกับข้อความสั้นทุกแบบ 349,524 ข้อความ · ยังไม่ได้ Scan ซ้ำเพื่อยืนยันว่า SonarQube ปิด Issue — ลองก่อนวันสอน
+
+ลองทำเพิ่ม: แก้ `EMAIL_PATTERN` → รันข้อ 3 → Scan (ข้อ 4) ซ้ำ → ดูว่า Issue ปิดเองไหม และเกรด Reliability เปลี่ยนหรือไม่ (ยังเหลือ `backendUrl()` อีก 1 จุด) · คืนค่า: `git checkout -- apps/web/src/features/auth/validation.ts`

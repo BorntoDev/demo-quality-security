@@ -30,7 +30,7 @@ npm test
 
 ## ผลที่ควรเห็น
 
-| ตัวอย่าง | Smell ใน Before | Refactoring ใน After | SonarQube (Case 2) |
+| ตัวอย่าง | Smell ใน Before | Refactoring ใน After | SonarQube (Scan `examples/`) |
 |---|---|---|---|
 | `01-review-sla` | Long Method, Magic Number, Nested Condition, Unclear Naming | Rename, Extract Constant, Extract Function, Guard Clause | Cognitive Complexity 32 → 4 |
 | `02-csv-export` | Duplicated Code (escape CSV 5 จุด) | Extract Function + Column definitions (DRY) | CPD ไม่เห็น (สั้นกว่าเกณฑ์) |
