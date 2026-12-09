@@ -107,6 +107,6 @@ function trimTrailingSlashes(url: string): string {
 }
 ```
 
-`EMAIL_PATTERN` ใหม่ให้ผลต่างจากเดิมเฉพาะเมื่อโดเมนขึ้นต้นด้วยจุด (เช่น `a@..com`) — เทียบกับข้อความสั้นทุกแบบ 349,524 ข้อความ · ยังไม่ได้ Scan ซ้ำเพื่อยืนยันว่า SonarQube ปิด Issue — ลองก่อนวันสอน
+`EMAIL_PATTERN` ใหม่ให้ผลต่างจากเดิมเฉพาะเมื่อโดเมนขึ้นต้นด้วยจุด (เช่น `a@..com`) — เทียบกับข้อความสั้นทุกแบบ 349,524 ข้อความ · ลองแล้ว: แก้ `EMAIL_PATTERN` แล้ว Scan ซ้ำ Issue จุดนี้หายไป
 
-ลองทำเพิ่ม: แก้ `EMAIL_PATTERN` → รันข้อ 3 → Scan (ข้อ 4) ซ้ำ → ดูว่า Issue ปิดเองไหม และเกรด Reliability เปลี่ยนหรือไม่ (ยังเหลือ `backendUrl()` อีก 1 จุด) · คืนค่า: `git checkout -- apps/web/src/features/auth/validation.ts`
+ผู้สอนสาธิตเร็ว ๆ บนจอ: แก้ `EMAIL_PATTERN` → รันข้อ 3 → Scan (ข้อ 4) ซ้ำ → Issue จุดนี้หาย · `backendUrl()` ไม่ต้องแก้ · คืนค่า: `git checkout -- apps/web/src/features/auth/validation.ts`

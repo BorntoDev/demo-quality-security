@@ -32,7 +32,7 @@
 1. **SonarQube คืออะไร (2 นาที)** — Static analysis = วิเคราะห์ source โดยไม่รันโปรแกรม; ESLint/`tsc`/`flutter analyze` อยู่ใน editor แล้ว ส่วน SonarQube เป็น Server ตรวจคุณภาพ Code (Community Build ใช้ฟรี) รวม Issue + coverage + duplication + เกรด A–E + history
 2. **ทุกคนลองทำในเครื่องตัวเอง (13 นาที)** — ทำตาม [Case 2](2_case_sonarqube_read_issues.md) ข้อ 1–4 ผู้สอนทำไปพร้อมกันบนจอ: เปิด SonarQube → Token → `test:cov` + `lint:report` → Scan ที่ Root · เจอ `must define ... sonar.projectKey` = รันผิดโฟลเดอร์
 3. **อ่าน Report (7 นาที)** — project `request-management-system`: Summary → Overall Code ไล่ทีละช่อง (ตาราง "ผลที่ควรเห็น" ใน Case 2: Security A, Reliability 2 issues → C, Maintainability A, Coverage 27.9%, Duplications 0.0%) → เกรด Security / Reliability ดูจาก Issue ที่ร้ายแรงที่สุด ไม่ใช่จำนวน → Issues → เปิด `S8786` ใน `apps/web/src/features/auth/validation.ts` → แท็บ *Why is this an issue?*
-4. **Triage (3 นาที)** — issue เดียวกันใน `apps/web/src/lib/backend.ts` (regex กับค่า `API_URL` จาก env) เสี่ยงเท่ากันไหม? → `EMAIL_PATTERN` รับ Input ผู้ใช้ → แก้ · `backendUrl()` ใช้ค่าที่ทีมคุม → Accept พร้อมเหตุผลได้ (วิธีแก้ทั้งสองจุดอยู่ใน Case 2)
+4. **Triage (3 นาที)** — issue เดียวกันใน `apps/web/src/lib/backend.ts` (regex กับค่า `API_URL` จาก env) เสี่ยงเท่ากันไหม? → `EMAIL_PATTERN` รับ Input ผู้ใช้ → แก้ · `backendUrl()` ใช้ค่าที่ทีมคุม → Accept พร้อมเหตุผลได้ · **สาธิตเร็ว ๆ:** แก้ `EMAIL_PATTERN` → Scan ซ้ำ → Issue หาย (`backendUrl()` ไม่ต้องแก้ — วิธีแก้อยู่ใน Case 2)
    - ห้ามสอน: branch / MR analysis, MR decoration, Dart — Community Build ไม่รองรับ (Verified); การต่อกับ GitLab CI อยู่ใน Module 7
 
 ## 4.3 Code Review Checklist (5 นาที)
