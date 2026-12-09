@@ -1,0 +1,3 @@
+# Output of Case 2 (docker run ... zap-baseline.py -r zap-report.html) stays out of Git
+*.html
+zap.yaml

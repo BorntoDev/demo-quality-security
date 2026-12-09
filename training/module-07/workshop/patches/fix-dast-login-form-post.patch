@@ -1,0 +1,15 @@
+diff --git a/apps/web/src/features/auth/components/login-form.tsx b/apps/web/src/features/auth/components/login-form.tsx
+index b6e72e7..d85d0a3 100644
+--- a/apps/web/src/features/auth/components/login-form.tsx
++++ b/apps/web/src/features/auth/components/login-form.tsx
+@@ -67,8 +67,8 @@ export function LoginForm({ next, sessionExpired = false }: LoginFormProps) {
+       )}
+ 
+       {/* CASE 2 — DAST (training/module-07/2_case_dast_zap_baseline.md): ZAP submits this form and the password ends up in the URL. */}
+-      {/* ลองทำ (Case 2): <form> ยังไม่มี method="post" — เพิ่มให้ แล้ว Build Web ใหม่และสแกนอีกครั้ง */}
+-      <form noValidate onSubmit={handleSubmit} aria-label="Login" className="space-y-5">
++      {/* Fixed (Case 2): method="post" keeps the password out of the URL if the form is submitted before JavaScript loads. */}
++      <form method="post" noValidate onSubmit={handleSubmit} aria-label="Login" className="space-y-5">
+         <TextField
+           id="email"
+           name="email"

@@ -66,6 +66,8 @@ export function LoginForm({ next, sessionExpired = false }: LoginFormProps) {
         </Alert>
       )}
 
+      {/* CASE 2 — DAST (training/module-07/2_case_dast_zap_baseline.md): ZAP submits this form and the password ends up in the URL. */}
+      {/* ลองทำ (Case 2): <form> ยังไม่มี method="post" — เพิ่มให้ แล้ว Build Web ใหม่และสแกนอีกครั้ง */}
       <form noValidate onSubmit={handleSubmit} aria-label="Login" className="space-y-5">
         <TextField
           id="email"

@@ -6,10 +6,10 @@
 10054	FAIL	(Cookie without SameSite Attribute)
 90022	FAIL	(Application Error Disclosure)
 # CASE 2 — DAST (training/module-07/2_case_dast_zap_baseline.md)
-# ลองทำ (Case 2): เปลี่ยน WARN ในบรรทัด 10038 ด้านล่างเป็น FAIL แล้วรัน run-dast.sh → exit 1
+# ลองทำ (Case 2)
+10024	FAIL	(Information Disclosure - Sensitive Information in URL - RMS: High, the login form has no method=post so the password goes into the URL)
 10038	WARN	(Content Security Policy (CSP) Header Not Set - known issue, see security-reports/README.md)
 10055	WARN	(CSP: directive issues - known issue (Helmet default CSP on Swagger UI))
-10024	WARN	(Information Disclosure - Sensitive Information in URL - known issue (login form without method=post))
 10096	IGNORE	(Timestamp Disclosure - Unix - false positive: numeric constants in swagger-ui bundles)
 10109	IGNORE	(Modern Web Application - informational)
 10111	IGNORE	(Authentication Request Identified - informational)

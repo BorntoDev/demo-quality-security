@@ -1,57 +1,135 @@
-# Case 3 — SCA ด้วย Trivy: CVE ใน Dependency → Override → ผ่าน
+# Case 3 — SCA: หา Library ที่มีช่องโหว่ด้วย Trivy
 
-**ทดสอบ / ทำอะไร** — สแกน Lockfile ของทุก App (`package-lock.json`, `pubspec.lock`) หา Dependency ที่มี CVE แล้วแก้แบบไม่ทำให้
-Prisma พัง — Job `sca:trivy` ใน Pipeline (Case 5) ใช้คำสั่งเดียวกัน และ Fail เมื่อพบ HIGH / CRITICAL
+**Trivy คืออะไร** — เครื่องมือที่อ่านไฟล์ Lockfile (`package-lock.json`, `pubspec.lock`) เพื่อดูว่าโปรเจกต์ใช้ Library ตัวไหน
+เวอร์ชันอะไร แล้วเทียบกับฐานข้อมูลช่องโหว่ (CVE) ว่าตัวไหนมีช่องโหว่ที่รู้กันแล้ว
 
-**ไฟล์**
+## 1. ติดตั้ง (ทำครั้งเดียว)
 
-- `apps/api/package.json`, `apps/api/package-lock.json` — ที่แก้ (JSON ใส่คอมเมนต์ไม่ได้ จึงไม่มีคอมเมนต์ `ลองทำ` ในไฟล์นี้)
-- `training/module-07/security/trivy/trivyignore.example.yaml` — ตัวอย่าง Risk Acceptance ที่มีวันหมดอายุ (มีคอมเมนต์ `CASE 3`)
-
-**รัน**
+| เครื่อง | คำสั่ง |
+|---|---|
+| macOS | `brew install trivy` |
+| Linux / Windows (ใช้ใน WSL) | ดาวน์โหลดไฟล์ `.deb` แล้วติดตั้ง (คำสั่งด้านล่าง) |
 
 ```bash
-training/module-07/scripts/run-sca.sh          # trivy fs → trivy-sca.json แล้ว Gate: HIGH,CRITICAL → exit 1
-(cd apps/api && npm ls effect)                 # Dependency นี้มาจากไหน
+wget https://github.com/aquasecurity/trivy/releases/download/v0.77.0/trivy_0.77.0_Linux-64bit.deb
+sudo dpkg -i trivy_0.77.0_Linux-64bit.deb
 ```
 
-ครั้งแรก Trivy ดาวน์โหลดฐานข้อมูลช่องโหว่ (~140 MB, เก็บใน `~/.cache/trivy`) · Report: `training/module-07/security-reports/local/trivy-sca.json`
+ตรวจว่าติดตั้งแล้ว:
 
-## ลองทำ
+```bash
+trivy --version
+```
 
-1. รัน `run-sca.sh` → **Fail** (exit 1):
+ไม่อยากติดตั้ง แต่มี Docker → ดูหัวข้อ "ใช้ Docker แทน" ท้ายไฟล์
 
-   ```text
-   Total: 1 (HIGH: 1, CRITICAL: 0)
-   │ effect  │ CVE-2026-121707 │ HIGH │ fixed │ 3.20.0 │ 3.22.1 │ Effect: ReDoS in Schema.TemplateLiteral compiled regex │
+## 2. รัน
+
+เปิด Terminal ที่โฟลเดอร์บนสุดของ Repository แล้วรัน:
+
+```bash
+trivy fs --scanners vuln --severity HIGH,CRITICAL .
+```
+
+- `fs` สแกนไฟล์ในเครื่อง
+- `--scanners vuln` หาเฉพาะช่องโหว่ของ Library
+- `--severity HIGH,CRITICAL` แสดงเฉพาะระดับสูงและวิกฤต
+- `.` สแกนทั้ง Repository
+
+ครั้งแรก Trivy จะดาวน์โหลดฐานข้อมูลช่องโหว่ก่อน ต้องต่อ Internet และรอสักครู่
+
+## 3. อ่านผล
+
+ส่วนแรกบอกว่าสแกนไฟล์ไหนบ้าง และเจอกี่ตัว:
+
+```text
+│ apps/api/package-lock.json   │ npm  │        1        │
+│ apps/mobile/pubspec.lock     │ pub  │        0        │
+│ apps/web/package-lock.json   │ npm  │        0        │
+```
+
+ส่วนที่สองบอกรายละเอียด:
+
+```text
+apps/api/package-lock.json (npm)
+Total: 1 (HIGH: 1, CRITICAL: 0)
+
+│ Library │  Vulnerability  │ Severity │ Status │ Installed Version │ Fixed Version │
+│ effect  │ CVE-2026-121707 │ HIGH     │ fixed  │ 3.20.0            │ 3.22.1        │
+```
+
+- `Library` ชื่อ Library ที่มีช่องโหว่
+- `Vulnerability` เลข CVE ของช่องโหว่
+- `Severity` ระดับความร้ายแรง
+- `Installed Version` เวอร์ชันที่ใช้อยู่
+- `Fixed Version` เวอร์ชันที่แก้แล้ว ให้อัปเกรดเป็นเวอร์ชันนี้หรือใหม่กว่า
+
+## 4. ลองทำ: แก้ช่องโหว่ใน `effect`
+
+1. ดูว่า `effect` มาจากไหน (ต้อง `npm install` ใน `apps/api` ก่อน):
+
+   ```bash
+   cd apps/api && npm ls effect
    ```
 
-2. หาที่มา: `npm ls effect` → `prisma@7.10.1` → `@prisma/config@7.10.1` → `effect@3.20.0` (**Transitive Dependency** ที่ Prisma Pin ไว้)
-3. อ่าน CVE: CVSS v4.0 **8.7** (`AV:N/AC:L/PR:N/UI:N/VA:H` — โจมตีผ่าน Network ได้ ไม่ต้อง Login กระทบ Availability) แต่ใน RMS
-   `effect` ใช้แค่ตอนรัน Prisma CLI ไม่ได้รับ Input จากผู้ใช้ → Risk จริงต่ำกว่า CVSS แต่แก้ง่าย จึงควรแก้
-4. **ทางเลือก A — แก้:** เพิ่มใน `apps/api/package.json` แล้ว `npm install` ใน `apps/api` (Lockfile เปลี่ยนเฉพาะ `node_modules/effect`)
+   ได้ `prisma@7.10.1` → `@prisma/config@7.10.1` → `effect@3.20.0` แปลว่าเราไม่ได้ติดตั้ง `effect` เอง
+   Prisma เป็นคนดึงมา (**Transitive Dependency**)
+
+2. ประเมินความเสี่ยง: CVSS 8.7 (HIGH) แต่ใน RMS `effect` ถูกใช้แค่ตอนรันคำสั่งของ Prisma ไม่ได้รับข้อมูลจากผู้ใช้
+   ความเสี่ยงจริงจึงต่ำกว่าคะแนน แต่แก้ง่าย จึงควรแก้
+
+3. **ทางเลือก A — แก้:** เพิ่มใน `apps/api/package.json` แล้วรัน `npm install` ใน `apps/api`
 
    ```json
    "overrides": { "effect": "3.22.1" }
    ```
 
-   รัน `run-sca.sh` ใหม่ → **Pass** (exit 0, ไม่มีตาราง HIGH)
-5. **ทางเลือก B — ยอมรับความเสี่ยงชั่วคราว:** `IGNOREFILE=training/module-07/security/trivy/trivyignore.example.yaml training/module-07/scripts/run-sca.sh`
-   → exit 0 จนถึง `expired_at: 2027-01-31` หลังจากนั้น Gate จะ Fail อีกครั้ง
-6. อย่าใช้ `npm audit fix --force`: `npm audit` เห็น Advisory เดียวกัน (3 high) แต่จะ **Downgrade** เป็น `prisma@6.12.0` (Breaking Change)
-   — ผลที่เก็บไว้: `training/module-07/security-reports/sca/npm-audit-api.txt`
+   กลับไปที่โฟลเดอร์บนสุดแล้วรัน Trivy ใหม่ → `apps/api/package-lock.json` เหลือ 0
 
-## ผลที่ควรเห็น
+4. **ทางเลือก B — ยอมรับความเสี่ยงชั่วคราว:** ใช้ไฟล์ที่เขียนเจ้าของ เหตุผล และวันหมดอายุไว้
 
-| ขั้น | ผล (Trivy 0.77.0) |
+   ```bash
+   trivy fs --scanners vuln --severity HIGH,CRITICAL --ignorefile training/module-07/security/trivy/trivyignore.example.yaml .
+   ```
+
+   `effect` จะไม่ขึ้นจนถึง `2027-01-31` พอเลยวันนั้นจะกลับมาขึ้นอีก
+
+5. อย่าใช้ `npm audit fix --force` เพราะจะลด Prisma จากเวอร์ชัน 7 ลงไปเป็น `prisma@6.12.0` (Breaking Change)
+   (ผลที่เก็บไว้: `training/module-07/security-reports/sca/npm-audit-api.txt`)
+
+## ใช้ใน Pipeline
+
+เติม `--exit-code 1` ถ้าเจอ HIGH หรือ CRITICAL คำสั่งจะจบด้วย exit code 1 ทำให้ Job ใน Pipeline ไม่ผ่าน (ดู Case 5)
+
+```bash
+trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .
+```
+
+## ผลที่ควรเห็น (Trivy 0.77.0)
+
+| ขั้น | ผล |
 |---|---|
-| 1 | API: HIGH 1 · Web, Mobile (`pubspec.lock`): 0 · exit 1 |
-| 4 | exit 0 · `npm audit` 0 vulnerabilities · API typecheck, Unit Test และ E2E ผ่าน, `prisma migrate status` ใช้ได้ |
-| 5 | exit 0 |
+| 2. รันครั้งแรก | API: HIGH 1 (`effect`) · Web, Mobile: 0 (ถ้าใส่ `--exit-code 1` ได้ exit 1) |
+| 4.3 ทางเลือก A | API: 0, exit 0 · `npm audit` 0 vulnerabilities · API typecheck, Unit Test, E2E ผ่าน |
+| 4.4 ทางเลือก B | ไม่ขึ้น `effect`, exit 0 |
 
 ## เฉลย / คืนค่า
 
-- เฉลยทางเลือก A (package.json + lockfile): `git apply training/module-07/workshop/patches/fix-sca-effect-override.patch` แล้วรัน `npm install` ใน `apps/api`
+- เฉลยทางเลือก A: `git apply training/module-07/workshop/patches/fix-sca-effect-override.patch` แล้ว `npm install` ใน `apps/api`
 - คืนค่า: `git apply -R training/module-07/workshop/patches/fix-sca-effect-override.patch` แล้ว `npm install` ใน `apps/api` อีกครั้ง
-- Risk Acceptance ต้องมีเจ้าของ เหตุผลเฉพาะของ RMS และวันหมดอายุ — ไม่ใช่การปิด Scanner
-- (อ่านเพิ่มเติม) Container Image ของ RMS มี HIGH เพิ่มจาก Base Image `node:24-alpine`: `training/module-07/security-reports/container/`
+- การยอมรับความเสี่ยงต้องมีเจ้าของ เหตุผลเฉพาะของ RMS และวันหมดอายุ ไม่ใช่การปิด Scanner
+
+## ใช้ Docker แทน (ไม่ต้องติดตั้ง Trivy)
+
+พิมพ์บรรทัดนี้ใน Terminal (ที่โฟลเดอร์บนสุดของ Repository) แล้วกด Enter
+
+`run-sca.sh` เป็นไฟล์ Script ที่สั่ง Trivy ใน Docker ให้สแกนแบบเดียวกับข้อ 2
+
+```bash
+training/module-07/scripts/run-sca.sh     # รันคำสั่งเดียวกันใน Docker (aquasec/trivy:0.77.0) พร้อม --exit-code 1
+IGNOREFILE=training/module-07/security/trivy/trivyignore.example.yaml training/module-07/scripts/run-sca.sh   # ทางเลือก B
+```
+
+ผลสแกนเก็บไว้ที่ `training/module-07/security-reports/local/` (Git ไม่เก็บโฟลเดอร์นี้)
+
+(อ่านเพิ่ม) Container Image ของ RMS มีช่องโหว่ HIGH เพิ่มจาก Base Image `node:24-alpine`: `training/module-07/security-reports/container/`

@@ -5,17 +5,17 @@
 | เวลา | Section | ทำอะไร | Demo / ไฟล์ |
 |---|---|---|---|
 | 0:00–0:10 | 7.1 Fundamentals | DevOps vs DevSecOps, Shift Left, automation, security ทุก phase ของ SDLC | Diagram "Traditional vs DevSecOps" (Doc) |
-| 0:10–0:30 | 7.2 Security Scanning | SAST / DAST / SCA, CVE–CVSS–Severity, triage + remediation | `run-sast.sh`, `run-sca.sh`, ZAP report (`security-reports/`) |
+| 0:10–0:30 | 7.2 Security Scanning | SAST / DAST / SCA, CVE–CVSS–Severity, triage + remediation | `semgrep`, `trivy`, ZAP report (`security-reports/`) |
 | 0:30–0:40 | 7.3 Security Regression | จาก finding → test case → verify fix → กันไม่ให้กลับมา | `apps/api/test/security/`, `run-security-regression.sh`, MR patch A |
 | 0:40–1:00 | 7.4 GitLab CI | stage / job / runner, artifacts + reports, SonarQube + scanners, merge requirements | `pipelines/gitlab-ci.reference.yml`, pipeline diagram |
 | 1:00–1:30 | 7.5 Workshop | ผู้เรียนต่อ pipeline เอง → MR fail → แก้ → ผ่าน | `5_case_gitlab_ci_pipeline.md` (ใช้ Case 1–4 ประกอบ) |
 
-**Hands-on Cases ของผู้เรียน** (ทำเองได้หลังเลิกเรียน — แต่ละไฟล์มี ทดสอบ / ไฟล์ / รัน / ลองทำ / ผลที่ควรเห็น / เฉลย):
+**Hands-on Cases ของผู้เรียน** (ทำเองได้หลังเลิกเรียน — แต่ละไฟล์มี วิธีรัน / ลองทำ / ผลที่ควรเห็น / เฉลย; Case 1–3 มีวิธีติดตั้งเครื่องมือด้วย):
 
 | Case | ใช้ใน Section | ไฟล์ที่ผู้เรียนแก้ (มีคอมเมนต์ `ลองทำ`) |
 |---|---|---|
 | [`1_case_sast_semgrep.md`](1_case_sast_semgrep.md) | 7.2 | `apps/api/src/common/middleware/request-logger.middleware.ts` |
-| [`2_case_dast_zap_baseline.md`](2_case_dast_zap_baseline.md) | 7.2 | `security/zap/baseline-rules.tsv` |
+| [`2_case_dast_zap_baseline.md`](2_case_dast_zap_baseline.md) | 7.2 | `apps/web/src/features/auth/components/login-form.tsx` (+ `security/zap/baseline-rules.tsv`) |
 | [`3_case_sca_trivy.md`](3_case_sca_trivy.md) | 7.2 | `apps/api/package.json` (+ `security/trivy/trivyignore.example.yaml`) |
 | [`4_case_security_regression_test.md`](4_case_security_regression_test.md) | 7.3 | `apps/api/src/requests/requests.service.ts`, `apps/api/test/security/access-control.e2e-spec.ts` |
 | [`5_case_gitlab_ci_pipeline.md`](5_case_gitlab_ci_pipeline.md) | 7.4–7.5 | `pipelines/gitlab-ci.starter.yml` → `.gitlab-ci.yml` |
@@ -35,6 +35,7 @@
 **เครื่องผู้สอน / ห้องเรียน**
 
 - [ ] `docker compose up -d --build` + seed (README หลัก) — web :3000, api :4000 สำหรับ DAST และ demo
+- [ ] ติดตั้ง `semgrep` และ `trivy` (วิธีติดตั้งอยู่ในหัวข้อ 1 ของ Case 1 และ Case 3) — หรือใช้ Docker images ด้านล่างผ่าน `run-sast.sh` / `run-sca.sh`
 - [ ] Pre-pull images (ขนาดโดยประมาณ): `node:24-alpine` (244 MB), `postgres:18-alpine` (434 MB), `semgrep/semgrep:1.187.0` (1.6 GB),
       `aquasec/trivy:0.77.0` (276 MB) + Trivy DB (~1.8 GB หลังแตกไฟล์ ใน `~/.cache/trivy`), `zaproxy/zap-stable:2.17.1` (3.5 GB),
       `sonarsource/sonar-scanner-cli:12.5` (1.4 GB)
@@ -57,9 +58,11 @@
 Demo (เตรียม output ไว้ก่อน ถ้า network ช้า: `security-reports/`):
 
 ```bash
-training/module-07/scripts/run-sast.sh      # Semgrep: 1 finding (exit 1)  ~20 s
-training/module-07/scripts/run-sca.sh       # Trivy: effect HIGH (exit 1)  ~5 s เมื่อมี DB แล้ว
-training/module-07/scripts/run-dast.sh      # ZAP baseline web: ~1 นาที, 0 FAIL / 3 WARN / 2 IGNORE
+semgrep scan --config p/default --config training/module-07/security/semgrep/rms-rules.yml --error apps   # 1 finding (exit 1)
+trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .                                      # effect HIGH (exit 1)
+docker run --rm -v "$PWD/training/module-07/security/zap:/zap/wrk" zaproxy/zap-stable:2.17.1 \
+  zap-baseline.py -t http://host.docker.internal:3000 -c baseline-rules.tsv -I -r zap-report.html   # ~1 นาที, คาดว่า FAIL 1 (10024 รหัสผ่านใน URL)
+# ไม่ได้ติดตั้ง semgrep / trivy หรือใช้ Linux: scripts/run-sast.sh, run-sca.sh, run-dast.sh (สแกนแบบเดียวกันใน Docker)
 open training/module-07/security-reports/dast/zap-web.html
 ```
 
