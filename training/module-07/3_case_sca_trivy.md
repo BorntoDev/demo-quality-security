@@ -78,24 +78,16 @@ Total: 1 (HIGH: 1, CRITICAL: 0)
 2. ประเมินความเสี่ยง: CVSS 8.7 (HIGH) แต่ใน RMS `effect` ถูกใช้แค่ตอนรันคำสั่งของ Prisma ไม่ได้รับข้อมูลจากผู้ใช้
    ความเสี่ยงจริงจึงต่ำกว่าคะแนน แต่แก้ง่าย จึงควรแก้
 
-3. **ทางเลือก A — แก้:** เพิ่มใน `apps/api/package.json` แล้วรัน `npm install` ใน `apps/api`
-
-   ```json
-   "overrides": { "effect": "3.22.1" }
-   ```
-
-   กลับไปที่โฟลเดอร์บนสุดแล้วรัน Trivy ใหม่ → `apps/api/package-lock.json` เหลือ 0
-
-4. **ทางเลือก B — ยอมรับความเสี่ยงชั่วคราว:** ใช้ไฟล์ที่เขียนเจ้าของ เหตุผล และวันหมดอายุไว้
+3. **แก้:** สั่งให้ npm ใช้ `effect` 3.22.1 แทนเวอร์ชันที่ Prisma ขอ (`overrides`)
 
    ```bash
-   trivy fs --scanners vuln --severity HIGH,CRITICAL --ignorefile training/module-07/security/trivy/trivyignore.example.yaml .
+   cd apps/api
+   npm pkg set overrides.effect=3.22.1
+   npm install
+   cd ../..
    ```
 
-   `effect` จะไม่ขึ้นจนถึง `2027-01-31` พอเลยวันนั้นจะกลับมาขึ้นอีก
-
-5. อย่าใช้ `npm audit fix --force` เพราะจะลด Prisma จากเวอร์ชัน 7 ลงไปเป็น `prisma@6.12.0` (Breaking Change)
-   (ผลที่เก็บไว้: `training/module-07/security-reports/sca/npm-audit-api.txt`)
+   รัน Trivy ใหม่ → `apps/api/package-lock.json` เหลือ 0
 
 ## ใช้ใน Pipeline
 
@@ -105,19 +97,10 @@ Total: 1 (HIGH: 1, CRITICAL: 0)
 trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .
 ```
 
-## ผลที่ควรเห็น (Trivy 0.77.0)
-
-| ขั้น | ผล |
-|---|---|
-| 2. รันครั้งแรก | API: HIGH 1 (`effect`) · Web, Mobile: 0 (ถ้าใส่ `--exit-code 1` ได้ exit 1) |
-| 4.3 ทางเลือก A | API: 0, exit 0 · `npm audit` 0 vulnerabilities · API typecheck, Unit Test, E2E ผ่าน |
-| 4.4 ทางเลือก B | ไม่ขึ้น `effect`, exit 0 |
-
 ## เฉลย / คืนค่า
 
-- เฉลยทางเลือก A: `git apply training/module-07/workshop/patches/fix-sca-effect-override.patch` แล้ว `npm install` ใน `apps/api`
+- เฉลย: `git apply training/module-07/workshop/patches/fix-sca-effect-override.patch` แล้ว `npm install` ใน `apps/api`
 - คืนค่า: `git apply -R training/module-07/workshop/patches/fix-sca-effect-override.patch` แล้ว `npm install` ใน `apps/api` อีกครั้ง
-- การยอมรับความเสี่ยงต้องมีเจ้าของ เหตุผลเฉพาะของ RMS และวันหมดอายุ ไม่ใช่การปิด Scanner
 
 ## ใช้ Docker แทน (ไม่ต้องติดตั้ง Trivy)
 
@@ -127,7 +110,6 @@ trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .
 
 ```bash
 training/module-07/scripts/run-sca.sh     # รันคำสั่งเดียวกันใน Docker (aquasec/trivy:0.77.0) พร้อม --exit-code 1
-IGNOREFILE=training/module-07/security/trivy/trivyignore.example.yaml training/module-07/scripts/run-sca.sh   # ทางเลือก B
 ```
 
 ผลสแกนเก็บไว้ที่ `training/module-07/security-reports/local/` (Git ไม่เก็บโฟลเดอร์นี้)

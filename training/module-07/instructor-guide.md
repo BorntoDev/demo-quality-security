@@ -15,10 +15,10 @@
 |---|---|---|
 | [`1_case_sast_semgrep.md`](1_case_sast_semgrep.md) | 7.2 | `apps/api/src/common/middleware/request-logger.middleware.ts` |
 | [`2_case_dast_zap_baseline.md`](2_case_dast_zap_baseline.md) | 7.2 | `apps/web/src/features/auth/components/login-form.tsx` (+ `security/zap/baseline-rules.tsv`) |
-| [`3_case_sca_trivy.md`](3_case_sca_trivy.md) | 7.2 | `apps/api/package.json` (+ `security/trivy/trivyignore.example.yaml`) |
+| [`3_case_sca_trivy.md`](3_case_sca_trivy.md) | 7.2 | `apps/api/package.json` |
 | [`4_case_gitlab_ci_pipeline.md`](4_case_gitlab_ci_pipeline.md) | 7.3–7.4 (ผู้สอน Demo) | `pipelines/gitlab-ci.starter.yml` → `.gitlab-ci.yml` |
 
-ถ้าเวลาไม่พอ: ข้าม Case 3 ทางเลือก B (trivyignore) และใน Case 4 ข้ามขั้นที่ 1 (Test Report) ไปขั้นที่ 2 (Security Scan) ได้เลย
+ถ้าเวลาไม่พอ: ใน Case 4 ข้ามขั้นที่ 1 (Test Report) ไปขั้นที่ 2 (Security Scan) ได้เลย
 
 ## เตรียมก่อนวันสอน (Prerequisites)
 
