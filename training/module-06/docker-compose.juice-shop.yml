@@ -1,0 +1,27 @@
+# Module 6 — OWASP Juice Shop (Hands-on Hacking Lab)
+#
+# ใช้เฉพาะ local training environment เท่านั้น — ห้าม deploy / ห้าม expose ออกนอกเครื่อง
+#
+# - bind เฉพาะ 127.0.0.1:3001 (ไม่ผูกกับ 0.0.0.0 เพื่อไม่ให้เครื่องอื่นในวง LAN เข้าถึง)
+# - NODE_ENV=unsafe: จำเป็นต้องตั้งค่านี้ มิฉะนั้น Juice Shop จะปิด challenge กลุ่ม
+#   Reflected XSS, API-only XSS, XXE และ Deprecated Interface เมื่อตรวจพบว่ารันใน Docker
+# - pin image ที่ release tag v20.5.0 (stable ล่าสุด ณ 2026-12-10) แทน latest/snapshot
+#   เพื่อให้ผล challenge คงที่ในวันสอน
+#
+# รัน:   docker compose -f docker-compose.juice-shop.yml up -d
+# รีเซ็ต: docker compose -f docker-compose.juice-shop.yml restart   (ล้าง progress ทั้งหมด)
+# ปิด:    docker compose -f docker-compose.juice-shop.yml down
+
+services:
+  juice-shop:
+    # Pinned stable release (ยืนยัน pull ได้จาก Docker Hub แล้ว 2026-12-10)
+    image: bkimminich/juice-shop:v20.5.0
+    # Fallback: ถ้า pull v20.5.0 ไม่ได้ (เครือข่ายห้องเรียนบล็อก Docker Hub) ให้ใช้ image ที่ pull ไว้ล่วงหน้า
+    #   image: bkimminich/juice-shop:latest     # เครื่องผู้สอนมี local image นี้อยู่แล้ว (รายงาน version 20.4.0-SNAPSHOT)
+    container_name: m6-juice-shop
+    environment:
+      - NODE_ENV=unsafe
+    ports:
+      - "127.0.0.1:3001:3000"
+    restart: unless-stopped
+    # Juice Shop เก็บ state ไว้ใน memory (SQLite in-memory) — restart = reset progress ให้กลุ่มถัดไป
