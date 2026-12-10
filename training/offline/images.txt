@@ -1,0 +1,35 @@
+# Offline classroom kit - every Docker image the 8 modules' labs need (14-15 Dec 2026).
+#
+# Format: <exact image reference>   # <module(s)> - <what for> (<source file:line>)
+#   - Text after "#" is a comment. Lines that start with "#" are ignored by the scripts.
+#   - "[build]" in the comment = built locally by `docker compose build` (not pulled from a registry).
+#   - "[best-effort]" = pulled, but a failure does not block the class.
+# Read by: prefetch.ps1/.sh (pull), check-offline.ps1/.sh (verify), save-images.ps1 / load-images.ps1 (USB).
+# If you change a tag here, change it in the module files too (and vice versa).
+
+# ---- RMS stack (all modules) -------------------------------------------------------------------------
+postgres:18-alpine                                 # M1-M8 - RMS database; M7 throw-away DB for security regression (docker-compose.yml:26, training/module-07/scripts/run-security-regression.sh:20)
+node:24-alpine                                     # M1-M8 - base image of api/web; M7 CI jobs + local pipeline (apps/api/Dockerfile:6, apps/web/Dockerfile:4, training/module-07/scripts/run-local-pipeline.sh:18)
+rms-api:local                                      # [build] M1-M8 - RMS API container (docker-compose.yml:51)
+rms-web:local                                      # [build] M1-M8 - RMS Web container; next build needs Google Fonts, so it can NOT be rebuilt offline (docker-compose.yml:77)
+rms-api-tools:local                                # [build] M1-M8 - seed / reset / perf seed (docker-compose.yml:102)
+docker/dockerfile:1                                # [best-effort] BuildKit frontend named by "# syntax=docker/dockerfile:1" - only helps an offline rebuild of the API (apps/api/Dockerfile:1, apps/web/Dockerfile:1)
+
+# ---- Module 4 - Code Quality (SonarQube) --------------------------------------------------------------
+sonarqube:26.11.0.134175-community                 # M4, M7 - SonarQube Community Build server (training/module-04/2_case_sonarqube_read_issues.md:14,20,32)
+sonarsource/sonar-scanner-cli:12.5.0.4351_8.5.0    # M4 - scanner, exact tag (training/module-04/2_case_sonarqube_read_issues.md:15,21,49)
+sonarsource/sonar-scanner-cli:12.5                 # M7 - scanner, minor tag used by the pipeline/local fallback (training/module-07/pipelines/gitlab-ci.reference.yml:213, training/module-07/scripts/run-local-pipeline.sh:54)
+
+# ---- Module 6 - Application Security --------------------------------------------------------------------
+bkimminich/juice-shop:v20.5.0                      # M6 - OWASP Juice Shop, intentionally vulnerable target (training/module-06/docker-compose.juice-shop.yml:18). The scripts also add any other image: line of that file automatically.
+
+# ---- Module 7 - DevSecOps -------------------------------------------------------------------------------
+semgrep/semgrep:1.187.0                            # M7 - SAST (training/module-07/scripts/run-sast.sh:12, training/module-07/pipelines/gitlab-ci.reference.yml:240)
+aquasec/trivy:0.77.0                               # M7 - SCA (training/module-07/scripts/run-sca.sh:12, training/module-07/pipelines/gitlab-ci.reference.yml:260)
+zaproxy/zap-stable:2.17.1                          # M7 - DAST baseline (training/module-07/scripts/run-dast.sh:14, training/module-07/2_case_dast_zap_baseline.md:24)
+# debian:bookworm-slim                             # M7 - optional: mobile:* jobs on a real GitLab runner only; they download Flutter, so useless offline (training/module-07/pipelines/gitlab-ci.reference.yml:68)
+# gitlab/gitlab-runner:<TODO: pin>                 # M7 - optional: no runner image/tag is referenced in the repo, and a runner needs a reachable GitLab server (none offline). Offline use run-local-pipeline.sh / gitlab-ci-local 4.76.1.
+
+# ---- Module 8 - Performance Testing ---------------------------------------------------------------------
+grafana/k6:2.4.0                                   # M8 - k6 when not installed natively (performance/bench/lib.sh:19, training/module-08/1_case_smoke_test.md:17, performance/README.md:50)
+nginx:1.29-alpine                                  # M8 - load balancer for Case 5 scaling 1 vs 3 (performance/docker-compose.perf.yml:18, performance/bench/stack.sh:18)
