@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="utf-8">
+<title>Module 5 — Attack Surface Map Worksheet</title>
+<style>
+  @page { size: A4; margin: 9mm; }
+  * { box-sizing: border-box; }
+  body { font-family: "Noto Sans Thai", "Leelawadee UI", Tahoma, Arial, sans-serif; font-size: 8.3pt; line-height: 1.25; color: #000; margin: 0; }
+  .page { width: 192mm; margin: 0 auto; }
+  h1 { font-size: 12pt; margin: 0 0 1mm; }
+  h2 { font-size: 9pt; margin: 2.2mm 0 0.8mm; padding: 0.6mm 1.5mm; background: #e8e8e8; }
+  p { margin: 0.6mm 0; }
+  .meta { display: grid; grid-template-columns: 1fr 1fr 0.7fr; gap: 0 4mm; }
+  .meta div, .line { border-bottom: 1px solid #000; height: 5.5mm; padding-top: 1mm; }
+  .note { font-size: 7.2pt; color: #333; }
+  .warn { font-size: 7.2pt; border: 1px solid #000; padding: 0.8mm 1.5mm; margin: 1mm 0; }
+  .sketch { border: 1.2px solid #000; height: 30mm; position: relative; }
+  .sketch span { position: absolute; right: 2mm; bottom: 1mm; font-size: 7pt; color: #555; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: 1px solid #000; padding: 0.4mm 1mm; vertical-align: top; }
+  th { background: #f2f2f2; font-weight: 600; font-size: 7.6pt; text-align: left; }
+  td { height: 5.3mm; }
+  td.c { text-align: center; font-size: 9pt; }
+  .top td { height: 7.5mm; }
+  .id { width: 9mm; font-weight: 600; }
+  .s { width: 6mm; text-align: center; }
+  .n { width: 7mm; text-align: center; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 3mm; }
+  @media screen { body { background: #ccc; } .page { background: #fff; padding: 9mm; margin: 5mm auto; width: 210mm; min-height: 297mm; } }
+</style>
+</head>
+<body>
+<div class="page">
+  <h1>Worksheet — Attack Surface Map · Module 5</h1>
+  <div class="meta">
+    <div><b>ทีม:</b></div><div><b>ระบบ:</b></div><div><b>วันที่:</b></div>
+  </div>
+  <div class="line"><b>สมาชิก (บทบาท):</b></div>
+  <div class="warn"><b>ข้อมูลลับ</b> — ห้ามเขียน IP จริง, password, secret, ชื่อ server ภายใน · ห้ามโพสต์รูปลงกลุ่มสาธารณะ · เก็บไว้ใช้ใน Module 6</div>
+
+  <h2>① System sketch (3 นาที) — ผู้ใช้ → Client (Web / Flutter) → Server (BFF / API) → Database → ระบบภายนอก</h2>
+  <div class="sketch"><span>เส้นประ - - - = Trust boundary</span></div>
+
+  <h2>② Entry points (4 นาที) — ครบ 5 ประเภท: Web Form · API · File Upload · Webhook · Query Parameter (ไม่มี → เขียน "ไม่มี")</h2>
+  <table>
+    <tr><th class="id">EP#</th><th style="width:32%">Entry point (ประเภท + path/หน้าจอ)</th><th style="width:20%">Who can reach it<br><span class="note">Anonymous / Logged-in / Role / Internal</span></th><th>Data (เข้า → ออก)</th><th style="width:18%">Trust boundary crossed</th></tr>
+    <tr><td class="id">EP1</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="id">EP2</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="id">EP3</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="id">EP4</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="id">EP5</td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="id">EP6</td><td></td><td></td><td></td><td></td></tr>
+  </table>
+
+  <div class="two">
+    <div>
+      <h2>③ Sensitive data — เข้าถึงได้ทางไหน? (2 นาที)</h2>
+      <table>
+        <tr><th style="width:32%">Asset</th><th style="width:25%">เก็บที่ไหน</th><th>ทางเข้าถึง (EP#, DB port, backup, log, admin tool, ระบบภายนอก)</th></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+        <tr><td></td><td></td><td></td></tr>
+      </table>
+    </div>
+    <div>
+      <h2>④ STRIDE checklist (2 นาที) — ✓ ถ้าเป็นไปได้</h2>
+      <table>
+        <tr><th class="id">EP#</th><th class="s">S</th><th class="s">T</th><th class="s">R</th><th class="s">I</th><th class="s">D</th><th class="s">E</th><th>ภัย 1 ประโยค</th></tr>
+        <tr><td class="id">EP1</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td></td></tr>
+        <tr><td class="id">EP2</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td></td></tr>
+        <tr><td class="id">EP3</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td></td></tr>
+        <tr><td class="id">EP4</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td></td></tr>
+        <tr><td class="id">EP5</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td></td></tr>
+        <tr><td class="id">EP6</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td class="c">☐</td><td></td></tr>
+      </table>
+      <p class="note">S ปลอมตัว · T แก้ข้อมูล · R พิสูจน์ไม่ได้ว่าใครทำ · I ข้อมูลรั่ว · D ทำให้ล่ม/ล็อกคนอื่น · E ทำเกินสิทธิ์</p>
+    </div>
+  </div>
+
+  <h2>⑤ Risk scoring (3 นาที) — Score = L × I</h2>
+  <p class="note"><b>L</b> 1 = คนในที่มีสิทธิ์สูง / มี control ได้ผลแล้ว · 2 = ผู้ใช้ที่ Login แล้ว หรือพึ่ง config ที่อาจลืมเปลี่ยน · 3 = ใครก็ได้ที่เข้าถึง URL/เครือข่าย ด้วย Browser/curl/script<br>
+  <b>I</b> 1 = กระทบคนเดียว กู้คืนเร็ว · 2 = ข้อมูลภายในรั่ว / ระบบหยุดบางส่วน · 3 = ข้อมูลส่วนบุคคล/การเงินรั่วมาก, อนุมัติปลอม, ล่มทั้งวัน</p>
+  <table>
+    <tr><th class="id">R#</th><th style="width:36%">ภัย (ใคร ทำอะไร ผ่าน EP ไหน)</th><th class="n">EP#</th><th style="width:10%">STRIDE</th><th>Control ที่มีอยู่ (ไม่แน่ใจ → "?")</th><th class="n">L</th><th class="n">I</th><th style="width:9mm">Score</th></tr>
+    <tr><td class="id">R1</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="id">R2</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="id">R3</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="id">R4</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="id">R5</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+    <tr><td class="id">R6</td><td></td><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+  </table>
+  <p class="note">6–9 แก้ก่อน · 3–4 วางแผน + เพิ่ม Test · 1–2 ยอมรับได้ (เขียนเหตุผล) · คะแนนเท่ากัน → Impact สูงกว่า → ไม่ต้อง Login → แก้ถูกกว่า</p>
+
+  <h2>⑥ Top 3 — ใช้ต่อใน Module 6 (1 นาที)</h2>
+  <table class="top">
+    <tr><th class="id">Top</th><th class="n">R#</th><th style="width:27%">ความเสี่ยง (1 ประโยค)</th><th style="width:9mm">Score</th><th style="width:10%">OWASP 2025</th><th style="width:11%">Owner</th><th style="width:18%">Next step</th><th>Module 6 challenge that matches<br><span class="note">(เติมตอน Wrap-up Module 6)</span></th></tr>
+    <tr><td class="id">T1</td><td></td><td></td><td></td><td>A__</td><td></td><td></td><td></td></tr>
+    <tr><td class="id">T2</td><td></td><td></td><td></td><td>A__</td><td></td><td></td><td></td></tr>
+    <tr><td class="id">T3</td><td></td><td></td><td></td><td>A__</td><td></td><td></td><td></td></tr>
+  </table>
+  <p class="note">OWASP Top 10:2025 — A01 Broken Access Control · A02 Security Misconfiguration · A03 Software Supply Chain Failures · A04 Cryptographic Failures · A05 Injection · A06 Insecure Design · A07 Authentication Failures · A08 Software or Data Integrity Failures · A09 Security Logging &amp; Alerting Failures · A10 Mishandling of Exceptional Conditions</p>
+</div>
+</body>
+</html>
