@@ -83,7 +83,7 @@ WARN-NEW: Content Security Policy (CSP) Header Not Set [10038] x 4
 ## ใช้ใน Pipeline
 
 ZAP จบด้วย exit code 1 เมื่อมีกฎที่ตั้งเป็น `FAIL` ส่วน `WARN` ไม่ทำให้ไม่ผ่าน (เพราะใส่ `-I`)
-ใน Pipeline (Case 5) Job `dast:zap-baseline` ตั้ง `allow_failure: true` ไว้ จึงขึ้นเป็นคำเตือน แต่ไม่ Block Merge
+Pipeline ใน Case 4 ไม่ได้ใส่ ZAP เพราะ Runner ต้องเข้าถึงเว็บ RMS ที่รันอยู่
 
 ## เฉลย / คืนค่า
 

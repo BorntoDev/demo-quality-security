@@ -11,7 +11,7 @@ User สร้างคำร้อง → Admin อนุมัติ (Approve)
 | Mobile | Flutter 3.50 · Dart 3.14 · provider · http · flutter_secure_storage |
 | API | NestJS 12 (ESM) · Prisma 7 · PostgreSQL 18 · JWT · Swagger / OpenAPI |
 | Test | Vitest · React Testing Library · MSW · Playwright · flutter_test · integration_test |
-| Infra | Docker Compose · GitLab (MR template, CI starter) · SonarQube properties |
+| Infra | Docker Compose · GitLab (MR template, CI pipelines ใน Module 7) · SonarQube properties |
 
 รายละเอียด Architecture, Database schema, API และ Milestones อยู่ใน [PROJECT_PLAN.md](PROJECT_PLAN.md)
 

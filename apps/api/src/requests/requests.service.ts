@@ -120,8 +120,6 @@ export class RequestsService {
    */
   private async findVisibleRequest(actor: AuthUser, id: number): Promise<RequestWithUsers> {
     const request = await this.repository.findById(id);
-    // CASE 4 — Security regression (training/module-07/4_case_security_regression_test.md)
-    // ลองทำ (Case 4): ลบ "|| !canViewRequest(actor, request)" แล้วรัน test → SEC-AUTHZ-02 Fail
     if (!request || !canViewRequest(actor, request)) {
       throw new NotFoundException(`Request ${formatRequestCode(id)} was not found`);
     }

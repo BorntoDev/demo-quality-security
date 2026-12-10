@@ -73,7 +73,7 @@ semgrep scan --config training/module-07/security/semgrep/rms-rules.yml training
 
 ## ใช้ใน Pipeline
 
-เติม `--error` ท้ายคำสั่ง ถ้าเจอปัญหา คำสั่งจะจบด้วย exit code 1 ทำให้ Job ใน Pipeline ไม่ผ่าน (ดู Case 5)
+เติม `--error` ท้ายคำสั่ง ถ้าเจอปัญหา คำสั่งจะจบด้วย exit code 1 ทำให้ Job ใน Pipeline ไม่ผ่าน (ดู Case 4)
 
 ```bash
 semgrep scan --config p/default --config training/module-07/security/semgrep/rms-rules.yml --error apps
