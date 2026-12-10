@@ -1,0 +1,23 @@
+# Module 7 — Pipeline ของ Lab (Case 4): ให้ GitLab รัน Semgrep และ Trivy ทุกครั้งที่ Push หรือเปิด MR
+# ใช้: คัดลอกไปเป็น .gitlab-ci.yml ที่โฟลเดอร์บนสุดของ Repository
+# คำสั่งเดียวกับ Case 1 และ Case 3 — เจอปัญหาแล้วคำสั่งจบด้วย exit code 1 → Job ไม่ผ่าน
+# ยังไม่เคยรันบน GitLab จริง (ตรวจกับ Schema ของ GitLab และ gitlab-ci-local แล้ว)
+
+stages:
+  - security
+
+semgrep:
+  stage: security
+  image: semgrep/semgrep:1.187.0
+  script:
+    - semgrep scan --config p/default
+      --config training/module-07/security/semgrep/rms-rules.yml
+      --error apps
+
+trivy:
+  stage: security
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [""]
+  script:
+    - trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .

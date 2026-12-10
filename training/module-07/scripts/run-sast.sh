@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local fallback for the `sast:semgrep` CI job (Module 7.2 / 7.4) — same image, same rules.
+# Local fallback for the `semgrep` CI job (Module 7.2 / 7.4) — same image, same rules.
 #   training/module-07/scripts/run-sast.sh             # registry ruleset p/default + RMS rules
 #   OFFLINE=1 training/module-07/scripts/run-sast.sh   # RMS rules only (semgrep.dev not reachable)
 # Reports: training/module-07/security-reports/local/{semgrep.json,gl-sast-report.json} (git-ignored).

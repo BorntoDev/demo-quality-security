@@ -1,0 +1,65 @@
+# Module 7 — Pipeline แบบเต็ม (แนะนำ): คุมทั้ง Quality และ Security ในทุก MR
+# ใช้เวลานานกว่าไฟล์ของ Lab (gitlab-ci.yml) เพราะต้องติดตั้ง Package และรัน Test
+# SonarQube: ตั้ง CI/CD Variables ชื่อ SONAR_HOST_URL และ SONAR_TOKEN (Masked) ใน Settings → CI/CD
+#   ห้ามใส่ Token ในไฟล์นี้ · ถ้ายังไม่ได้ตั้ง Job sonarqube จะไม่ถูกสร้าง · Runner ต้องเข้าถึง SonarQube ได้
+# ยังไม่เคยรันบน GitLab จริง (ตรวจกับ Schema ของ GitLab และ gitlab-ci-local แล้ว)
+
+stages:
+  - check
+  - quality
+  - security
+
+default:
+  image: node:24-alpine
+
+api:
+  stage: check
+  script:
+    - cd apps/api
+    - npm ci
+    - npm run lint
+    - npm run typecheck
+    - npm run test:cov
+  artifacts:
+    paths: [apps/api/coverage/lcov.info]
+
+web:
+  stage: check
+  script:
+    - cd apps/web
+    - npm ci
+    - npm run lint
+    - npm run typecheck
+    - npm run test:cov
+  artifacts:
+    paths: [apps/web/coverage/lcov.info]
+
+sonarqube:
+  stage: quality
+  image:
+    name: sonarsource/sonar-scanner-cli:12.5
+    entrypoint: [""]
+  variables:
+    GIT_DEPTH: "0"
+  script:
+    - sonar-scanner -Dsonar.qualitygate.wait=true
+  rules:
+    - if: $SONAR_HOST_URL && $SONAR_TOKEN
+
+semgrep:
+  stage: security
+  image: semgrep/semgrep:1.187.0
+  needs: []
+  script:
+    - semgrep scan --config p/default
+      --config training/module-07/security/semgrep/rms-rules.yml
+      --error apps
+
+trivy:
+  stage: security
+  image:
+    name: aquasec/trivy:0.77.0
+    entrypoint: [""]
+  needs: []
+  script:
+    - trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .

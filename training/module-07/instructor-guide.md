@@ -6,7 +6,7 @@
 |---|---|---|---|
 | 0:00–0:10 | 7.1 Fundamentals | DevOps vs DevSecOps, Shift Left, automation, security ทุก phase ของ SDLC | Diagram "Traditional vs DevSecOps" (Doc) |
 | 0:10–0:35 | 7.2 Security Scanning | SAST / DAST / SCA, CVE–CVSS–Severity, triage + remediation | `semgrep`, ZAP, `trivy` (Case 1–3) |
-| 0:35–0:55 | 7.3 GitLab CI | stage / job / runner, artifacts + reports, security scan ใน pipeline, merge requirements | `pipelines/gitlab-ci.reference.yml`, pipeline diagram |
+| 0:35–0:55 | 7.3 GitLab CI | CI/CD คืออะไร, จากรันเองสู่รันอัตโนมัติ, `.gitlab-ci.yml` (Semgrep + Trivy), ทำไมไม่มี ZAP, Pipelines must succeed, CI แบบเต็ม (แนะนำ) | `pipelines/gitlab-ci.yml`, `pipelines/gitlab-ci.full.yml` |
 | 0:55–1:30 | 7.4 Workshop (ผู้สอน Demo) | pipeline ไม่ผ่าน → Merge ถูก Block → แก้ → ผ่าน | `4_case_gitlab_ci_pipeline.md` (ใช้ Case 1 และ 3 ประกอบ) |
 
 **Hands-on Cases ของผู้เรียน** (ทำเองได้หลังเลิกเรียน — แต่ละไฟล์มี วิธีรัน / ลองทำ / ผลที่ควรเห็น / เฉลย; Case 1–3 มีวิธีติดตั้งเครื่องมือด้วย):
@@ -16,15 +16,15 @@
 | [`1_case_sast_semgrep.md`](1_case_sast_semgrep.md) | 7.2 | `apps/api/src/common/middleware/request-logger.middleware.ts` |
 | [`2_case_dast_zap_baseline.md`](2_case_dast_zap_baseline.md) | 7.2 | `apps/web/src/features/auth/components/login-form.tsx` (+ `security/zap/baseline-rules.tsv`) |
 | [`3_case_sca_trivy.md`](3_case_sca_trivy.md) | 7.2 | `apps/api/package.json` |
-| [`4_case_gitlab_ci_pipeline.md`](4_case_gitlab_ci_pipeline.md) | 7.3–7.4 (ผู้สอน Demo) | `pipelines/gitlab-ci.starter.yml` → `.gitlab-ci.yml` |
+| [`4_case_gitlab_ci_pipeline.md`](4_case_gitlab_ci_pipeline.md) | 7.3–7.4 (ผู้สอน Demo) | `pipelines/gitlab-ci.yml` → `.gitlab-ci.yml` |
 
-ถ้าเวลาไม่พอ: ใน Case 4 ข้ามขั้นที่ 1 (Test Report) ไปขั้นที่ 2 (Security Scan) ได้เลย
+ถ้าเวลาไม่พอ: ทำขั้นที่ 1 ของ Case 4 (Setup GitLab) ไว้ก่อนเข้าห้อง แล้วเริ่ม Demo ที่ขั้นที่ 2
 
 ## เตรียมก่อนวันสอน (Prerequisites)
 
 **GitLab**
 
-- [ ] GitLab project ของผู้สอน (Free ก็พอ) + Runner แบบ **Docker executor** — รัน `gitlab-ci.reference.yml` หนึ่งรอบก่อนวันสอน
+- [ ] GitLab project ของผู้สอน (Free ก็พอ) + Runner แบบ **Docker executor** — ทำ Case 4 ครบหนึ่งรอบก่อนวันสอน
       (**ยังไม่เคยรันบน GitLab จริง** — pipeline ถูกตรวจด้วย schema + gitlab-ci-local + local scripts เท่านั้น)
 - [ ] Runner ของ GitLab.com: บัญชีอาจต้องยืนยันตัวตนก่อน และ Free มีโควต้านาทีต่อเดือน — หรือติดตั้ง Runner บนเครื่องผู้สอน (ไม่นับโควต้า)
 - [ ] ผู้เรียนดู Demo ไม่ต้องมี GitLab project เอง — **ไม่ใช้ project จริงของทีม**
@@ -37,7 +37,7 @@
       `aquasec/trivy:0.77.0` (276 MB) + Trivy DB (~1.8 GB หลังแตกไฟล์ ใน `~/.cache/trivy`), `zaproxy/zap-stable:2.17.1` (3.5 GB)
 - [ ] Network ที่ต้องเปิด: registry.npmjs.org, semgrep.dev (`p/default` — ไม่มีให้ใช้ `OFFLINE=1`), mirror.gcr.io (Trivy DB),
       fonts.googleapis.com (`next build` ใช้ `next/font/google` — **build ไม่ผ่านถ้า offline**), Docker Hub
-- [ ] รัน `training/module-07/scripts/run-local-pipeline.sh` หนึ่งรอบ — ผลที่คาด: ทุก job ผ่าน ยกเว้น `sast:semgrep` และ `sca:trivy` (finding จริง)
+- [ ] รัน `training/module-07/scripts/run-local-pipeline.sh` หนึ่งรอบ — ผลที่คาด: `semgrep` และ `trivy` ไม่ผ่าน (finding จริง)
 - [ ] ตรวจว่า finding ยังเหมือนเดิม: scanner DB อัปเดตตลอด — ถ้า `effect` CVE หายไป (เช่น Prisma ออก version ใหม่) ให้เล่าจากผลที่เก็บไว้ใน
       `security-reports/`
 
@@ -73,19 +73,19 @@ open training/module-07/security-reports/dast/zap-web.html
 
 ## 7.3 GitLab CI Pipeline (20 นาที)
 
-- เปิด pipeline diagram แล้วไล่ `gitlab-ci.reference.yml`: template `.api`/`.web` (image, cache, before_script) → lint → test (artifacts reports)
-  → security (`needs: []`) → build
-- SonarQube (Module 4) และ ZAP (Case 2) ไม่ได้อยู่ใน pipeline นี้ เพราะ Runner ต้องเข้าถึง SonarQube ในห้องและเว็บ RMS ที่รันอยู่
-- อธิบายเฉพาะ keyword ที่ใช้ใน Workshop (ตารางใน Doc) — `extends` / `workflow:rules` / `interruptible` ให้รู้ว่ามีไว้ทำอะไรพอ
+- เปิดด้วย: เมื่อกี้รัน Semgrep, ZAP, Trivy เองทีละตัว → ทีนี้ให้ GitLab รันให้ทุกครั้งที่ Push หรือเปิด MR (CI)
+- ไล่ `pipelines/gitlab-ci.yml` ทีละส่วน: `stages` → Job → `image` → `script` (คำสั่งเดียวกับ Case 1 และ 3)
+- ทำไมไม่มี ZAP: ต้องมีเว็บ RMS รันอยู่ให้ Runner ยิง และต้องสแกนเฉพาะระบบที่ได้รับอนุญาต
 - ตาราง Job failure / Pipeline failure / Merge requirement — ย้ำ: **pipeline fail ไม่ block merge เองอัตโนมัติ**
   ต้องเปิด *Pipelines must succeed* (มีใน Free) และ required approvals เป็น Premium
-- GitLab Free: ไม่มี Security tab / MR security widget / Dependency Scanning / GitLab DAST → pipeline นี้ใช้ "job fail + artifact report" แทน
+- GitLab Free: ไม่มี Security tab / MR security widget / Dependency Scanning / GitLab DAST → pipeline นี้ใช้ "job fail" แทน
+- ปิดด้วยสไลด์ CI แบบเต็ม (`pipelines/gitlab-ci.full.yml`): ใส่ lint, typecheck, test, SonarQube ได้ด้วย แต่ใช้เวลานานกว่า จึงเริ่มจาก Security ก่อน
 
 ## 7.4 Workshop — ผู้สอน Demo (35 นาที)
 
 - ทำตาม Case 4 ใน GitLab project ของผู้สอน ผู้เรียนดูตาม
-- Pipeline แต่ละรอบใช้ ~3–6 นาที (ขึ้นกับ runner และ cache) — ระหว่างรออธิบายหน้าถัดไป ถ้าเวลาน้อยให้ทำขั้นที่ 1 และ 2 แล้ว Push ครั้งเดียว
-- ขั้นที่ 2–3: ถามผู้เรียนว่า job ไหนไม่ผ่านเพราะอะไร และทำไมปุ่ม Merge ถูก Block — นี่คือ learning objective หลัก
+- ระหว่างรอ Pipeline อธิบายผลใน Log ของ Job
+- ขั้นที่ 3: ถามผู้เรียนว่า job ไหนไม่ผ่านเพราะอะไร และทำไมปุ่ม Merge ถูก Block — นี่คือ learning objective หลัก
 - ขั้นที่ 4: ไม่ยอมรับ "ลบ job" หรือ "`allow_failure: true` ให้ SAST/SCA" เป็นการแก้
 - Runner มีปัญหา: เปลี่ยนเป็น `run-local-pipeline.sh` ทันที อย่ารอ
 
