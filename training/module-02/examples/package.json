@@ -1,0 +1,23 @@
+{
+  "name": "@rms/training-module-02-examples",
+  "version": "1.0.0",
+  "description": "Module 2: make untestable code testable (Before / After with injected Clock, Random, Config and HTTP client) and what a coverage number can and cannot tell you",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:cov": "vitest run --coverage",
+    "cov:no-assertion": "vitest run src/02-coverage-limits/sla-status.no-assertion --coverage --coverage.include=src/02-coverage-limits/sla-status.ts",
+    "cov:weak": "vitest run src/02-coverage-limits/sla-status.weak --coverage --coverage.include=src/02-coverage-limits/sla-status.ts",
+    "cov:boundaries": "vitest run src/02-coverage-limits/sla-status.boundaries --coverage --coverage.include=src/02-coverage-limits/sla-status.ts",
+    "typecheck": "tsc --noEmit"
+  },
+  "devDependencies": {
+    "@types/node": "^24.19.4",
+    "@vitest/coverage-v8": "^4.1.12",
+    "typescript": "~6.0",
+    "vite": "^8.4.1",
+    "vitest": "^4.1.12"
+  }
+}

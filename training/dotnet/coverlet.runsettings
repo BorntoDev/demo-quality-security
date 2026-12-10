@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  Coverage settings for the "XPlat Code Coverage" collector (coverlet.collector).
+  Used by: dotnet test with the options collect "XPlat Code Coverage" and settings coverlet.runsettings (see Case 4).
+  Produces both Cobertura (readable by ReportGenerator, GitLab, Azure DevOps) and OpenCover
+  (the format SonarQube's sonar.cs.opencover.reportsPaths expects from Coverlet).
+-->
+<RunSettings>
+  <DataCollectionRunSettings>
+    <DataCollectors>
+      <DataCollector friendlyName="XPlat Code Coverage">
+        <Configuration>
+          <Format>cobertura,opencover</Format>
+          <Include>[Rms.Domain]*,[Rms.Application]*</Include>
+          <ExcludeByAttribute>GeneratedCodeAttribute,CompilerGeneratedAttribute,ExcludeFromCodeCoverageAttribute</ExcludeByAttribute>
+        </Configuration>
+      </DataCollector>
+    </DataCollectors>
+  </DataCollectionRunSettings>
+</RunSettings>

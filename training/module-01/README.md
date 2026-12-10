@@ -2,6 +2,27 @@
 
 เป้าหมาย: เขียน Unit Test ให้ Business Logic ที่ไม่ผูกกับ Framework / Database / UI
 
+## Workshop (75 นาที) — The First Unit Test in a Real Project
+
+ผู้สอนเริ่มที่ [instructor-guide.md](instructor-guide.md) (ลำดับเวลา, ตารางเปรียบเทียบเครื่องมือ, เกณฑ์เลือกโค้ดที่ควร Test ก่อน, กติกาตั้งชื่อ, Fallback)
+
+| Case | หัวข้อ | Stack | ไฟล์ Test ที่ผู้เรียนสร้าง |
+|---|---|---|---|
+| [1](1_case_api_decide_review.md) | Approval rules `decideReview()` — AAA, Happy / Edge / Error, อ่าน Failed Output | API · Vitest | `apps/api/src/requests/domain/review.workshop.spec.ts` |
+| [2](2_case_api_request_rules_boundaries.md) | `canTransition()` ตาราง 9 คู่ + `parseRequestCode()` Boundary values | API · Vitest | `apps/api/src/requests/domain/request.rules.workshop.spec.ts` |
+| [3](3_case_api_permissions.md) | Permission ตาม Role / Ownership (`requestScopeFor` = กันข้อมูลรั่ว) | API · Vitest | `apps/api/src/requests/domain/request.permissions.workshop.spec.ts` |
+| [4](4_case_web_request_form_validation.md) | `validateRequestForm()` ขอบ 150 / 2000 / 500 | Web · Vitest | `apps/web/src/features/requests/validation.workshop.test.ts` |
+| [5](5_case_web_safe_redirect.md) | `safeRedirectPath()` กัน Open redirect + สิ่งที่ Unit Test ยังไม่จับ | Web · Vitest | `apps/web/src/features/auth/route-access.workshop.test.ts` |
+| [6](6_case_flutter_request_rules.md) | `request_rules.dart` validators + `canReview()` (**ยังไม่ได้รันจริง — ต้องใช้ Flutter 3.50.2**) | Mobile · flutter_test | `apps/mobile/test/features/requests/request_rules_workshop_test.dart` |
+
+| โฟลเดอร์ | เนื้อหา |
+|---|---|
+| `starters/` | ไฟล์ตั้งต้น (Test ตัวอย่าง AAA 1–3 ข้อ + `it.todo` / `skip`) — Path เหมือน `apps/<app>/` ให้ Copy ไปวางข้างโค้ดที่ทดสอบ |
+| `solutions/` | เฉลย (Path เหมือนกัน) — API 64 tests, Web 43 tests, Mobile 17 tests |
+| `scripts/verify-solutions.mjs` | `node training/module-01/scripts/verify-solutions.mjs` (ที่ Root) — Copy เฉลย API/Web เข้า `apps/` รัน Vitest แล้วลบทิ้งเสมอ · ไม่เขียนทับไฟล์ที่มีอยู่แล้ว |
+
+ทำไมไฟล์ Test อยู่ใน `apps/` ไม่ใช่ `training/`: ใช้ `vitest.config.ts`, `tsconfig` และ Path alias ของ App จริงได้ทันทีโดยไม่ต้องติดตั้งอะไรเพิ่ม และเป็นตำแหน่งเดียวกับที่ทีมวาง Test ในงานจริง (ดูรายละเอียดใน Instructor Guide)
+
 ## Business logic ที่เตรียมไว้ให้ทดสอบ
 
 ### Backend (`apps/api`) — Vitest

@@ -1,0 +1,6 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Pure business rules: no framework, database or I/O dependency (Module 1). -->
+  <PropertyGroup>
+    <RootNamespace>Rms.Domain</RootNamespace>
+  </PropertyGroup>
+</Project>

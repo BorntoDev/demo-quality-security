@@ -1,0 +1,26 @@
+<Project>
+  <!--
+    Central Package Management: every NuGet version used by the .NET track is listed here, once.
+    For a classroom without Wi-Fi, run `dotnet restore` once while online (or copy the .nupkg files
+    into a local folder feed) - see README.md "NuGet packages".
+  -->
+  <PropertyGroup>
+    <ManagePackageVersionsCentrally>true</ManagePackageVersionsCentrally>
+  </PropertyGroup>
+  <ItemGroup>
+    <!-- Application code -->
+    <PackageVersion Include="Microsoft.Extensions.Logging.Abstractions" Version="10.0.16" />
+    <!-- Test framework + runner (Module 1) -->
+    <PackageVersion Include="Microsoft.NET.Test.Sdk" Version="18.13.0" />
+    <!-- xunit.v3.mtp-off = xunit.v3 with Microsoft Testing Platform switched off, so `dotnet test` on the
+         .NET 10 SDK uses VSTest and the coverlet "XPlat Code Coverage" collector works as-is. -->
+    <PackageVersion Include="xunit.v3.mtp-off" Version="4.0.4" />
+    <PackageVersion Include="xunit.runner.visualstudio" Version="4.0.2" />
+    <!-- Test doubles (Module 2) -->
+    <PackageVersion Include="Moq" Version="4.21.0" />
+    <PackageVersion Include="NSubstitute" Version="6.2.0" />
+    <PackageVersion Include="Microsoft.Extensions.TimeProvider.Testing" Version="11.1.0" />
+    <!-- Coverage (Module 2): data collector named "XPlat Code Coverage" -->
+    <PackageVersion Include="coverlet.collector" Version="10.1.1" />
+  </ItemGroup>
+</Project>

@@ -2,6 +2,14 @@
 
 ภาพรวมระบบสำหรับวิเคราะห์ Attack Surface (STRIDE / Data Flow Diagram)
 
+## Workshop (30 นาที · Day 2 09:00–09:30)
+
+| ไฟล์ | ใช้ทำอะไร |
+|---|---|
+| [instructor-guide.md](instructor-guide.md) | แผนการสอนรายนาที, STRIDE + ตัวอย่าง, OWASP Top 10 (2025 — ตรวจยืนยันก่อนสอน), Likelihood × Impact, Facilitation tips |
+| [worksheet.md](worksheet.md) · [worksheet.html](worksheet.html) | Worksheet ของทีม (HTML = พิมพ์ A4 1 หน้า) — Top 3 (T1–T3) ใช้ต่อใน Wrap-up ของ Module 6 |
+| [example-rms-filled.md](example-rms-filled.md) | ตัวอย่าง/เฉลยที่กรอกครบสำหรับ RMS อ้างอิงไฟล์โค้ดทุกข้อ — แจกหลังจบ Workshop |
+
 ## Data Flow Diagram
 
 ```mermaid
