@@ -99,7 +99,7 @@ Total: 1 (HIGH: 1, CRITICAL: 0)
 
 ## ใช้ใน Pipeline
 
-เติม `--exit-code 1` ถ้าเจอ HIGH หรือ CRITICAL คำสั่งจะจบด้วย exit code 1 ทำให้ Job ใน Pipeline ไม่ผ่าน (ดู Case 5)
+เติม `--exit-code 1` ถ้าเจอ HIGH หรือ CRITICAL คำสั่งจะจบด้วย exit code 1 ทำให้ Job ใน Pipeline ไม่ผ่าน (ดู Case 4)
 
 ```bash
 trivy fs --scanners vuln --severity HIGH,CRITICAL --exit-code 1 .

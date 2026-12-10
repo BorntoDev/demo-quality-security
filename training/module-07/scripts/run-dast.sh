@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local fallback for the `dast:zap-baseline` CI job (Module 7.2 / 7.5).
+# ZAP baseline scan of the RMS web (Module 7.2, Case 2).
 # ZAP *baseline* = spider + passive rules only (no attack payloads).
 # ONLY for the RMS local training stack: the target must be localhost / 127.0.0.1 /
 # host.docker.internal. Never scan a system you are not authorised to test.

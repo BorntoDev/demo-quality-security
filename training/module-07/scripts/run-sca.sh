@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Local fallback for the `sca:trivy` CI job (Module 7.2 / 7.5) — same image, same gate.
+# Local fallback for the `sca:trivy` CI job (Module 7.2 / 7.4) — same image, same gate.
 #   training/module-07/scripts/run-sca.sh
 #   IGNOREFILE=training/module-07/security/trivy/trivyignore.example.yaml training/module-07/scripts/run-sca.sh
 # Full JSON report -> training/module-07/security-reports/local/trivy-sca.json
