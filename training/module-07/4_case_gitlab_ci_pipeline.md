@@ -94,7 +94,7 @@ trivy:
 | `stages`                   | ลำดับขั้นของ Pipeline ไฟล์นี้มีขั้นเดียวคือ `security`                                                                 |
 | `semgrep`, `trivy`         | ชื่อ Job · Job ที่อยู่ Stage เดียวกันรันพร้อมกัน                                                                       |
 | `image`                    | Docker Image ที่ Runner ใช้รัน Job นี้ มี Semgrep / Trivy ติดตั้งไว้แล้ว                                               |
-| `entrypoint: [""]`         | Image ของ Trivy ตั้งให้รัน `trivy` ทันทีที่ Container เริ่ม GitLab จึงรันคำสั่งใน `script` ไม่ได้ · `[""]` ล้างค่านี้ออก · Image ของ Semgrep ไม่ได้ตั้งไว้ จึงไม่ต้องใส่ |
+| `entrypoint: [""]`         | Image ของ Trivy ตั้งให้รันโปรแกรม `trivy` ก่อนทุกครั้งที่ Container เริ่ม คำสั่งใน `script` ของ GitLab เลยถูกส่งไปให้ `trivy` แทน แล้วพัง · `[""]` คือไม่ต้องรันโปรแกรมไหนก่อน GitLab จึงรัน `script` ได้ตามปกติ · Image ของ Semgrep ไม่ได้ตั้งไว้ จึงไม่ต้องใส่ |
 | `script`                   | คำสั่งที่รัน · คำสั่งเดียวกับ Case 1 และ Case 3 (คำสั่ง semgrep ยาว จึงแบ่งเป็น 3 บรรทัด GitLab ต่อให้เป็นบรรทัดเดียว) |
 | `--error`, `--exit-code 1` | เจอปัญหาแล้วคำสั่งจบด้วย exit code 1 → Job ไม่ผ่าน                                                                     |
 
