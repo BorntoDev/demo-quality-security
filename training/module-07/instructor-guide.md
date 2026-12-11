@@ -24,9 +24,9 @@
 
 **GitLab**
 
-- [ ] GitLab project ของผู้สอน (Free ก็พอ) + Runner แบบ **Docker executor** — ทำ Case 4 ครบหนึ่งรอบก่อนวันสอน
+- [ ] GitLab project ของผู้สอน (Free ก็พอ) — ทำ Case 4 ครบหนึ่งรอบก่อนวันสอน
       (**ยังไม่เคยรันบน GitLab จริง** — pipeline ถูกตรวจด้วย schema + gitlab-ci-local + local scripts เท่านั้น)
-- [ ] Runner ของ GitLab.com: บัญชีอาจต้องยืนยันตัวตนก่อน และ Free มีโควต้านาทีต่อเดือน — หรือติดตั้ง Runner บนเครื่องผู้สอน (ไม่นับโควต้า)
+- [ ] Runner ของ GitLab.com (Instance runners): บัญชีอาจต้องยืนยันตัวตนก่อน และ Free มีโควต้านาทีต่อเดือน
 - [ ] ผู้เรียนดู Demo ไม่ต้องมี GitLab project เอง — **ไม่ใช้ project จริงของทีม**
 
 **เครื่องผู้สอน / ห้องเรียน**

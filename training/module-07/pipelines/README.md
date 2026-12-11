@@ -28,7 +28,7 @@ security                     check ───────────────
 
 ## Runner ที่ต้องมี
 
-- Docker executor (รองรับ `image:`) — Runner ของ GitLab.com หรือ Runner บนเครื่องผู้สอน
+- Docker executor (รองรับ `image:`) — Instance runners ของ GitLab.com ใช้ได้เลย
 - Disk สำหรับ Image: semgrep ~1.6 GB, trivy ~276 MB + Trivy DB (แบบเต็มเพิ่ม `node:24-alpine`, `sonarsource/sonar-scanner-cli:12.5`)
 - Network ออกไปที่: semgrep.dev (ruleset `p/default`), mirror.gcr.io (Trivy DB) · แบบเต็มเพิ่ม registry.npmjs.org และ SonarQube ของทีม
 
