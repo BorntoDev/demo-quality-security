@@ -11,7 +11,7 @@
 | [`2_case_check_vs_threshold.md`](2_case_check_vs_threshold.md) | เติม Starter (`starter/` → เฉลย `solution/`), threshold `p(95)<1` → exit 99 |
 | [`3_case_load_test.md`](3_case_load_test.md) | เพิ่ม VUs ทีละระดับ, worksheet, monitoring, อ่าน bottleneck |
 | [`4_case_stress_find_the_knee.md`](4_case_stress_find_the_knee.md) | Stress แบบขั้นบันได หา knee จาก `load_level` |
-| [`5_case_scaling_1_vs_3.md`](5_case_scaling_1_vs_3.md) | 1 vs 3 instances หลัง NGINX บน perf stack แยก + ตาราง Before / After |
+| [`5_case_scaling_1_vs_3.md`](5_case_scaling_1_vs_3.md) | อ่านเพิ่มหลังคาบ ไม่ได้ทำในคาบ (8.5 ในสไลด์เป็นทฤษฎี): 1 vs 3 instances หลัง NGINX บน perf stack แยก + ตาราง Before / After |
 | [`experiments/`](experiments/README.md) · [`results/`](results/README.md) | Optimization patches (ยังไม่ได้วัด) · ผล Benchmark |
 
 ไม่ได้วัด (Proposed): `compare.sh` เต็มชุด

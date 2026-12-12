@@ -1,6 +1,6 @@
 # เตรียมเครื่องก่อน Workshop — Module 8
 
-ทำครั้งเดียว ใช้กับทุก Case ใน Module นี้ (Case 1–5) · รันทุกคำสั่งจาก root ของ repo
+ทำครั้งเดียว ใช้กับทุก Case ใน Module นี้ (Case 1–4) · รันทุกคำสั่งจาก root ของ repo
 
 ภาพรวม: **k6 (บนเครื่อง)** → `http://localhost:4000/api` → **API ใน Docker** → **PostgreSQL ใน Docker**
 
