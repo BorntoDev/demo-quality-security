@@ -249,7 +249,7 @@ foreach ($manifest in (Find-SrcFiles 'dotnet-tools.json')) {
 
 # ---- Tools ----------------------------------------------------------------------------------------
 if (Test-Command k6) { Add-Result 'Tools' 'k6' 'OK' ((k6 version 2>$null) | Select-Object -First 1) }
-elseif ($DockerOk -and (Test-Image 'grafana/k6:2.4.0')) { Add-Result 'Tools' 'k6' 'OK' 'via Docker grafana/k6:2.4.0 (alias in M8 Case 1)' }
+elseif ($DockerOk -and (Test-Image 'grafana/k6:2.4.0')) { Add-Result 'Tools' 'k6' 'OK' 'via Docker grafana/k6:2.4.0 (alias in training/module-08/setup_install.md)' }
 else { Add-Result 'Tools' 'k6' 'FAIL' 'install k6 or load grafana/k6:2.4.0' }
 
 $HasTrivy = Test-Command trivy

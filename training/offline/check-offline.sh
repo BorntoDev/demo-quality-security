@@ -190,7 +190,7 @@ done < <(find_src dotnet-tools.json)
 # ---- Tools ----------------------------------------------------------------------------------------
 img_present() { [ $DOCKER_OK = 1 ] && docker image inspect "$1" >/dev/null 2>&1; }
 if have k6; then add Tools "k6" OK "$(k6 version 2>/dev/null | head -1)"
-elif img_present grafana/k6:2.4.0; then add Tools "k6" OK "via Docker grafana/k6:2.4.0 (alias in M8 Case 1)"
+elif img_present grafana/k6:2.4.0; then add Tools "k6" OK "via Docker grafana/k6:2.4.0 (alias in training/module-08/setup_install.md)"
 else add Tools "k6" FAIL "install k6 or load grafana/k6:2.4.0"; fi
 
 if have trivy; then add Tools "trivy (native)" OK "$(trivy --version 2>/dev/null | head -1) - pinned version is 0.77.0 (Docker)"

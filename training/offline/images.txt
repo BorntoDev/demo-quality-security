@@ -31,5 +31,5 @@ zaproxy/zap-stable:2.17.1                          # M7 - DAST baseline (trainin
 # gitlab/gitlab-runner:<TODO: pin>                 # M7 - optional: no runner image/tag is referenced in the repo, and a runner needs a reachable GitLab server (none offline). Offline use run-local-pipeline.sh / gitlab-ci-local 4.76.1.
 
 # ---- Module 8 - Performance Testing ---------------------------------------------------------------------
-grafana/k6:2.4.0                                   # M8 - k6 when not installed natively (performance/bench/lib.sh:19, training/module-08/1_case_smoke_test.md:17, performance/README.md:50)
+grafana/k6:2.4.0                                   # M8 - k6 when not installed natively (performance/bench/lib.sh:19, training/module-08/setup_install.md:84, performance/README.md:50)
 nginx:1.29-alpine                                  # M8 - load balancer for Case 5 scaling 1 vs 3 (performance/docker-compose.perf.yml:18, performance/bench/stack.sh:18)

@@ -144,7 +144,7 @@ for f in *.tar *.tar.gz; do [ -e "$f" ] && docker load -i "$f"; done
 | ZAP (M7 Case 2) | `run-dast.sh` | เหมือนเดิม (สแกน localhost) — ZAP อาจเตือนว่าเช็กอัปเดตไม่ได้ ซ้อมให้เห็นก่อน |
 | M7 security regression / local pipeline | `run-security-regression.sh`, `run-local-pipeline.sh` (ทำ `npm ci` ใน container) | ใช้ npm cache volume ที่ prefetch เตรียมไว้ — ดูคำสั่งด้านล่าง · job `web:build` **จะ FAIL** offline (Google Fonts) — บอกผู้เรียนว่าเป็นข้อจำกัดของห้อง ไม่ใช่ finding |
 | M7 Case 5 GitLab CI | push ไป GitLab + Runner | ไม่มี GitLab ในห้อง → `run-local-pipeline.sh` หรือ `npx --offline gitlab-ci-local@4.76.1 --list` (ถ้า prefetch cache ไว้) · ผู้สอนอาจ demo GitLab.com ผ่าน hotspot (push เล็ก, runner ดึง image ฝั่ง GitLab) |
-| M8 k6 | `k6 run ...` | เหมือนเดิม (k6 native หรือ alias Docker `grafana/k6:2.4.0` ใน Case 1) |
+| M8 k6 | `k6 run ...` | เหมือนเดิม (k6 native หรือ alias Docker `grafana/k6:2.4.0` ใน `training/module-08/setup_install.md`) |
 | M8 experiments | `docker build -t rms-api:pool-exp ...` | อาจ build ได้ถ้ามี build cache + `docker/dockerfile:1` — **ไม่รับประกัน** ต้องซ้อม · ถ้าไม่ได้ ให้ build ไว้ก่อนวันเรียน |
 
 ```bash
@@ -194,7 +194,7 @@ docker run --rm -e TRIVY_SKIP_DB_UPDATE=true -e TRIVY_OFFLINE_SCAN=true -v "$HOM
 ## 7. สิ่งที่ยังไม่แน่นอน / TODO
 
 - **GitLab Runner**: ไม่มี image/tag ของ `gitlab/gitlab-runner` ใน repo (Module 7 ต้องการแค่ "Runner แบบ Docker executor") และ Runner ต้องคุยกับ GitLab server ซึ่งไม่มีในห้อง — ใส่เป็นบรรทัด comment `TODO: pin` ใน `images.txt` ไว้; ถ้าจะใช้ self-managed runner ให้ pin tag แล้วเอา comment ออก
-- `performance/k6/smoke.js:7` อ้าง `grafana/k6` โดยไม่มี tag — kit ใช้ `grafana/k6:2.4.0` ตาม `performance/bench/lib.sh:19` และ Module 8 Case 1
+- `performance/k6/smoke.js:7` อ้าง `grafana/k6` โดยไม่มี tag — kit ใช้ `grafana/k6:2.4.0` ตาม `performance/bench/lib.sh:19` และ `training/module-08/setup_install.md`
 - `debian:bookworm-slim` (job `mobile:*` ใน `gitlab-ci.reference.yml`) ไม่ได้ pull เพราะ job นั้นดาวน์โหลด Flutter จากเน็ตอยู่ดี
 - Semgrep: endpoint `https://semgrep.dev/c/p/default` สำหรับสำเนา ruleset — ถ้าโหลดไม่ได้ prefetch จะแจ้ง WARN และให้ใช้ `OFFLINE=1`
 - Postman ต้อง login (cloud) ถึงจะใช้ได้เต็มที่ — ห้องที่ไม่มีเน็ตแนะนำ Bruno (ทำงาน offline) หรือ Swagger UI / curl; repo ไม่มี collection ของทั้งสองตัว

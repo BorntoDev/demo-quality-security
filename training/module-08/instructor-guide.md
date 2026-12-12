@@ -6,7 +6,8 @@
 
 | ไฟล์ | ใช้ทำอะไร |
 |---|---|
-| [`1_case_smoke_test.md`](1_case_smoke_test.md) | Smoke test, check ที่ผิด → exit 99 → แก้กลับ (+ การเตรียมเครื่อง) |
+| [`setup_install.md`](setup_install.md) | เตรียมเครื่องก่อน Workshop: ติดตั้ง k6, Seed ข้อมูล, เช็กระบบ, Terminal ดู CPU / DB, k6 ผ่าน Docker (ทางสำรอง) |
+| [`1_case_smoke_test.md`](1_case_smoke_test.md) | Smoke test, check ที่ผิด → exit 99 → แก้กลับ |
 | [`2_case_check_vs_threshold.md`](2_case_check_vs_threshold.md) | เติม Starter (`starter/` → เฉลย `solution/`), threshold `p(95)<1` → exit 99 |
 | [`3_case_load_test.md`](3_case_load_test.md) | เพิ่ม VUs ทีละระดับ, worksheet, monitoring, อ่าน bottleneck |
 | [`4_case_stress_find_the_knee.md`](4_case_stress_find_the_knee.md) | Stress แบบขั้นบันได หา knee จาก `load_level` |

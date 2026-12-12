@@ -4,20 +4,9 @@
 
 ## เตรียมเครื่อง (ทำครั้งเดียว ใช้กับทุก Case)
 
-```bash
-docker compose up -d --build                                   # stack ปกติ: API :4000
-docker compose run --rm api-tools npm run db:seed              # บัญชี demo
-docker compose run --rm api-tools npm run db:seed:perf -- --users 200 --requests 100000
-```
+ทำตาม [`setup_install.md`](setup_install.md) ให้ครบก่อน: เปิด Docker Desktop → ติดตั้ง k6 → Seed ข้อมูล → เช็ก `/api/health` → เปิด Terminal ดู `docker stats` และ `pg_stat_activity`
 
-ไม่มี k6 บนเครื่อง → ใช้ Docker (รันจาก root ของ repo):
-
-```bash
-# Linux
-alias k6='docker run --rm -i --network host -v "$PWD:/repo" -w /repo grafana/k6:2.4.0'
-# macOS / Windows (Docker Desktop) — ส่ง API_URL ทุกครั้ง
-alias k6='docker run --rm -i -v "$PWD:/repo" -w /repo -e API_URL=http://host.docker.internal:4000/api grafana/k6:2.4.0'
-```
+ไม่มี k6 บนเครื่อง → ใช้ k6 ผ่าน Docker ตามหัวข้อ "ไม่มี k6 บนเครื่อง" ใน [`setup_install.md`](setup_install.md)
 
 > ทดสอบเฉพาะ RMS บนเครื่องตัวเอง — Script ปฏิเสธ URL ที่ไม่ใช่ localhost / private IP และไม่รันเกิน 200 VUs หรือ 2 ชั่วโมง
 
