@@ -1,4 +1,4 @@
-// CASE 3 — Load Test (training/module-08/3_case_load_test.md)
+// Load Test (mixed read workload) — instructor demo and benchmark (performance/bench); the Case 3 workshop uses training/module-08/starter/load-test.js
 //
 // k6 LOAD test — expected (normal) traffic for a few minutes: ramp up → hold → ramp down.
 // Closed model (ramping-vus): each VU sends one request, thinks THINK_TIME seconds, repeats.
@@ -31,7 +31,7 @@ import {
 import * as rms from './lib/rms.js';
 
 // ----- init context: runs once per VU before the test; no HTTP requests allowed here -------------------
-// ลองทำ (Case 3): ไม่ต้องแก้ไฟล์ — เพิ่ม Load ด้วย -e VUS=10 / 20 / 40 แล้วเทียบ RPS และ P95
+// เพิ่ม Load ได้ด้วย -e VUS=10 / 20 / 40 แล้วเทียบ RPS และ P95
 const VUS = envNumber('VUS', 10);
 const STAGES = (target) => [
   { duration: envDuration('RAMP_UP', '30s'), target }, // ramp up
@@ -76,7 +76,7 @@ assertWithinLimits({
   durationSeconds: stagesSeconds(STAGES(0)),
 });
 
-// ลองทำ (Case 3): -e P95_MS=20 ทำให้เกณฑ์เข้มขึ้น → threshold Fail ที่ Load สูง และ exit code 99 (ค่าปกติ 500 ms)
+// -e P95_MS=20 ทำให้เกณฑ์เข้มขึ้น → threshold Fail ที่ Load สูง และ exit code 99 (ค่าปกติ 500 ms)
 const p95 = `p(95)<${CRITERIA.p95}`;
 export const options = {
   scenarios,

@@ -9,9 +9,8 @@
 | [`setup_install.md`](setup_install.md) | เตรียมเครื่องก่อน Workshop: ติดตั้ง k6, Seed ข้อมูล, เช็กระบบ, Terminal ดู CPU / DB, k6 ผ่าน Docker (ทางสำรอง) |
 | [`1_case_smoke_test.md`](1_case_smoke_test.md) | Smoke test, check ที่ผิด → exit 99 → แก้กลับ |
 | [`2_case_check_vs_threshold.md`](2_case_check_vs_threshold.md) | เติม Starter (`starter/` → เฉลย `solution/`), threshold `p(95)<1` → exit 99 |
-| [`3_case_load_test.md`](3_case_load_test.md) | เพิ่ม VUs ทีละระดับ, worksheet, monitoring, อ่าน bottleneck |
+| [`3_case_load_test.md`](3_case_load_test.md) | ต่อจาก Case 2: เปลี่ยน `vus` / `duration` เป็น `stages` (Ramp-up 30s ถึง 10 VU, Hold 2m, Ramp-down 15s) แล้วอ่านผล (`starter/load-test.js` → เฉลย `solution/load-test.js`) |
 | [`4_case_stress_find_the_knee.md`](4_case_stress_find_the_knee.md) | Stress แบบขั้นบันได หา knee จาก `load_level` |
-| [`5_case_scaling_1_vs_3.md`](5_case_scaling_1_vs_3.md) | อ่านเพิ่มหลังคาบ ไม่ได้ทำในคาบ (8.5 ในสไลด์เป็นทฤษฎี): 1 vs 3 instances หลัง NGINX บน perf stack แยก + ตาราง Before / After |
 | [`experiments/`](experiments/README.md) · [`results/`](results/README.md) | Optimization patches (ยังไม่ได้วัด) · ผล Benchmark |
 
 ไม่ได้วัด (Proposed): `compare.sh` เต็มชุด

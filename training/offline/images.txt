@@ -32,4 +32,4 @@ zaproxy/zap-stable:2.17.1                          # M7 - DAST baseline (trainin
 
 # ---- Module 8 - Performance Testing ---------------------------------------------------------------------
 grafana/k6:2.4.0                                   # M8 - k6 when not installed natively (performance/bench/lib.sh:19, training/module-08/setup_install.md:84, performance/README.md:50)
-nginx:1.29-alpine                                  # M8 - load balancer for Case 5 scaling 1 vs 3 (performance/docker-compose.perf.yml:18, performance/bench/stack.sh:18)
+nginx:1.29-alpine                                  # M8 - load balancer of the perf stack, Demo 8.5 (performance/docker-compose.perf.yml:18, performance/bench/stack.sh:18)

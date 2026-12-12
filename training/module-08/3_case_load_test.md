@@ -1,68 +1,65 @@
-# Case 3 — Load Test: เพิ่ม Load ทีละระดับ แล้วอ่าน P95, RPS, Error Rate
+# Case 3 — Load Test: ให้ Load ขึ้นลงตามเวลาด้วย Stages
 
-**ทดสอบ / ทำอะไร:** รัน Workload ผสมของ RMS (List 50% / Detail 30% / Dashboard 20%) ที่หลายระดับ VUs พร้อมดู CPU, RAM และ DB Connections เพื่อหาว่าระดับไหนเริ่มช้า
+**ทำอะไร:** เอา Script ของ Case 2 (มี `check()` และ `thresholds` แล้ว) มาเปลี่ยน `vus` / `duration` เป็น `stages` ให้เป็น Load Test จริง คือค่อย ๆ เพิ่มเป็น 10 VU, ค้างไว้ 2 นาที แล้วลดกลับเป็น 0 จากนั้นดูว่าระบบยังผ่านเกณฑ์ไหม
+
+**ก่อนเริ่ม:** ทำ [Case 2](2_case_check_vs_threshold.md) แล้ว และเปิด Terminal ดู `docker stats` กับ `pg_stat_activity` ไว้ตาม [`setup_install.md`](setup_install.md) ข้อ 5
 
 ## ไฟล์
 
-- `performance/k6/load.js` — `ลองทำ (Case 3)` ที่ `VUS` และ `p95` (ไม่ต้องแก้ไฟล์ ใช้ `-e`)
-- `performance/k6/lib/rms.js` — 4 API calls + checks · `performance/k6/lib/config.js` — ค่า Env ทั้งหมด
+- ไฟล์ที่ต้องแก้: `training/module-08/starter/load-test.js` (เหมือนเฉลย Case 2 ทุกอย่าง ต่างแค่ยังใช้ `vus` / `duration`)
+- เฉลย: `training/module-08/solution/load-test.js`
 
-## รัน
+ต้องแก้จุดเดียว คือ `TODO` ใน `options`
+
+## ขั้นตอน
+
+ทุกคำสั่งรันจาก root ของ repo · ดู Exit Code หลังรันด้วย `echo $?` (macOS / Linux / WSL) หรือ `$LASTEXITCODE` (PowerShell)
+
+### 1. เปลี่ยน vus / duration เป็น stages
+
+ลบ 2 บรรทัด `vus: 5,` และ `duration: '30s',` แล้วเขียน `stages` 3 ขั้นแทน (ดูวิธีเขียนจากหน้า Stages 8.3.4: `duration` คือเวลาของขั้น, `target` คือจำนวน VU ตอนจบขั้น)
+
+| ขั้น | เวลา | จำนวน VU ตอนจบขั้น | ช่วง |
+|---|---|---|---|
+| 1 | 30 วินาที | 10 | Ramp-up: เพิ่มเป็น 10 VU |
+| 2 | 2 นาที | 10 | Hold: ค้างที่ 10 VU (อ่านผลช่วงนี้) |
+| 3 | 15 วินาที | 0 | Ramp-down: ลดเป็น 0 VU |
+
+ต้องลบ `duration` ออกด้วย เพราะ k6 ไม่ยอมให้ใส่ `duration` คู่กับ `stages`
+
+### 2. รัน
 
 ```bash
-for vus in 10 20 40 80; do
-  k6 run -e VUS=$vus -e PERF_USERS=5 -e RAMP_UP=10s -e HOLD=45s -e RAMP_DOWN=5s performance/k6/load.js
-done
+k6 run training/module-08/starter/load-test.js
 ```
 
-ระหว่างรัน เปิดอีก 2 Terminal:
+- ใช้เวลา 2 นาที 45 วินาที (30 วินาที + 2 นาที + 15 วินาที)
+- ระหว่างรัน ดูหน้าต่าง `docker stats` ว่า CPU / Memory ของ API และ PostgreSQL เป็นเท่าไร
 
-```bash
-docker stats --format "table {{.Name}}\t{{.CPUPerc}}\t{{.MemUsage}}"     # CPU 100% = 1 core
-docker compose exec postgres psql -U rms -d request_management \
-  -c "SELECT state, count(*) FROM pg_stat_activity WHERE datname = current_database() GROUP BY state;"
-```
+### 3. อ่านผล
 
-## ลองทำ
+- ส่วน THRESHOLDS ต้องเป็น ✓ ทุกบรรทัด และ Exit Code `0` แปลว่าระบบรับ 10 VU ได้ตามเกณฑ์
+- `http_reqs` บอกจำนวน Request ทั้งหมดและ RPS (ต่อวินาที)
+- Summary ของ k6 รวมช่วง Ramp-up / Ramp-down ด้วย แต่ช่วง Hold ยาวที่สุด (2 นาทีจาก 2 นาที 45 วินาที) ตัวเลขส่วนใหญ่จึงมาจากช่วง Hold
 
-1. รัน `VUS=10` → Pass (HOLD 30s): `{ workload:read } p(95)=30.92ms`, exit code `0`
-2. รันระดับ 20 / 40 / 80 แล้วจดลงตาราง (อ่านบรรทัด `{ workload:read }` และ `http_reqs`)
+### 4. ลองต่อ (ถ้ามีเวลา)
 
-   | VUs | RPS | P95 (ms) | P99 (ms) | Error % | API CPU % | DB CPU % | DB connections (active / total) |
-   |---|---|---|---|---|---|---|---|
-   | 10 | | | | | | | |
-   | 20 | | | | | | | |
-   | 40 | | | | | | | |
-   | 80 | | | | | | | |
+เปลี่ยน `target` จาก `10` เป็น `40` ในขั้นที่ 1 และ 2 แล้วรันใหม่ เทียบกับรอบ 10 VU
 
-3. ทำให้ Fail: `k6 run -e VUS=40 -e PERF_USERS=5 -e P95_MS=20 -e RAMP_UP=10s -e HOLD=30s -e RAMP_DOWN=5s performance/k6/load.js` → exit code `99`
-   ```text
-   ✗ 'p(95)<20' p(95)=57.47ms
-   level=error msg="thresholds on metrics 'http_req_duration{scenario:dashboard_summary}, ..."
-   ```
-4. รันโดยไม่ใส่ `P95_MS` (ค่าปกติ 500 ms) → Pass
+- P95 เพิ่มขึ้นแค่ไหน และ `http_reqs` (RPS) เพิ่มขึ้นตามจำนวน VU ไหม
+- CPU ใน `docker stats` ตัวไหนขึ้นสูงสุด
+- ถ้าเพิ่ม VU แล้ว RPS แทบไม่เพิ่มแต่ P95 พุ่ง แปลว่าเริ่มถึงขีดจำกัด — การหาจุดนั้นจริง ๆ คือ Case 4 (Stress)
 
-## ผลที่ควรเห็น
+## ปัญหาที่พบบ่อย
 
-- ช่วงแรก **RPS เพิ่มตาม VUs** (RPS ≈ VUs ÷ (Response Time + Think Time 0.5 s)) แล้วถึงจุดหนึ่ง **RPS หยุดเพิ่มแต่ P95 พุ่ง** = อิ่มตัว (ระดับขึ้นกับเครื่อง)
-- Error Rate มักยัง 0% — k6 รอ Response ก่อนส่งต่อ ความช้าจึงไปอยู่ที่ Latency
-- DB connections `active` ไม่เกิน ~10 ต่อ API instance (connection pool ของ node-postgres `max` = 10) — ตัวอย่างระหว่างรัน 40 VUs: `active 1, idle 10`
-
-| สิ่งที่เห็น | ความหมาย |
+| อาการ | สาเหตุ / วิธีแก้ |
 |---|---|
-| VUs ×2 → RPS ×2, P95 คงที่ | ยังไม่อิ่มตัว |
-| VUs ×2 → RPS เพิ่มน้อย, P95 เพิ่มมาก | Knee — ทรัพยากรหนึ่งเต็ม (ไป Case 4) |
-| API CPU ~100% ของ 1 core, PostgreSQL ว่าง | API (Node.js thread เดียว) เป็นคอขวด |
-| PostgreSQL CPU สูง หรือ `active` ชน 10 | Database / connection pool เป็นคอขวด |
-| CPU ทั้งเครื่องเต็ม (รวม k6) | เครื่องทั้งเครื่องเป็นคอขวด |
-
-**ผลอ้างอิง (เครื่อง 2 vCPU, เครื่องว่าง, ช่วง Hold 2 นาที):** 40 VUs, Think Time 0.2 s → 186.3 req/s, avg 13.47 ms, P95 48.76 ms,
-P99 107.42 ms, Error 0% — `results/20261203-155644-before-lb1-user-vus40/digest.md`
+| ``using `duration` and `stages` options simultaneously is not allowed`` | ยังไม่ได้ลบ `duration` → ลบออก ใช้ `stages` อย่างเดียว |
+| `Login failed for perf-user-001@example.com: HTTP 401` | ยังไม่ได้รัน `db:seed:perf` → ทำข้อ 3 ใน `setup_install.md` |
+| k6 แจ้ง Syntax Error | มักลืม `,` ระหว่างขั้นใน `stages` |
 
 ## เฉลย / คืนค่า
 
-- ตอบให้ได้พร้อมตัวเลขจากตาราง: (1) 20 → 40 VUs RPS เพิ่มเกือบ 2 เท่าไหม — ถ้าไม่ แปลว่า Response Time เพิ่มเพราะรอทรัพยากรที่เต็ม
-  (2) ตอน P95 สูง ทรัพยากรไหนสูงสุด (3) DB active สูงสุดเท่าไร — ไม่เกิน ~10 เพราะ pool (4) Average กับ P95 ต่างกันแค่ไหน — Average ซ่อน Tail
-- รูปแบบข้อสรุป: *"จาก 20 → 40 VUs RPS เพิ่มเพียง __% แต่ P95 เพิ่มจาก __ เป็น __ ms ขณะที่ API CPU __% และ postgres __% → คอขวดคือ ____"*
-- ไม่ต้องแก้ไฟล์จึงไม่ต้องคืนค่า · ถ้าเปิด `-e ENABLE_WRITE=true` ให้ reset ข้อมูลด้วย `db:seed:perf` อีกครั้ง
-- `HTTP 429` ตอน login = รันติดกันเกิน 20 login/นาที → รอ 1 นาที หรือลด `PERF_USERS`
+- รันเฉลย: `k6 run training/module-08/solution/load-test.js`
+- คืน Starter เป็นแบบเดิม: `git checkout -- training/module-08/starter/load-test.js`
+- Script วัดผลแบบเต็มของผู้สอน (ผสม 3 Endpoint, ปรับทุกค่าด้วย `-e`) อยู่ที่ `performance/k6/load.js` — ไม่ได้ใช้ใน Workshop นี้
