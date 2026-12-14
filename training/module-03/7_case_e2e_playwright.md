@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **ทดสอบอะไร** | ระบบจริงทั้งเส้น (Browser → Web :3000 → API :4000 → PostgreSQL): User Login แล้วเห็น Dashboard `Welcome back, …` · User เปิด `/admin` ไม่ได้ → ไป `/403` "Access denied" — รันทั้ง Desktop Chrome และ Mobile viewport (Pixel 7) |
+| **ทดสอบอะไร** | ระบบจริงทั้งเส้น (Browser → Web :3000 → API :4000 → PostgreSQL): User Login แล้วเห็น Dashboard `Welcome back, …` · User เปิด `/admin` ไม่ได้ → ไป `/403` "Access denied" · User ส่งฟอร์มคำร้องใหม่ (POST) แล้วเห็นหน้าคำร้องที่บันทึกแล้ว · User ค้นหาคำร้องใน My requests แล้วเปิดดู (GET) — รันทั้ง Desktop Chrome และ Mobile viewport (Pixel 7) |
 | **ไฟล์ Test** | `apps/web/e2e/smoke.spec.ts` (Config: `apps/web/playwright.config.ts`) |
 | **รัน** | `cd apps/web && npm run test:e2e` |
 
@@ -16,11 +16,13 @@ cd apps/web && npx playwright install chromium
 
 บัญชี Demo: `user@example.com`, `admin@example.com` — Password = `SEED_DEMO_PASSWORD` ใน `.env` (Test อ่านจาก `E2E_PASSWORD`, ค่า Default ตรงกับ `.env.example`) · เปลี่ยน URL ได้ด้วย `E2E_BASE_URL`
 
+Test ส่งฟอร์มบันทึกคำร้องลง Database จริงทุกครั้งที่รัน (ชื่อ `E2E request <เวลา>`) จึงเห็นคำร้องเหล่านี้เพิ่มใน My requests ของ `user@example.com`
+
 ## ลองทำ
 
 | # | ทำอะไร | ผลที่ต้องเห็น |
 |---|---|---|
-| 1 | รัน `npm run test:e2e` | **Pass** — `4 passed` (2 tests × chromium + mobile) |
+| 1 | รัน `npm run test:e2e`, รัน `npm run test:e2e:ui` | **Pass** — `8 passed` (4 tests × chromium + mobile) |
 | 2 | รันด้วย Password ผิด: `E2E_PASSWORD=wrong-password npx playwright test --project=chromium -g "log in"` | **Fail** — `expect(page).toHaveURL(expected) failed` · `Expected pattern: /\/dashboard$/` · `Received string: "http://localhost:3000/login"` |
 | 3 | รันแบบไม่ตั้ง `E2E_PASSWORD` | **Pass** |
 | 4 | **แก้ Test**: แก้ `toContainText('Welcome back')` เป็น `'Welcome back, Alex'` (ชื่อของ Admin) | **Fail** — `Expected substring: "Welcome back, Alex"` · `Received string: "Welcome back, Uma"` |
